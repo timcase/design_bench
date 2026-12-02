@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion explorer</title>
+<!-- A learning bench for motion decisions. Self-contained on purpose:
+     plain styling, so motion is the only thing that changes. -->
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --ink: #1d1f23;
+    --muted: #5d626c;
+    --line: #d5d7dd;
+    --paper: #fff;
+    --bg: #eef0f3;
+    --accent: #3a5bd9;
+    /* Slow motion multiplies every duration and delay. */
+    --slow: 1;
+    /* 1 = things move, 0 = reduced motion: fades and colour only. */
+    --move: 1;
+    color-scheme: light;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --move: 0; }
+  }
+  :root.reduced { --move: 0; }
+  :root.slow { --slow: 4; }
+
+  html, body { margin: 0; }
+  body {
+    font: 15px/1.5 Inter, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header.bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    padding: 10px 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  header.bar h1 { font-size: 16px; margin: 0 auto 0 0; }
+  header.bar label { display: flex; gap: 6px; align-items: center; }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 24px 80px; }
+  section {
+    margin: 24px 0;
+    padding: 20px 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  section h2 { font-size: 19px; margin: 0 0 4px; }
+  section > p { margin: 0 0 12px; max-width: 72ch; color: var(--muted); }
+  section > p strong { color: var(--ink); }
+  .takeaway {
+    margin: 16px 0 0;
+    padding: 10px 14px;
+    background: #f5f6f8;
+    border-left: 3px solid var(--accent);
+    max-width: 80ch;
+  }
+  button {
+    font: inherit;
+    padding: 6px 14px;
+    border: 1px solid #b9bdc6;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.play { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls { display: flex; gap: 8px; margin: 0 0 12px; }
+
+  /* Replays: .reset turns transitions off for one frame. */
+  .reset, .reset * { transition: none !important; }
+
+  .lanes { display: grid; gap: 10px; }
+  .lane {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 16px;
+    align-items: center;
+    min-height: 44px;
+  }
+  .lane .name { font-weight: 600; }
+  .lane .name small {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  /* ---------- the moving dot on a track ---------- */
+  .track {
+    container-type: inline-size;
+    position: relative;
+    height: 28px;
+    border-radius: 14px;
+    background: #f0f1f4;
+  }
+  .dot {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: translate calc(var(--d, 600ms) * var(--slow))
+      var(--ease, ease-out);
+  }
+  .on .dot { translate: calc(100cqi - 28px) 0; }
+
+  /* ---------- a small menu used by several sections ---------- */
+  .mini-wrap { position: relative; height: 92px; }
+  .mini-wrap > button { position: relative; z-index: 1; }
+  .mini {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    width: 150px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
+    font-size: 13px;
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: top left;
+    translate: 0 calc(var(--dy, 0px) * var(--move));
+    scale: calc(1 - (1 - var(--s, 1)) * var(--move));
+    transition-property: opacity, translate, scale, visibility;
+    transition-duration: calc(var(--d, 200ms) * var(--slow));
+    transition-timing-function: var(--ease, ease-out);
+    transition-behavior: allow-discrete;
+  }
+  .mini div { padding: 3px 6px; border-radius: 4px; }
+  .mini div:first-child { background: #eef1fb; }
+  .on .mini { opacity: 1; visibility: visible; translate: 0 0; scale: 1; }
+
+  /* ---------- 1. duration ---------- */
+  .dur-lane { grid-template-columns: 10rem 9rem 1fr; }
+  .chip {
+    padding: 8px 14px;
+    border: 1px solid #b9bdc6;
+    border-radius: 6px;
+    background: #fff;
+    text-align: center;
+    user-select: none;
+    transition-property: background-color, translate, box-shadow;
+    transition-duration: calc(var(--d) * var(--slow));
+    transition-timing-function: ease-out;
+  }
+  .chip:hover {
+    background: #e3e8fb;
+    translate: 0 calc(-3px * var(--move));
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.12);
+  }
+
+  /* ---------- 2. easing ---------- */
+  .ease-lane { grid-template-columns: 10rem 64px 1fr; }
+  .curve { width: 64px; height: 48px; overflow: visible; }
+  .curve .axis { stroke: #c9ccd3; stroke-width: 1; }
+  .curve .ref { stroke: #c9ccd3; stroke-dasharray: 2 2; stroke-width: 1; }
+  .curve polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .ease-desc { grid-column: 3; margin-top: -6px; color: var(--muted);
+    font-size: 13px; }
+
+  /* ---------- 3, 4. amount and origin: side by side ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 20px 16px;
+  }
+  .cell .name { font-weight: 600; font-size: 14px; }
+  .cell .name small { display: block; font-weight: 400;
+    color: var(--muted); }
+  .origin-cell .mini-wrap { height: 130px; }
+  .origin-cell .mini { top: 40px; left: 0; }
+
+  /* ---------- 5. enter and exit ---------- */
+  .stage {
+    position: relative;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f0f1f4;
+    margin-top: 6px;
+  }
+  .toast {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    padding: 10px 12px;
+    background: #1d1f23;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    translate: 0 calc(24px * var(--move));
+    /* the exit: the state it goes back to sets the transition */
+    transition-property: opacity, translate;
+    transition-duration: calc(var(--d-out) * var(--slow));
+    transition-timing-function: var(--e-out);
+  }
+  .stage.on .toast {
+    opacity: 1;
+    translate: 0 0;
+    /* the entrance */
+    transition-duration: calc(var(--d-in) * var(--slow));
+    transition-timing-function: var(--e-in);
+  }
+
+  /* ---------- 6. stagger ---------- */
+  .list { display: grid; gap: 6px; margin-top: 6px; }
+  .list div {
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: #f0f1f4;
+    opacity: 0;
+    translate: 0 calc(10px * var(--move));
+    transition-property: opacity, translate;
+    transition-duration: calc(250ms * var(--slow));
+    transition-timing-function: cubic-bezier(0, 0, .2, 1);
+    transition-delay: calc(var(--i) * var(--stagger) * var(--slow));
+  }
+  .on .list div { opacity: 1; translate: 0 0; }
+
+  /* ---------- 7. interruption ---------- */
+  .target {
+    display: grid;
+    place-items: center;
+    height: 90px;
+    border-radius: 8px;
+    background: #f0f1f4;
+    border: 1px dashed #b9bdc6;
+  }
+  .box {
+    width: 60px;
+    height: 40px;
+    border-radius: 6px;
+    background: var(--accent);
+  }
+  .by-transition .box {
+    transition: scale calc(700ms * var(--slow)) ease-out,
+      rotate calc(700ms * var(--slow)) ease-out;
+  }
+  .by-transition:hover .box { scale: 1.8; rotate: 45deg; }
+  .by-animation:hover .box {
+    animation: grow calc(700ms * var(--slow)) ease-out forwards;
+  }
+  @keyframes grow {
+    to { scale: 1.8; rotate: 45deg; }
+  }
+
+  /* ---------- 8. reduced motion: forced per column ---------- */
+  .force-move { --move: 1; }
+  .force-still { --move: 0; }
+  .rm-stage { height: 150px; display: grid; place-items: center; }
+  .rm-card {
+    width: 70%;
+    padding: 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
+    opacity: 0;
+    translate: 0 calc(40px * var(--move));
+    scale: calc(1 - 0.15 * var(--move));
+    transition-property: opacity, translate, scale;
+    transition-duration: calc(var(--d) * var(--slow));
+    transition-timing-function: cubic-bezier(.05, .7, .1, 1);
+  }
+  .on .rm-card { opacity: 1; translate: 0 0; scale: 1; }
+
+  /* =================================================================
+     9. Two projects. Each sets a handful of motion tokens; every
+     component below reads only these.
+     ================================================================= */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .project {
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .project h3 { margin: 0; font-size: 17px; }
+  .project dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    margin: 8px 0 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .project dt { font-weight: 600; color: var(--ink); }
+  .project dd { margin: 0; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; }
+
+  .corpo {
+    --t-fast: 100ms;
+    --t-mid: 150ms;
+    --t-slow: 200ms;
+    --t-spring: 200ms;
+    --exit: 0.67;
+    --e-enter: cubic-bezier(0, 0, .2, 1);
+    --e-exit: cubic-bezier(.4, 0, 1, 1);
+    --e-pop: var(--e-enter);
+    --distance: 4px;
+    --scale-from: 0.98;
+    --stagger: 0ms;
+    --hover-lift: 0px;
+    --press-sink: 0px;
+    --press-scale: 1;
+    --brand: #2f5bd3;
+    background: #fbfcfe;
+  }
+  .project h3 small { font-weight: 400; color: var(--muted);
+    font-size: 13px; }
+  .playground {
+    --t-fast: 150ms;
+    --t-mid: 250ms;
+    --t-slow: 400ms;
+    /* --t-spring and --e-pop are set by the script from a spring */
+    --exit: 0.67;
+    --e-enter: cubic-bezier(.05, .7, .1, 1);
+    --e-exit: cubic-bezier(.4, 0, 1, 1);
+    --distance: 14px;
+    --scale-from: 0.88;
+    --stagger: 30ms;
+    --hover-lift: 2px;
+    --press-sink: 4px;
+    --press-scale: 0.94;
+    --brand: #e4572e;
+    background: #fff8f1;
+    font-family: ui-rounded, "Nunito", system-ui, sans-serif;
+  }
+
+  /* buttons */
+  .p-btn {
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+    transition-property: background-color, scale;
+    transition-duration: calc(var(--t-fast) * var(--slow)),
+      calc(var(--t-spring) * var(--slow));
+    transition-timing-function: ease-out, var(--e-pop);
+  }
+  .p-btn:hover { background: color-mix(in oklab, var(--brand), #000 12%); }
+  .p-btn:active {
+    background: color-mix(in oklab, var(--brand), #000 25%);
+    scale: calc(1 - (1 - var(--press-scale)) * var(--move));
+    transition-duration: calc(60ms * var(--slow));
+  }
+  .p-btn.ghost {
+    background: transparent;
+    color: var(--brand);
+    box-shadow: inset 0 0 0 1.5px var(--brand);
+  }
+  .p-btn.ghost:hover {
+    background: color-mix(in oklab, var(--brand), transparent 90%);
+  }
+
+  /* clickable card */
+  .p-card {
+    position: relative;
+    flex: 1 1 100%;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    transition-property: translate, box-shadow;
+    transition-duration: calc(var(--t-fast) * var(--slow));
+    transition-timing-function: var(--e-enter);
+  }
+  .p-card small { color: var(--muted); }
+  .corpo .p-card:hover {
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
+  }
+  .corpo .p-card:active { box-shadow: none; }
+  .playground .p-card {
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .playground .p-card:hover {
+    translate: calc(-1 * var(--hover-lift) * var(--move))
+      calc(-1 * var(--hover-lift) * var(--move));
+    box-shadow: calc(4px + var(--hover-lift) * var(--move))
+      calc(4px + var(--hover-lift) * var(--move)) 0 var(--ink);
+  }
+  .playground .p-card:active {
+    /* slide onto the ledge while the ledge shrinks: one timing */
+    translate: calc(var(--press-sink) * var(--move))
+      calc(var(--press-sink) * var(--move));
+    box-shadow: calc(4px - var(--press-sink) * var(--move))
+      calc(4px - var(--press-sink) * var(--move)) 0 var(--ink);
+    transition-duration: calc(60ms * var(--slow));
+  }
+
+  /* menus: real popovers in the top layer */
+  .p-menu {
+    margin: 0;
+    inset: auto;
+    width: 190px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.16);
+    transform-origin: top left;
+    /* closed state, which is also where the exit goes */
+    opacity: 0;
+    translate: 0 calc(-1 * var(--distance) * var(--move));
+    scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    transition-property: opacity, translate, scale, display, overlay;
+    transition-duration: calc(var(--t-mid) * var(--exit) * var(--slow));
+    transition-timing-function: var(--e-exit);
+    transition-behavior: allow-discrete;
+  }
+  .p-menu:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition-property: opacity, translate, scale;
+    transition-duration: calc(var(--t-mid) * var(--slow)),
+      calc(var(--t-spring) * var(--slow)),
+      calc(var(--t-spring) * var(--slow));
+    transition-timing-function: ease-out, var(--e-pop), var(--e-pop);
+  }
+  @starting-style {
+    .p-menu:popover-open {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--distance) * var(--move));
+      scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    }
+  }
+  .p-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 6px 8px;
+    border-radius: 5px;
+    opacity: 1;
+    translate: 0 0;
+    transition-property: background-color, opacity, translate;
+    transition-duration: calc(var(--t-fast) * var(--slow)),
+      calc(var(--t-mid) * var(--slow)), calc(var(--t-mid) * var(--slow));
+    transition-timing-function: ease-out, ease-out, var(--e-enter);
+    transition-delay: 0s,
+      calc(var(--i) * var(--stagger) * var(--slow)),
+      calc(var(--i) * var(--stagger) * var(--slow));
+  }
+  .p-menu button:hover {
+    background: color-mix(in oklab, var(--brand), transparent 88%);
+  }
+  @starting-style {
+    .p-menu:popover-open button {
+      opacity: 0;
+      translate: 0 calc(-6px * var(--move));
+    }
+  }
+  /* Exit fallback for browsers without discrete display transitions */
+  .p-menu[data-closing], .p-dialog[data-closing], .p-toast[data-closing] {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--distance) * var(--move));
+    scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    transition-duration: calc(var(--t-mid) * var(--exit) * var(--slow));
+    transition-timing-function: var(--e-exit);
+  }
+
+  /* toasts */
+  .p-toast {
+    margin: 0;
+    inset: auto 24px 24px auto;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #1d1f23;
+    color: #fff;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.2);
+    opacity: 0;
+    translate: 0 calc(var(--distance) * 2 * var(--move));
+    scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    transition-property: opacity, translate, scale, display, overlay;
+    transition-duration: calc(var(--t-mid) * var(--exit) * var(--slow));
+    transition-timing-function: var(--e-exit);
+    transition-behavior: allow-discrete;
+  }
+  .p-toast:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition-property: opacity, translate, scale;
+    transition-duration: calc(var(--t-mid) * var(--slow)),
+      calc(var(--t-spring) * var(--slow)),
+      calc(var(--t-spring) * var(--slow));
+    transition-timing-function: ease-out, var(--e-pop), var(--e-pop);
+  }
+  @starting-style {
+    .p-toast:popover-open {
+      opacity: 0;
+      translate: 0 calc(var(--distance) * 2 * var(--move));
+      scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    }
+  }
+  .p-toast[data-closing] { translate: 0 calc(var(--distance) * var(--move)); }
+
+  /* dialogs */
+  .p-dialog {
+    width: min(420px, 90vw);
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+    opacity: 0;
+    translate: 0 calc(var(--distance) * 2 * var(--move));
+    scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    transition-property: opacity, translate, scale, display, overlay;
+    transition-duration: calc(var(--t-slow) * var(--exit) * var(--slow));
+    transition-timing-function: var(--e-exit);
+    transition-behavior: allow-discrete;
+  }
+  .p-dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition-property: opacity, translate, scale;
+    transition-duration: calc(var(--t-slow) * var(--slow)),
+      calc(max(var(--t-slow), var(--t-spring)) * var(--slow)),
+      calc(max(var(--t-slow), var(--t-spring)) * var(--slow));
+    transition-timing-function: ease-out, var(--e-pop), var(--e-pop);
+  }
+  @starting-style {
+    .p-dialog[open] {
+      opacity: 0;
+      translate: 0 calc(var(--distance) * 2 * var(--move));
+      scale: calc(1 - (1 - var(--scale-from)) * var(--move));
+    }
+  }
+  .p-dialog h3 { margin: 0 0 6px; }
+  .p-dialog p { margin: 0 0 16px; color: var(--muted); }
+  .p-dialog .demo-row { justify-content: flex-end; }
+  .p-dialog::backdrop {
+    background: rgb(20 22 28 / 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: calc(var(--t-slow) * var(--exit) * var(--slow));
+    transition-timing-function: var(--e-exit);
+    transition-behavior: allow-discrete;
+  }
+  .p-dialog[open]::backdrop {
+    background: rgb(20 22 28 / 0.45);
+    transition-duration: calc(var(--t-slow) * var(--slow));
+    transition-timing-function: ease-out;
+  }
+  @starting-style {
+    .p-dialog[open]::backdrop { background: rgb(20 22 28 / 0); }
+  }
+  .p-dialog[data-closing]::backdrop { background: rgb(20 22 28 / 0); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Motion explorer</h1>
+  <label><input type="checkbox" id="slow"> Slow motion (4×)</label>
+  <label><input type="checkbox" id="reduced"> Simulate reduced motion</label>
+</header>
+
+<main>
+<section>
+  <h2>How to use this page</h2>
+  <p>Each section changes <strong>one</strong> decision and keeps
+  everything else the same, so you can feel what that decision does.
+  The last section puts the decisions together into two personalities,
+  Corpo and Playground. Turn on <strong>Slow motion</strong> to see the
+  shape of a movement; turn it off to feel it at real speed, which is
+  how your users will experience it.</p>
+</section>
+
+<!-- 1 -->
+<section id="duration">
+  <h2>1. Duration: how long it takes</h2>
+  <p>Hover each chip, then press <strong>Play</strong> to open all the
+  menus at once. Same movement, same curve; only the time changes.</p>
+  <div class="controls"><button class="play" data-play="dur">Play</button>
+  </div>
+  <div class="lanes" id="dur"></div>
+  <p class="takeaway">Under ~100ms reads as <em>instant</em> (a response,
+  not a movement). 100–200ms feels quick and confident, right for
+  hovers and presses you do hundreds of times. 200–300ms suits menus.
+  400ms+ suits big things like dialogs, and starts to feel like
+  waiting on anything small. Short overall = efficient and serious;
+  long overall = calm, soft or showy.</p>
+</section>
+
+<!-- 2 -->
+<section id="easing">
+  <h2>2. Easing: how speed changes along the way</h2>
+  <p>Every dot takes the same time. Only the curve differs. The graph
+  shows progress (up) against time (right); the dashed line is the
+  finish. Lines that go above it overshoot.</p>
+  <div class="controls"><button class="play" data-play="ease">Play</button>
+  </div>
+  <div class="lanes" id="ease"></div>
+  <p class="takeaway">Easing carries the most personality. Ease-out for
+  things arriving, ease-in for things leaving, ease-in-out for things
+  moving while staying on screen. A <em>stronger</em> curve feels more
+  confident and premium; overshoot and springs feel physical and
+  playful. Linear feels robotic, which is right only for spinners and
+  progress bars.</p>
+</section>
+
+<!-- 3 -->
+<section id="amount">
+  <h2>3. Amount: how much moves</h2>
+  <p>The same menu, the same 250ms and the same curve. Only the distance
+  and scale it travels change. Press <strong>Toggle</strong> a few
+  times to see both opening and closing.</p>
+  <div class="controls">
+    <button class="play" data-toggle="amount-grid">Toggle</button>
+  </div>
+  <div class="grid" id="amount-grid"></div>
+  <p class="takeaway">Small amounts (a fade, a 4px slide, scaling from
+  98%) feel refined and grown-up: you notice the change, not the
+  movement. Large amounts feel theatrical. This is the dial elevation
+  already set for cards: Corpo doesn't shift, Playground lifts and
+  presses.</p>
+</section>
+
+<!-- 4 -->
+<section id="origin">
+  <h2>4. Origin: where it grows from</h2>
+  <p>Scale is exaggerated here (from 50%) so the origin is obvious.
+  A menu belongs to its button; it should grow out of it.</p>
+  <div class="controls">
+    <button class="play" data-toggle="origin-grid">Toggle</button>
+  </div>
+  <div class="grid" id="origin-grid"></div>
+  <p class="takeaway">Motion from the right place explains cause and
+  effect: "this came from that button". From the wrong place it looks
+  like a glitch, even when people can't say why. Menus and popovers
+  grow from their trigger; toasts come in from their edge; dialogs
+  from the centre.</p>
+</section>
+
+<!-- 5 -->
+<section id="enterexit">
+  <h2>5. Enter vs exit</h2>
+  <p>Each toast enters, waits a moment and leaves. Watch the leaving.</p>
+  <div class="controls"><button class="play" data-play="toasts">Play</button>
+  </div>
+  <div class="grid" id="toasts"></div>
+  <p class="takeaway">Exits are usually <strong>faster</strong> (about
+  two thirds of the entrance) and use <strong>ease-in</strong>: once
+  people are done with something they want it gone, and accelerating
+  away reads as "leaving". The wrong curves make the entrance feel
+  laggy and the exit feel like it's lingering.</p>
+</section>
+
+<!-- 6 -->
+<section id="stagger">
+  <h2>6. Choreography: stagger</h2>
+  <p>A list arriving. Every row uses the same 250ms; only the delay
+  between rows changes.</p>
+  <div class="controls"><button class="play" data-play="stag">Play</button>
+  </div>
+  <div class="grid" id="stag"></div>
+  <p class="takeaway">All at once feels efficient and businesslike. A
+  small stagger guides the eye down the list and feels lively. A large
+  stagger is showy and makes people wait for the last row. Keep the
+  total short: the last row should land within about 400ms.</p>
+</section>
+
+<!-- 7 -->
+<section id="interrupt">
+  <h2>7. Interruption</h2>
+  <p>Move the pointer in and quickly back out, before the box finishes
+  growing. Do it several times.</p>
+  <div class="grid">
+    <div class="cell">
+      <div class="name">Transition<small>reverses from where it is
+      </small></div>
+      <div class="target by-transition"><div class="box"></div></div>
+    </div>
+    <div class="cell">
+      <div class="name">Keyframe animation<small>snaps back</small></div>
+      <div class="target by-animation"><div class="box"></div></div>
+    </div>
+  </div>
+  <p class="takeaway">Use <strong>transitions</strong> for anything the
+  user can reverse (hover, press, open and close). Use keyframe
+  <strong>animations</strong> for one-way events (a spinner, an
+  attention pulse). This is a technical rule, not a style choice, so
+  it can be fixed for every project.</p>
+</section>
+
+<!-- 8 -->
+<section id="reduced-sec">
+  <h2>8. Reduced motion</h2>
+  <p>People with vestibular disorders can feel sick from things sliding
+  and zooming, and turn on "reduce motion" in their system settings.
+  The same dialog, both ways:</p>
+  <div class="controls"><button class="play" data-play="rm">Play</button>
+  </div>
+  <div class="grid" id="rm">
+    <div class="cell force-move">
+      <div class="name">Full motion<small>slides up and grows</small>
+      </div>
+      <div class="stage rm-stage" style="--d: 400ms">
+        <div class="rm-card">Delete 3 files?</div>
+      </div>
+    </div>
+    <div class="cell force-still">
+      <div class="name">Reduced motion<small>a short fade only</small>
+      </div>
+      <div class="stage rm-stage" style="--d: 150ms">
+        <div class="rm-card">Delete 3 files?</div>
+      </div>
+    </div>
+  </div>
+  <p class="takeaway">Reduced motion is <strong>not</strong> "no
+  animation". Remove movement (slides, scaling, lifting, parallax,
+  bounce); keep fades and colour changes, which still explain what
+  happened and don't cause the problem. Every element still ends in
+  its final state. Tick "Simulate reduced motion" at the top and try
+  the projects below.</p>
+</section>
+
+<!-- 9 -->
+<section id="together">
+  <h2>9. Put together: two values</h2>
+  <p>The proposed project setting, <strong>motion</strong>, has two
+  values. Each value sets a handful of motion numbers, and every
+  component reads only those. Corpo uses <em>subtle</em>, the default;
+  Playground uses <em>expressive</em>. Hover and press the buttons and
+  card, open the menu, show a toast, open the dialog. Then compare at
+  real speed.</p>
+  <p>Card styles follow each project's elevation, not its motion.</p>
+  <div class="projects">
+    <div class="project corpo">
+      <h3>Corpo <small>motion: subtle</small></h3>
+      <dl>
+        <dt>Tempo</dt><dd>fast 100 · mid 150 · slow 200ms</dd>
+        <dt>Curves</dt><dd>gentle ease-out in, ease-in out</dd>
+        <dt>Amount</dt><dd>4px, scale from 98%, no lift</dd>
+        <dt>Exit</dt><dd>two thirds of entrance</dd>
+        <dt>Stagger</dt><dd>none</dd>
+      </dl>
+      <div class="demo-row">
+        <button class="p-btn">Save</button>
+        <button class="p-btn ghost" data-menu="corpo-menu">Options ▾
+        </button>
+        <button class="p-btn ghost" data-toast="corpo-toast">Toast
+        </button>
+        <button class="p-btn ghost" data-dialog="corpo-dialog">Dialog
+        </button>
+        <div class="p-card"><strong>Quarterly report</strong><br>
+          <small>Hover and press this card</small></div>
+      </div>
+      <div popover class="p-menu" id="corpo-menu"></div>
+      <div popover="manual" class="p-toast" id="corpo-toast">
+        Changes saved.</div>
+      <dialog class="p-dialog" id="corpo-dialog">
+        <h3>Delete 3 files?</h3>
+        <p>This can't be undone.</p>
+        <div class="demo-row">
+          <button class="p-btn ghost" data-close>Cancel</button>
+          <button class="p-btn" data-close>Delete</button>
+        </div>
+      </dialog>
+    </div>
+
+    <div class="project playground">
+      <h3>Playground <small>motion: expressive</small></h3>
+      <dl>
+        <dt>Tempo</dt><dd>fast 150 · mid 250 · slow 400ms</dd>
+        <dt>Curves</dt><dd id="pg-spring">spring in, ease-in out</dd>
+        <dt>Amount</dt><dd>14px, scale from 88%, lift 2px,
+          press 4px</dd>
+        <dt>Exit</dt><dd>two thirds of entrance</dd>
+        <dt>Stagger</dt><dd>30ms</dd>
+      </dl>
+      <div class="demo-row">
+        <button class="p-btn">Save</button>
+        <button class="p-btn ghost" data-menu="pg-menu">Options ▾
+        </button>
+        <button class="p-btn ghost" data-toast="pg-toast">Toast</button>
+        <button class="p-btn ghost" data-dialog="pg-dialog">Dialog
+        </button>
+        <div class="p-card"><strong>Quarterly report</strong><br>
+          <small>Hover and press this card</small></div>
+      </div>
+      <div popover class="p-menu" id="pg-menu"></div>
+      <div popover="manual" class="p-toast" id="pg-toast">
+        Changes saved!</div>
+      <dialog class="p-dialog" id="pg-dialog">
+        <h3>Delete 3 files?</h3>
+        <p>This can't be undone.</p>
+        <div class="demo-row">
+          <button class="p-btn ghost" data-close>Cancel</button>
+          <button class="p-btn" data-close>Delete</button>
+        </div>
+      </dialog>
+    </div>
+  </div>
+  <p class="takeaway">Same components, same structure. The whole
+  difference is about eight numbers, and one setting picks all of
+  them. Speed, curve and distance move together because they have to
+  agree: a long trip needs more time, a spring needs room to settle.
+  Everything else (durations by role, faster ease-in exits, origins,
+  reduced motion) is a fixed rule for every project.</p>
+</section>
+</main>
+
+<script>
+// ---------- springs: simulate one, turn it into a linear() easing ----
+// stiffness pulls toward the target; damping slows it down. Less
+// damping = more wobble. The spring decides its own duration.
+function spring(stiffness, damping) {
+  const dt = 1 / 1000;
+  let x = 0, v = 0, t = 0;
+  const pts = [[0, 0]];
+  while (t < 3) {
+    const a = -stiffness * (x - 1) - damping * v;
+    v += a * dt;
+    x += v * dt;
+    t += dt;
+    pts.push([t, x]);
+    if (Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break;
+  }
+  const total = t;
+  const step = Math.max(1, Math.floor(pts.length / 60));
+  const stops = [];
+  for (let i = step; i < pts.length - 1; i += step) {
+    const [pt, px] = pts[i];
+    stops.push(`${px.toFixed(3)} ${(pt / total * 100).toFixed(1)}%`);
+  }
+  return {
+    css: `linear(0, ${stops.join(', ')}, 1)`,
+    ms: Math.round(total * 1000),
+    fn: (p) => {
+      const i = Math.min(pts.length - 1, Math.round(p * total / dt));
+      return pts[i][1];
+    },
+  };
+}
+
+// cubic-bezier as a function of progress, for drawing the curves
+function bezier(x1, y1, x2, y2) {
+  const c = (a, b, t) =>
+    3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x) => {
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 30; i++) {
+      t = (lo + hi) / 2;
+      if (c(x1, x2, t) < x) lo = t; else hi = t;
+    }
+    return c(y1, y2, t);
+  };
+}
+
+function curveSvg(fn) {
+  // y from -0.3 to 1.6 mapped into 48px
+  const Y = (y) => 48 - (y + 0.3) / 1.9 * 48;
+  const pts = [];
+  for (let i = 0; i <= 50; i++) {
+    const x = i / 50;
+    pts.push(`${(x * 64).toFixed(1)},${Y(fn(x)).toFixed(1)}`);
+  }
+  return `<svg class="curve" viewBox="0 0 64 48" aria-hidden="true">
+    <line class="axis" x1="0" x2="64" y1="${Y(0)}" y2="${Y(0)}"/>
+    <line class="ref" x1="0" x2="64" y1="${Y(1)}" y2="${Y(1)}"/>
+    <polyline points="${pts.join(' ')}"/></svg>`;
+}
+
+const soft = spring(400, 28);
+const bouncy = spring(300, 10);
+const playful = spring(300, 18);
+
+// Playground's spring drives its entrances.
+const pg = document.querySelector('.playground');
+pg.style.setProperty('--e-pop', playful.css);
+pg.style.setProperty('--t-spring', playful.ms + 'ms');
+document.getElementById('pg-spring').textContent =
+  `spring in (settles in ${playful.ms}ms), ease-in out`;
+
+const miniMenu = `<div class="mini"><div>Rename</div><div>Duplicate
+  </div><div>Delete</div></div>`;
+
+// ---------- 1. duration ----------
+const durs = [
+  [50, 'instant'], [100, 'snappy'], [150, 'quick'],
+  [250, 'smooth'], [400, 'deliberate'], [700, 'slow'],
+];
+document.getElementById('dur').innerHTML = durs.map(([ms, word]) => `
+  <div class="lane dur-lane" style="--d: ${ms}ms; --dy: -6px; --s: .96;
+    --ease: cubic-bezier(0, 0, .2, 1)">
+    <div class="name">${ms}ms<small>${word}</small></div>
+    <div class="chip">Hover me</div>
+    <div class="mini-wrap" style="height: 40px">
+      ${miniMenu.replace('class="mini"',
+        'class="mini" style="top: -4px; left: 0; display: flex; ' +
+        'gap: 4px; width: auto"')}
+    </div>
+  </div>`).join('');
+
+// ---------- 2. easing ----------
+const eases = [
+  ['linear', 'linear', (x) => x,
+    'Constant speed, hard start and stop. Mechanical.'],
+  ['ease-in', 'cubic-bezier(.42, 0, 1, 1)', bezier(.42, 0, 1, 1),
+    'Slow start, fast finish. For leaving; laggy on arrival.'],
+  ['ease-out', 'cubic-bezier(0, 0, .58, 1)', bezier(0, 0, .58, 1),
+    'Fast start, gentle landing. The default for arriving.'],
+  ['ease-in-out', 'cubic-bezier(.42, 0, .58, 1)',
+    bezier(.42, 0, .58, 1),
+    'Gentle at both ends. For moving while staying visible.'],
+  ['strong ease-out', 'cubic-bezier(.05, .7, .1, 1)',
+    bezier(.05, .7, .1, 1),
+    'Rushes, then glides a long way. Confident, premium.'],
+  ['overshoot', 'cubic-bezier(.34, 1.56, .64, 1)',
+    bezier(.34, 1.56, .64, 1),
+    'Passes the target once and comes back. Lively.'],
+  ['soft spring', soft.css, soft.fn,
+    'Physical, barely wobbles. Alive but controlled.'],
+  ['bouncy spring', bouncy.css, bouncy.fn,
+    'Wobbles several times. Toy-like; use sparingly.'],
+];
+const easeEl = document.getElementById('ease');
+easeEl.innerHTML = eases.map(([name, , fn, desc], i) => `
+  <div class="lane ease-lane" data-i="${i}" style="--d: 800ms">
+    <div class="name">${name}</div>
+    ${curveSvg(fn)}
+    <div class="track"><div class="dot"></div></div>
+    <div class="ease-desc">${desc}</div>
+  </div>`).join('');
+easeEl.querySelectorAll('.lane').forEach((lane) => {
+  lane.style.setProperty('--ease', eases[lane.dataset.i][1]);
+});
+
+// ---------- 3. amount ----------
+const amounts = [
+  ['Fade only', 'quietest', 0, 1],
+  ['Fade + 4px', 'refined', -4, 1],
+  ['Fade + scale 95%', 'tight, from its anchor', 0, .95],
+  ['Fade + 16px', 'noticeable', -16, 1],
+  ['Scale from 70%', 'pops', 0, .7],
+  ['Scale from 0 + 30px', 'theatrical', -30, 0],
+];
+document.getElementById('amount-grid').innerHTML =
+  amounts.map(([name, word, dy, s]) => `
+  <div class="cell" style="--dy: ${dy}px; --s: ${s}; --d: 250ms;
+    --ease: cubic-bezier(0, 0, .2, 1)">
+    <div class="name">${name}<small>${word}</small></div>
+    <div class="mini-wrap"><button>Options ▾</button>${miniMenu}</div>
+  </div>`).join('');
+
+// ---------- 4. origin ----------
+const origins = [
+  ['From its button', 'top left', 'feels caused'],
+  ['From the centre', 'center', 'floats in from nowhere'],
+  ['From the far corner', 'bottom right', 'feels backwards'],
+];
+document.getElementById('origin-grid').innerHTML =
+  origins.map(([name, o, word]) => `
+  <div class="cell origin-cell" style="--s: .5; --d: 300ms;
+    --ease: cubic-bezier(0, 0, .2, 1)">
+    <div class="name">${name}<small>${word}</small></div>
+    <div class="mini-wrap"><button>Options ▾</button>${miniMenu
+      .replace('class="mini"', `class="mini" style="transform-origin:
+      ${o}"`)}</div>
+  </div>`).join('');
+
+// ---------- 5. enter vs exit ----------
+const EIN = 'cubic-bezier(0, 0, .2, 1)';
+const EOUT = 'cubic-bezier(.4, 0, 1, 1)';
+const toastLanes = [
+  ['Same both ways', '300ms ease-out in and out', 300, EIN, 300, EIN],
+  ['Faster exit', '300ms ease-out in, 200ms ease-in out',
+    300, EIN, 200, EOUT],
+  ['Wrong curves', 'ease-in to enter, slow ease-out to leave',
+    300, EOUT, 300, EIN],
+];
+document.getElementById('toasts').innerHTML =
+  toastLanes.map(([name, word, di, ei, dout, eout]) => `
+  <div class="cell">
+    <div class="name">${name}<small>${word}</small></div>
+    <div class="stage" style="--d-in: ${di}ms; --e-in: ${ei};
+      --d-out: ${dout}ms; --e-out: ${eout}">
+      <div class="toast">Changes saved.</div></div>
+  </div>`).join('');
+
+// ---------- 6. stagger ----------
+const staggers = [
+  ['All at once', '0ms between rows', 0],
+  ['Small stagger', '30ms between rows', 30],
+  ['Large stagger', '120ms between rows', 120],
+];
+document.getElementById('stag').innerHTML =
+  staggers.map(([name, word, ms]) => `
+  <div class="cell" style="--stagger: ${ms}ms">
+    <div class="name">${name}<small>${word}</small></div>
+    <div class="list">${['Inbox', 'Drafts', 'Sent', 'Archive', 'Spam',
+      'Trash'].map((t, i) => `<div style="--i: ${i}">${t}</div>`)
+      .join('')}</div>
+  </div>`).join('');
+
+// ---------- playing ----------
+const slowFactor = () =>
+  document.documentElement.classList.contains('slow') ? 4 : 1;
+
+function replay(el) {
+  el.classList.add('reset');
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.remove('reset');
+  el.classList.add('on');
+}
+
+const timers = new Map();
+document.querySelectorAll('[data-play]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.play;
+    const root = document.getElementById(id);
+    if (id === 'dur') {
+      root.querySelectorAll('.mini-wrap').forEach(replay);
+    } else if (id === 'ease') {
+      root.querySelectorAll('.lane').forEach(replay);
+    } else if (id === 'toasts') {
+      const stages = root.querySelectorAll('.stage');
+      stages.forEach(replay);
+      clearTimeout(timers.get(id));
+      timers.set(id, setTimeout(() => {
+        stages.forEach((s) => s.classList.remove('on'));
+      }, 1400 * slowFactor()));
+    } else if (id === 'stag') {
+      root.querySelectorAll('.cell').forEach(replay);
+    } else if (id === 'rm') {
+      root.querySelectorAll('.stage').forEach(replay);
+    }
+  });
+});
+
+document.querySelectorAll('[data-toggle]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.getElementById(btn.dataset.toggle)
+      .querySelectorAll('.mini-wrap')
+      .forEach((w) => w.classList.toggle('on'));
+  });
+});
+
+document.getElementById('slow').addEventListener('change', (e) => {
+  document.documentElement.classList.toggle('slow', e.target.checked);
+});
+document.getElementById('reduced').addEventListener('change', (e) => {
+  document.documentElement.classList.toggle('reduced', e.target.checked);
+});
+
+// ---------- 9. top-layer components ----------
+// Exit animations from the top layer need discrete display
+// transitions. Where a browser lacks them, mark the element as
+// closing, wait for its transitions, then close it.
+let displayTransitions;
+function canTransitionDisplay() {
+  if (displayTransitions !== undefined) return displayTransitions;
+  if (!CSS.supports('transition-behavior', 'allow-discrete')) {
+    return (displayTransitions = false);
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'transition: display 1s allow-discrete !important; display: block';
+  document.body.append(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  displayTransitions = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return displayTransitions;
+}
+const nativeExit = () =>
+  CSS.supports('overlay', 'auto') && canTransitionDisplay();
+
+async function closeTopLayer(el) {
+  if (!nativeExit()) {
+    el.setAttribute('data-closing', '');
+    const anims = el.getAnimations({ subtree: true });
+    await Promise.race([
+      Promise.allSettled(anims.map((a) => a.finished)),
+      new Promise((r) => setTimeout(r, 2000)),
+    ]);
+    el.removeAttribute('data-closing');
+  }
+  if (el.close) el.close(); else el.hidePopover();
+}
+
+document.querySelectorAll('.p-menu').forEach((menu) => {
+  menu.innerHTML = ['Rename', 'Duplicate', 'Move to…', 'Share',
+    'Delete'].map((t, i) => `<button style="--i: ${i}">${t}</button>`)
+    .join('');
+  menu.addEventListener('click', (e) => {
+    if (e.target.closest('button')) closeTopLayer(menu);
+  });
+});
+
+document.querySelectorAll('[data-menu]').forEach((btn) => {
+  const menu = document.getElementById(btn.dataset.menu);
+  btn.addEventListener('click', () => {
+    if (menu.matches(':popover-open')) { closeTopLayer(menu); return; }
+    const r = btn.getBoundingClientRect();
+    menu.style.top = `${r.bottom + 6}px`;
+    menu.style.left = `${r.left}px`;
+    menu.showPopover({ source: btn });
+  });
+});
+
+document.querySelectorAll('[data-toast]').forEach((btn) => {
+  const toast = document.getElementById(btn.dataset.toast);
+  btn.addEventListener('click', () => {
+    clearTimeout(timers.get(toast));
+    if (toast.matches(':popover-open')) toast.hidePopover();
+    toast.showPopover();
+    timers.set(toast, setTimeout(() => closeTopLayer(toast),
+      2000 * slowFactor()));
+  });
+});
+
+document.querySelectorAll('[data-dialog]').forEach((btn) => {
+  const dialog = document.getElementById(btn.dataset.dialog);
+  btn.addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeTopLayer(dialog);
+  });
+  dialog.addEventListener('click', (e) => {
+    const r = dialog.getBoundingClientRect();
+    const outside = e.clientX < r.left || e.clientX > r.right ||
+      e.clientY < r.top || e.clientY > r.bottom;
+    if (e.target.closest('[data-close]') || outside) {
+      closeTopLayer(dialog);
+    }
+  });
+});
+</script>
+</body>
+</html>

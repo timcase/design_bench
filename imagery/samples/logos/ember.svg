@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"
+  role="img" aria-label="Ember Motors">
+<circle cx="60" cy="60" r="40" fill="#e4572e"/>
+<path d="M44 40 H76 M44 60 H70 M44 80 H76 M44 40 V80" fill="none"
+  stroke="#fff" stroke-width="8"/>
+</svg>

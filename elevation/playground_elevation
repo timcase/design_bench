@@ -1,0 +1,10 @@
+# Playground: Eco-Critter Chronicles, an exploration app for kids 7 to 11
+# Bold 2px lines, bright colour, touch: hard shadows, like things you
+# can press.
+
+# How resting cards sit on the page: outlined, filled, soft or hard.
+# See elevation_decisions.md. Leave out for outlined.
+depth: hard
+
+# Which way hard shadows fall: down or diagonal. Only with depth: hard.
+# Leave out for down.

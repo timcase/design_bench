@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spacing test bench</title>
+<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
+<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
+<!-- The current project's typography tokens, for --measure. Type
+     sizes are still computed below so they follow the preview width. -->
+<link rel="stylesheet" id="type-tokens"
+  href="../typography/dist/corpo/tokens.css">
+<style>
+  /* ---------- bench chrome (not part of the system) ---------- */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.4 Inter, system-ui, sans-serif;
+    color: #1d1f23;
+    background: #e9eaee;
+  }
+  .bench {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 100vh;
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow: auto;
+    padding: 20px;
+    background: #fff;
+    border-right: 1px solid #d5d7dd;
+  }
+  .panel h1 { font-size: 16px; margin: 0 0 16px; }
+  .panel label { display: block; font-weight: 600; margin-top: 16px; }
+  .panel select, .panel input[type=range] { width: 100%; margin-top: 6px; }
+  .panel output { font-weight: 400; color: #5a5f6b; float: right; }
+  .panel .note { color: #5a5f6b; font-size: 12px; margin: 4px 0 0; }
+  .panel .check { font-weight: 400; display: flex; gap: 8px; }
+  .panel .pair { display: flex; gap: 8px; margin-top: 6px; }
+  .panel .pair input { width: 50%; font: inherit; padding: 4px 6px; }
+  .panel #ratio-note { color: #1d1f23; }
+  .panel .use {
+    margin: 8px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    background: #f2f4f8;
+    border-left: 3px solid #3a5bd9;
+    border-radius: 0 4px 4px 0;
+  }
+  .panel .use strong { display: block; margin-bottom: 2px; }
+  .readout {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e3e4e8;
+  }
+  .readout table { width: 100%; border-collapse: collapse; }
+  .readout th, .readout td {
+    text-align: right;
+    padding: 3px 4px;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+  .readout th:first-child, .readout td:first-child { text-align: left; }
+  .readout tr.fixed td { color: #8a5a00; }
+  .bar {
+    height: 6px;
+    background: var(--accent, #3a5bd9);
+    border-radius: 3px;
+    margin: 2px 0 6px;
+  }
+  .stage { padding: 24px; overflow-x: auto; }
+  .stage-label {
+    font-size: 12px;
+    color: #5a5f6b;
+    margin: 0 0 8px;
+  }
+
+  /* ---------- the preview "viewport" ---------- */
+  .frame {
+    container-type: inline-size;
+    margin-inline: auto;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body-font);
+    font-size: var(--fs-0);
+    line-height: 1.5;
+    box-shadow: 0 1px 3px #0002, 0 8px 24px #0001;
+  }
+  .frame[data-project=corpo] {
+    --bg: #ffffff; --ink: #1b1e24; --muted: #5b6270;
+    --line: #e2e5ea; --tint: #f4f6f9; --accent: #2f55d4;
+    --accent-ink: #fff;
+    --head-font: Inter, system-ui, sans-serif;
+    --body-font: Inter, system-ui, sans-serif;
+  }
+  .frame[data-project=playground] {
+    --bg: #fffbf2; --ink: #23281c; --muted: #5d6450;
+    --line: #ebe3cf; --tint: #f3efd9; --accent: #2f7d3a;
+    --accent-ink: #fff;
+    --head-font: "Bricolage Grotesque", system-ui, sans-serif;
+    --body-font: Inter, system-ui, sans-serif;
+  }
+
+  /* ---------- density ----------
+   * The raw scale (--s*-raw) is set once on .frame. The usable steps
+   * are recalculated on every element that sets a density, so any
+   * section can change density for everything inside it.
+   */
+  .frame, [data-density] {
+    --space-000: round(nearest,
+      calc(var(--space-000-raw) * var(--density)),
+      0.125rem);
+    --space-00: round(nearest,
+      calc(var(--space-00-raw) * var(--density)),
+      0.125rem);
+    --space-0: calc(var(--space-0-raw) * var(--density));
+    --space-1: calc(var(--space-1-raw) * var(--density));
+    --space-2: calc(var(--space-2-raw) * var(--density));
+    --space-3: calc(var(--space-3-raw) * var(--density));
+    --space-4: calc(var(--space-4-raw) * var(--density));
+    --space-5: calc(var(--space-5-raw) * var(--density));
+  }
+  .frame { --density: 1; }
+  [data-density="compact"] { --density: 0.8; }
+  [data-density="default"] { --density: 1; }
+  [data-density="comfortable"] { --density: 1.2; }
+  [data-density="spacious"] { --density: 1.4; }
+
+  /* ---------- Every Layout primitives ---------- */
+  .stack { display: flex; flex-direction: column; }
+  .stack > * { margin-block: 0; }
+  .stack > * + * { margin-block-start: var(--space, var(--space-1)); }
+  .cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space, var(--space-1));
+    align-items: center;
+  }
+  .box { padding: var(--padding, var(--space-1)); }
+  .center {
+    box-sizing: content-box;
+    max-inline-size: var(--max, var(--measure));
+    margin-inline: auto;
+    padding-inline: var(--gutter, var(--space-1));
+  }
+  .sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space, var(--space-1));
+  }
+  .sidebar > :first-child {
+    flex-grow: 999;
+    flex-basis: 0;
+    min-inline-size: 55%;
+  }
+  .sidebar > :last-child { flex-grow: 1; flex-basis: 16rem; }
+  .switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space, var(--space-1));
+  }
+  .switcher > * {
+    flex-grow: 1;
+    flex-basis: calc((var(--threshold, 40rem) - 100%) * 999);
+  }
+  .grid {
+    display: grid;
+    gap: var(--space, var(--space-1));
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(var(--min, 15rem), 100%), 1fr));
+  }
+
+  /* ---------- demo content styling ---------- */
+  .frame h1, .frame h2, .frame h3 {
+    font-family: var(--head-font);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .frame h1 { font-size: var(--fs-top); line-height: 1.1; }
+  .frame h2 { font-size: var(--fs-4); }
+  .frame h3 { font-size: var(--fs-2); }
+  .frame p { max-inline-size: var(--measure); }
+  .muted { color: var(--muted); }
+  .small { font-size: var(--fs-00); }
+  .site-head {
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+  }
+  .logo { font-family: var(--head-font); font-weight: 700; }
+  .nav a { color: inherit; text-decoration: none; }
+  .btn {
+    display: inline-block;
+    padding: var(--space-000) var(--space-0);
+    border-radius: var(--space-detail-2);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: var(--fs-00);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .section { padding-block: var(--space-4); }
+  .section.tint { background: var(--tint); }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--space-detail-3);
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-detail-2);
+    padding: var(--space-detail-1) var(--space-detail-3);
+    border-radius: 999px;
+    background: var(--tint);
+    font-size: var(--fs-00);
+  }
+  .tag::before {
+    content: "";
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .field { display: flex; flex-direction: column; gap: var(--space-detail-2); }
+  .field label { font-weight: 600; font-size: var(--fs-00); }
+  .field input, .field textarea {
+    font: inherit;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--space-000) var(--space-00);
+    border: 1px solid var(--line);
+    border-radius: var(--space-detail-2);
+    background: var(--bg);
+  }
+  .article > h2 { margin-block-start: var(--space-3); }
+  .footer { border-top: 1px solid var(--line); }
+  .table-wrap { overflow-x: auto; }
+  table.data {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-00);
+  }
+  table.data th, table.data td {
+    padding: var(--space-000) var(--space-00);
+    text-align: start;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.data th { color: var(--muted); font-weight: 600; }
+  table.data .num { text-align: end; }
+
+  /* ---------- spacing annotations ---------- */
+  .frame.annotate [data-sp] {
+    outline: 1px dashed #d43f8d88;
+    outline-offset: -1px;
+    position: relative;
+  }
+  .frame.annotate [data-sp]::after {
+    content: attr(data-sp);
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 1px 5px;
+    font: 600 10px/1.4 ui-monospace, monospace;
+    color: #fff;
+    background: #d43f8d;
+    border-radius: 0 0 0 4px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .frame.annotate [data-sp-left]::after {
+    right: auto;
+    left: 0;
+    transform: translateY(-100%);
+    border-radius: 4px 4px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="bench">
+  <aside class="panel">
+    <h1>Spacing test bench</h1>
+
+    <label for="project">Project</label>
+    <select id="project">
+      <option value="corpo">corpo</option>
+      <option value="playground">playground</option>
+    </select>
+
+    <label>Spacing ratio override</label>
+    <div class="pair">
+      <input id="ov-min" type="number" min="1" max="3" step="0.01"
+        placeholder="auto" aria-label="Override at 360px">
+      <input id="ov-max" type="number" min="1" max="3" step="0.01"
+        placeholder="auto" aria-label="Override at 1240px">
+    </div>
+    <p class="note">@360 and @1240. Leave blank to derive from type
+      (squared if type ratio &lt; 1.3). Result is kept within
+      1.3–1.6 and at least the type ratio.</p>
+    <p class="note" id="ratio-note"></p>
+
+    <label for="preset">Page density <output id="density-out"></output>
+    </label>
+    <select id="preset">
+      <option value="compact">compact (0.8)</option>
+      <option value="default" selected>default (1.0)</option>
+      <option value="comfortable">comfortable (1.2)</option>
+      <option value="spacious">spacious (1.4)</option>
+      <option value="custom">custom</option>
+    </select>
+    <p class="use" id="preset-use" aria-live="polite"></p>
+    <input id="density" type="range" min="0.75" max="1.5" step="0.05"
+      value="1" aria-label="Custom density">
+    <p class="note">Multiplies the layout scale, not type or the
+      detail values. Moving the slider switches to custom.</p>
+
+    <label for="table-density">Table section density</label>
+    <select id="table-density">
+      <option value="">inherit from page</option>
+      <option value="compact" selected>compact (0.8)</option>
+      <option value="default">default (1.0)</option>
+      <option value="comfortable">comfortable (1.2)</option>
+      <option value="spacious">spacious (1.4)</option>
+    </select>
+    <p class="use" id="table-use" aria-live="polite"></p>
+    <p class="note">Sets <code>data-density</code> on one section only.
+    </p>
+
+    <label for="width">Preview width <output id="width-out"></output></label>
+    <input id="width" type="range" min="360" max="1240" step="10"
+      value="1240">
+    <p class="note">Type and spacing are fluid between 360 and 1240.</p>
+
+    <label class="check">
+      <input id="annotate" type="checkbox" checked>
+      Label which spacing step is used where
+    </label>
+
+    <div class="readout">
+      <table>
+        <thead>
+          <tr><th>Step</th><th>@360</th><th>@1240</th><th>Now</th></tr>
+        </thead>
+        <tbody id="scale"></tbody>
+      </table>
+      <p class="note">
+        Values at the page density. Amber rows are fixed (same at
+        every width). detail-1 to detail-3 are component detail values.
+      </p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <p class="stage-label" id="stage-label"></p>
+    <div class="frame annotate" id="frame" data-project="corpo">
+
+      <header class="box cluster site-head"
+        data-sp="box space-0 · cluster space-1"
+        style="--padding: var(--space-0) var(--space-1);
+          --space: var(--space-1)">
+        <span class="logo">Northwind</span>
+        <nav class="cluster nav small" data-sp="cluster space-0"
+          style="--space: var(--space-0)">
+          <a href="#">Product</a><a href="#">Pricing</a>
+          <a href="#">Docs</a><a href="#">Company</a>
+        </nav>
+      </header>
+
+      <section class="section" data-sp="section space-4">
+        <div class="center stack" data-sp="center · stack space-1"
+          style="--max: 48rem; --space: var(--space-1)">
+          <h1>Plan the work, then let the work plan itself</h1>
+          <p class="muted">A calm place to track projects across teams.
+            Fewer meetings, clearer handoffs, and a single source of
+            truth for what ships next.</p>
+          <div class="cluster" data-sp="cluster space-00"
+            style="--space: var(--space-00)">
+            <a class="btn" href="#">Start free</a>
+            <a class="btn ghost" href="#">Book a demo</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section tint" data-sp="section space-4">
+        <div class="center stack" data-sp="stack space-2" data-sp-left
+          style="--max: 72rem; --space: var(--space-2)">
+          <div class="stack" data-sp="stack space-00"
+            style="--space: var(--space-00)">
+            <h2>Everything in one place</h2>
+            <p class="muted">Cards in an auto-fit grid. Inner spacing
+              should read clearly smaller than the gaps between cards.</p>
+          </div>
+          <div class="grid" data-sp="grid gap space-2" data-sp-left
+            style="--space: var(--space-2)">
+            <article class="card box stack"
+              data-sp="box space-1 · stack space-00"
+              style="--padding: var(--space-1); --space: var(--space-00)">
+              <span class="tag">Roadmaps</span>
+              <h3>See the quarter at a glance</h3>
+              <p class="muted small">Drag initiatives across lanes and
+                watch dependencies update.</p>
+            </article>
+            <article class="card box stack"
+              data-sp="box space-1 · stack space-00"
+              style="--padding: var(--space-1); --space: var(--space-00)">
+              <span class="tag">Intake</span>
+              <h3>One door for requests</h3>
+              <p class="muted small">Forms route work to the right team
+                with context attached.</p>
+            </article>
+            <article class="card box stack"
+              data-sp="box space-1 · stack space-00"
+              style="--padding: var(--space-1); --space: var(--space-00)">
+              <span class="tag">Reports</span>
+              <h3>Status without the chasing</h3>
+              <p class="muted small">Weekly digests write themselves from
+                real activity.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="table-section" data-density="compact"
+        data-sp="section space-3" style="padding-block: var(--space-3)">
+        <div class="center stack" data-sp="stack space-0" data-sp-left
+          style="--max: 72rem; --space: var(--space-0)">
+          <div class="cluster" data-sp="cluster space-00"
+            style="--space: var(--space-00); justify-content: space-between">
+            <h3>Recent requests</h3>
+            <a class="btn ghost" href="#">Export</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data" data-sp="cells space-000 / space-00">
+              <thead>
+                <tr><th>Request</th><th>Team</th><th>Owner</th>
+                  <th>Status</th><th class="num">Age</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>SSO for contractors</td><td>Platform</td>
+                  <td>R. Okafor</td><td><span class="tag">Review</span>
+                  </td><td class="num">2d</td></tr>
+                <tr><td>Quarterly cost report</td><td>Finance</td>
+                  <td>M. Lindqvist</td><td><span class="tag">Open</span>
+                  </td><td class="num">5d</td></tr>
+                <tr><td>Rename billing plans</td><td>Growth</td>
+                  <td>A. Haddad</td><td><span class="tag">Done</span>
+                  </td><td class="num">1w</td></tr>
+                <tr><td>Audit log retention</td><td>Security</td>
+                  <td>J. Moreau</td><td><span class="tag">Open</span>
+                  </td><td class="num">2w</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" data-sp="section space-4">
+        <div class="center" style="--max: 72rem">
+          <div class="sidebar" data-sp="sidebar gap space-3" data-sp-left
+            style="--space: var(--space-3)">
+            <article class="stack article" data-sp="stack space-0 · h2 space-3"
+              style="--space: var(--space-0)">
+              <h2>How handoffs work</h2>
+              <p>When a task moves between teams, the context moves with
+                it. Notes, files and decisions travel together, so nobody
+                starts from a blank page or a vague ticket title.</p>
+              <p>Each handoff asks two questions: what is done, and what
+                is still open. The answers become the first comment on
+                the receiving side.</p>
+              <h2>Why fewer fields</h2>
+              <p>Every extra field is a small tax. We keep the defaults
+                short and let teams add structure only where it pays for
+                itself.</p>
+            </article>
+            <form class="card box stack" data-sp="box space-1 · stack space-0"
+              style="--padding: var(--space-1); --space: var(--space-0)">
+              <h3>Request access</h3>
+              <div class="field" data-sp="field space-detail-2">
+                <label for="f-name">Name</label>
+                <input id="f-name" value="Ada Lovelace">
+              </div>
+              <div class="field" data-sp="field space-detail-2">
+                <label for="f-team">Team</label>
+                <input id="f-team" value="Analytical Engines">
+              </div>
+              <div class="field" data-sp="field space-detail-2">
+                <label for="f-note">Note</label>
+                <textarea id="f-note" rows="3"></textarea>
+              </div>
+              <div><a class="btn" href="#">Send request</a></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer section" data-sp="section space-3"
+        style="padding-block: var(--space-3)">
+        <div class="center switcher" data-sp="switcher space-2"
+          style="--max: 72rem; --space: var(--space-2); --threshold: 40rem">
+          <div class="stack small" data-sp="stack space-000"
+            style="--space: var(--space-000)">
+            <strong>Product</strong><span class="muted">Roadmaps</span>
+            <span class="muted">Intake</span><span class="muted">Reports</span>
+          </div>
+          <div class="stack small" style="--space: var(--space-000)">
+            <strong>Company</strong><span class="muted">About</span>
+            <span class="muted">Careers</span><span class="muted">Press</span>
+          </div>
+          <div class="stack small" style="--space: var(--space-000)">
+            <strong>Help</strong><span class="muted">Docs</span>
+            <span class="muted">Status</span><span class="muted">Contact</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Type settings from the typography tool (px; min = 360, max = 1240).
+  const PROJECTS = {
+    corpo: {
+      minBase: 16, maxBase: 16, minRatio: 1.125, maxRatio: 1.2,
+      typeRatioName: "1.125 → 1.2", topStep: 7,
+    },
+    playground: {
+      minBase: 16, maxBase: 18, minRatio: 1.25, maxRatio: 1.5,
+      typeRatioName: "1.25 → 1.5", topStep: 5,
+    },
+  };
+  const MIN_W = 360, MAX_W = 1240;
+  const DETAIL = { "detail-1": 2, "detail-2": 4, "detail-3": 8 };
+
+  // What each density preset is for.
+  const USES = {
+    compact: ["Compact (0.8×)", "For data-heavy screens where users " +
+      "scan and compare: dashboards, admin tools, tables, settings " +
+      "and dense lists. Fits more on screen, at the cost of breathing " +
+      "room."],
+    default: ["Default (1.0×)", "Spacing exactly as derived from the " +
+      "type. A neutral fit for most product UI: apps, forms, account " +
+      "pages, and docs with mixed content."],
+    comfortable: ["Comfortable (1.2×)", "For reading-first content: " +
+      "blogs, articles, documentation, help centres. Clearer grouping " +
+      "and a calmer pace through long pages."],
+    spacious: ["Spacious (1.4×)", "For marketing and first " +
+      "impressions: landing pages, product tours, portfolios, premium " +
+      "brands and onboarding. Space itself signals quality and focus."],
+    custom: ["Custom", "A one-off multiplier for when no preset fits. " +
+      "Prefer a preset where possible so projects stay comparable."],
+    "": ["Inherit", "Uses the page density. The default for sections; " +
+      "only set a density on a section that serves a different job."],
+  };
+  const showUse = (el, key, extra = "") => {
+    const [title, text] = USES[key];
+    el.innerHTML = `<strong>${title}${extra}</strong>${text}`;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const rem = (px) => +(px / 16).toFixed(4) + "rem";
+  const r1 = (n) => n.toFixed(1);
+  // Step name, as in the typography tokens: -2 → "000", -1 → "00".
+  const key = (i) => (i < 0 ? "0".repeat(-i + 1) : String(i));
+
+  // Fluid value between two px sizes, driven by the frame's width (cqi).
+  function fluid(minPx, maxPx) {
+    const slope = (maxPx - minPx) / (MAX_W - MIN_W);
+    const icept = minPx - slope * MIN_W;
+    const lo = Math.min(minPx, maxPx), hi = Math.max(minPx, maxPx);
+    return `clamp(${rem(lo)}, ${rem(icept)} + ${+(slope * 100)
+      .toFixed(4)}cqi, ${rem(hi)})`;
+  }
+  const at = (minPx, maxPx, w) => {
+    const t = Math.min(1, Math.max(0, (w - MIN_W) / (MAX_W - MIN_W)));
+    return minPx + (maxPx - minPx) * t;
+  };
+
+  // Option 3: derive from type, allow an override, then keep the
+  // result at least the type ratio and within the allowed range.
+  const RANGE = { lo: 1.3, hi: 1.6 };
+
+  function spaceRatios(p, ovMin, ovMax) {
+    const square = p.maxRatio < 1.3;
+    const notes = [];
+    const pick = (typeR, ov, where) => {
+      const derived = square ? typeR ** 2 : typeR;
+      let v = Number.isFinite(ov) ? ov : derived;
+      const start = v;
+      v = Math.max(v, typeR);
+      v = Math.min(RANGE.hi, Math.max(RANGE.lo, v));
+      if (Math.abs(v - start) > 1e-9) {
+        notes.push(`${where}: ${start.toFixed(3)} → ${v.toFixed(3)}`);
+      }
+      return v;
+    };
+    const min = pick(p.minRatio, ovMin, "@360");
+    const max = pick(p.maxRatio, ovMax, "@1240");
+    const how = (Number.isFinite(ovMin) || Number.isFinite(ovMax))
+      ? "override" : square ? "squared" : "same as type";
+    return { min, max, how, notes };
+  }
+
+  function render() {
+    const name = $("project").value;
+    const p = PROJECTS[name];
+    const PRESETS = { compact: 0.8, default: 1, comfortable: 1.2,
+      spacious: 1.4 };
+    const preset = $("preset").value;
+    if (preset !== "custom") $("density").value = PRESETS[preset];
+    const density = +$("density").value;
+    const width = +$("width").value;
+    const num = (id) => parseFloat($(id).value);
+    const sr = spaceRatios(p, num("ov-min"), num("ov-max"));
+    const frame = $("frame");
+    const rows = [];
+
+    frame.dataset.project = name;
+    const tokens = `../typography/dist/${name}/tokens.css`;
+    if ($("type-tokens").getAttribute("href") !== tokens) {
+      $("type-tokens").setAttribute("href", tokens);
+    }
+    frame.dataset.density = preset;
+    if (preset === "custom") frame.style.setProperty("--density", density);
+    else frame.style.removeProperty("--density");
+
+    const table = $("table-section");
+    const td = $("table-density").value;
+    if (td) table.dataset.density = td;
+    else delete table.dataset.density;
+    table.dataset.sp = `section space-3 · density ${td || "inherit"}`;
+    showUse($("preset-use"), preset,
+      preset === "custom" ? ` (${density.toFixed(2)}×)` : "");
+    showUse($("table-use"), td);
+    frame.style.width = width + "px";
+    frame.classList.toggle("annotate", $("annotate").checked);
+
+    // Type scale (unaffected by density).
+    for (let i = -2; i <= 7; i++) {
+      frame.style.setProperty(`--fs-${key(i)}`, fluid(
+        p.minBase * p.minRatio ** i, p.maxBase * p.maxRatio ** i));
+    }
+
+    frame.style.setProperty("--fs-top", `var(--fs-${p.topStep})`);
+
+    // Raw scale at density 1. CSS multiplies by --density (see the
+    // density rules), so sections can change it.
+    const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+
+    // Fixed small steps: midpoint of the fluid values, rounded to an
+    // even px. CSS rounds again to 2px after applying density.
+    for (const i of [-2, -1]) {
+      const mid = (p.minBase * sr.min ** i + p.maxBase * sr.max ** i) / 2;
+      const raw = even(mid);
+      const px = even(raw * density);
+      frame.style.setProperty(`--space-${key(i)}-raw`, rem(raw));
+      rows.push({ step: key(i), min: px, max: px, now: px, fixed: true });
+    }
+
+    // Fluid steps 0..5.
+    for (let i = 0; i <= 5; i++) {
+      const mn = p.minBase * sr.min ** i;
+      const mx = p.maxBase * sr.max ** i;
+      frame.style.setProperty(`--space-${key(i)}-raw`, fluid(mn, mx));
+      rows.push({ step: key(i), min: mn * density, max: mx * density,
+        now: at(mn, mx, width) * density });
+    }
+
+    for (const [k, v] of Object.entries(DETAIL)) {
+      frame.style.setProperty(`--space-${k}`, rem(v));
+      rows.push({ step: k, min: v, max: v, now: v, fixed: true });
+    }
+
+    const top = Math.max(...rows.map((r) => r.now));
+    $("scale").innerHTML = rows.map((r) => `
+      <tr class="${r.fixed ? "fixed" : ""}">
+        <td>${r.step}</td><td>${r1(r.min)}</td><td>${r1(r.max)}</td>
+        <td>${r1(r.now)}</td>
+      </tr>
+      <tr><td colspan="4"><div class="bar"
+        style="width:${(r.now / top) * 100}%"></div></td></tr>`).join("");
+
+    $("ratio-note").textContent =
+      `Type ratio ${p.typeRatioName}. Spacing ratio ` +
+      `${sr.min.toFixed(3)} → ${sr.max.toFixed(3)} (${sr.how}).` +
+      (sr.notes.length ? ` Adjusted to limits: ${sr.notes.join("; ")}.`
+        : "");
+    $("density-out").textContent = density.toFixed(2) + "×";
+    $("width-out").textContent = width + "px";
+    $("stage-label").textContent =
+      `${name} at ${width}px · density ${density.toFixed(2)}×`;
+  }
+
+  const IDS = ["project", "ov-min", "ov-max", "preset",
+    "table-density", "width", "annotate"];
+  for (const id of IDS) {
+    $(id).addEventListener("input", render);
+  }
+  // Moving the slider means a custom density.
+  $("density").addEventListener("input", () => {
+    $("preset").value = "custom";
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

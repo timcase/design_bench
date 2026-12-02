@@ -1,0 +1,43 @@
+// Builds dist/<name>/tokens.css for every <name>_borders file, or only
+// the names given as arguments.
+//
+//   npm run build
+//   npm run build -- corpo
+
+import { readFileSync } from 'node:fs';
+import { widths } from '../src/borders.ts';
+import { buildProject } from '../src/build.ts';
+import { parseProject, projectFiles } from '../src/project.ts';
+
+const ROOT = new URL('../', import.meta.url);
+const opts = { distDir: new URL('dist/', ROOT) };
+
+const only = process.argv.slice(2);
+const all = projectFiles(ROOT);
+const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
+let failed = false;
+for (const name of only) {
+  if (!all.some((f) => f.name === name)) {
+    failed = true;
+    console.error(`no project named ${name} (no ${name}_borders file)`);
+  }
+}
+
+for (const file of chosen) {
+  try {
+    const p = parseProject(file.name, readFileSync(file.path, 'utf8'));
+    buildProject(p, opts);
+    const w = widths(p.lines);
+    console.log(`\n${p.name}`);
+    console.log(`  lines: ${p.lines}`);
+    console.log(
+      `  outline ${w.outline}px, emphasis ${w.emphasis}px, ` +
+        `divider ${w.divider}px, focus ${w.focus}px ` +
+        `(gap ${w.focusOffset}px)`,
+    );
+  } catch (e) {
+    failed = true;
+    console.error(`\n${file.name}: ${(e as Error).message}`);
+  }
+}
+if (failed) process.exit(1);

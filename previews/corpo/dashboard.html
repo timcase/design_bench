@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>corpo · Dashboard preview (palette + typography)</title>
+<!-- Fonts: decision 12 says self-hosted, but no font files exist yet.
+     Google Fonts stands in for this preview only. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&family=Space+Mono:wght@400;700&display=swap">
+<!-- Palette -->
+<link rel="stylesheet" href="../../color_palettes/dist/corpo/tokens.css">
+<link rel="stylesheet" href="../../color_palettes/dist/corpo/semantic.css">
+<!-- Typography -->
+<link rel="stylesheet" href="../../typography/dist/corpo/tokens.css">
+<link rel="stylesheet" href="../../typography/dist/corpo/semantic.css">
+<link rel="stylesheet" href="../../typography/dist/corpo/base.css">
+<style>
+  /* Page layout only. Type comes from the style classes in base.css
+   * (.title-m, .label-s ...); color from palette semantic tokens.
+   * No primitives are used below.
+   *
+   * GAPS: jobs neither system has a token for. */
+  :root {
+    --gap-primary-hover: color-mix(in oklab, var(--primary), var(--text) 18%);
+    --gap-focus: var(--primary);
+  }
+  .s1 { --c: var(--category-1); --on: var(--on-category-1); }
+  .s2 { --c: var(--category-2); --on: var(--on-category-2); }
+  .s3 { --c: var(--category-3); --on: var(--on-category-3); }
+  .s4 { --c: var(--category-4); --on: var(--on-category-4); }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); }
+  h1, h2, h3, p { margin: 0; }
+  .app { display: grid; grid-template-columns: 248px 1fr;
+    min-height: 100vh; }
+
+  /* Sidebar */
+  .side { background: var(--surface-1); border-right: 1px solid
+    var(--border); padding: 18px 12px; display: flex;
+    flex-direction: column; gap: 2px; }
+  .logo { display: flex; align-items: center; gap: 10px;
+    padding: 4px 10px 18px; }
+  .logo i { width: 28px; height: 28px; border-radius: 7px;
+    background: var(--primary); display: grid; place-items: center;
+    color: var(--on-primary); font-style: normal; }
+  .side h2 { margin: 18px 10px 4px; }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+    border-radius: 6px; color: var(--text); text-decoration: none; }
+  .nav:hover { background: var(--surface-2); color: var(--text); }
+  .nav[aria-current] { background: var(--primary-surface);
+    color: var(--primary-text); }
+  .nav .count { margin-left: auto; padding: 0 7px; border-radius: 10px;
+    background: var(--surface-2); }
+  .dot { width: 9px; height: 9px; border-radius: 3px;
+    background: var(--c); }
+  .me { margin-top: auto; display: flex; gap: 10px; align-items: center;
+    padding: 10px; border-top: 1px solid var(--border); }
+  .me span:last-child { display: block; }
+
+  /* Main */
+  main { padding: 0 32px 48px; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 14px 0;
+    border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .crumbs { color: var(--text-muted); }
+  .crumbs b { color: var(--text); font-weight: var(--label-l-weight); }
+  .search { margin-left: auto; position: relative; }
+  .search input { width: 300px; padding-right: 44px; }
+  .search kbd { position: absolute; right: 8px; top: 50%;
+    translate: 0 -50%; padding: 0 5px; border-radius: 4px;
+    border: 1px solid var(--border); color: var(--text-muted);
+    background: var(--surface-1); }
+  input, select, button { font-family: inherit; color: var(--text); }
+  input, select { padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--background); }
+  input::placeholder { color: var(--text-muted); }
+  button { border-radius: 6px; padding: 7px 14px; cursor: pointer;
+    border: 1px solid transparent; }
+  :is(button, input, select, a):focus-visible { outline: 2px solid
+    var(--gap-focus); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-primary:hover { background: var(--gap-primary-hover); }
+  .btn-secondary { background: var(--background);
+    border-color: var(--border-strong); }
+  .btn-secondary:hover { background: var(--surface-1); }
+  .btn-ghost { background: none; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  button:disabled { color: var(--text-disabled); background: none;
+    border-color: var(--border); cursor: not-allowed; }
+  .theme { display: inline-flex; padding: 2px; border-radius: 8px;
+    background: var(--surface-2); }
+  .theme button { padding: 3px 10px; color: var(--text-muted);
+    background: none; }
+  .theme button[aria-pressed='true'] { background: var(--background);
+    color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
+
+  .banner { display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; border-radius: 8px; margin-bottom: 24px;
+    background: var(--info-surface); border: 1px solid var(--info-border); }
+  .banner strong { color: var(--info-text); }
+  .banner p { max-width: none; }
+  .banner button:first-of-type { margin-left: auto; }
+
+  .page-head { margin-bottom: 24px; }
+  .page-head p { color: var(--text-muted); margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; }
+  .stat .value { display: block; margin: 4px 0 2px; }
+  .up { color: var(--success-text); }
+  .down { color: var(--error-text); }
+  .flat { color: var(--text-muted); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px; align-items: start; }
+  .card-head { display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; }
+  .card-head > :not(:first-child) { margin-left: auto; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid
+    var(--border); }
+  .tabs button { background: none; border-radius: 0; padding: 6px 10px;
+    color: var(--text-muted); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; }
+  .tabs button:hover { color: var(--text); }
+  .tabs [aria-selected='true'] { color: var(--primary-text);
+    border-bottom-color: var(--primary); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 8px; border-bottom: 1px solid
+    var(--border); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--border);
+    vertical-align: middle; }
+  /* Decision 8: right-align numeric columns. */
+  .num { text-align: right; }
+  /* FINDING: base.css sets overflow-wrap: anywhere on body, so short
+   * cells break mid-word ("Ope|n", "72|%"). Opted out here. */
+  th, .num, .people { overflow-wrap: normal; white-space: nowrap; }
+  tbody tr:hover { background: var(--surface-2); }
+  .proj a { display: block; color: var(--text); }
+  .proj a:hover { color: var(--link-hover); }
+  .proj code { color: var(--text-muted); }
+  .badge { display: inline-flex; align-items: center; gap: 6px;
+    padding: 1px 8px; border-radius: 10px; border: 1px solid;
+    white-space: nowrap; }
+  .badge::before { content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: currentColor; }
+  .ok { background: var(--success-surface); color: var(--success-text);
+    border-color: var(--success-border); }
+  .risk { background: var(--warning-surface); color: var(--warning-text);
+    border-color: var(--warning-border); }
+  .blocked { background: var(--error-surface); color: var(--error-text);
+    border-color: var(--error-border); }
+  .plan { background: var(--info-surface); color: var(--info-text);
+    border-color: var(--info-border); }
+  .tag { padding: 1px 7px; border-radius: 4px; white-space: nowrap;
+    border: 1px solid var(--border); }
+  .tag::before { content: ''; display: inline-block; width: 7px;
+    height: 7px; border-radius: 2px; margin-right: 5px;
+    background: var(--c); }
+  .progress { display: flex; align-items: center; gap: 8px;
+    justify-content: flex-end; }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface-2);
+    width: 90px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--primary); }
+  .av { width: 28px; height: 28px; border-radius: 50%; display: inline-grid;
+    place-items: center; background: var(--c); color: var(--on);
+    border: 2px solid var(--surface-1); }
+  .av + .av { margin-left: -8px; }
+  .due { white-space: nowrap; }
+  .late { color: var(--error-text); }
+  .pager { display: flex; gap: 8px; justify-content: flex-end;
+    padding-top: 12px; align-items: center; }
+
+  .chart { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    align-items: end; height: 150px; padding-top: 6px;
+    border-bottom: 1px solid var(--border-strong); }
+  .col { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .col span { border-radius: 2px; }
+  .weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    text-align: center; margin-top: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .legend span::before { content: ''; display: inline-block; width: 9px;
+    height: 9px; border-radius: 2px; margin-right: 5px;
+    background: var(--c); }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: flex; gap: 10px; padding: 10px 0;
+    border-bottom: 1px solid var(--border); }
+  .feed li:last-child { border: 0; }
+  .feed .av { flex: none; }
+  aside.stack { display: grid; gap: 24px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo title-m"><i class="label-l">T</i>Tasklane</div>
+    <a class="nav label-l" href="#" aria-current="page">Overview</a>
+    <a class="nav label-l" href="#">Instruments</a>
+    <a class="nav label-l" href="#">My tasks
+      <span class="count label-s">12</span></a>
+    <a class="nav label-l" href="#">Inbox
+      <span class="count label-s">3</span></a>
+    <a class="nav label-l" href="#">Reports</a>
+    <h2 class="label-m">Desks</h2>
+    <a class="nav label-l" href="#"><span class="dot s1"></span>Rates</a>
+    <a class="nav label-l" href="#"><span class="dot s2"></span>Credit</a>
+    <a class="nav label-l" href="#"><span class="dot s3"></span>Equities</a>
+    <a class="nav label-l" href="#"><span class="dot s4"></span>FX</a>
+    <h2 class="label-m">Workspace</h2>
+    <a class="nav label-l" href="#">Settings</a>
+    <div class="me"><span class="av s2 label-s">AK</span>
+      <div><span class="label-l">Ana Kowal</span>
+      <span class="label-m">Admin</span></div></div>
+  </nav>
+
+  <main>
+    <div class="top">
+      <div class="crumbs label-l">Workspace / <b>Overview</b></div>
+      <div class="search">
+        <input class="body-m" type="search"
+          placeholder="Search instruments and tasks">
+        <kbd class="label-s">⌘K</kbd>
+      </div>
+      <div class="theme label-m" role="group" aria-label="Theme">
+        <button class="label-m" data-set="light">Light</button>
+        <button class="label-m" data-set="system">System</button>
+        <button class="label-m" data-set="dark">Dark</button>
+      </div>
+      <button class="btn-secondary label-l">Invite</button>
+      <button class="btn-primary label-l">New instrument</button>
+    </div>
+
+    <div class="banner body-m">
+      <p><strong>Compliance review on Friday.</strong> Three instruments
+        still need sign-off before the window closes.</p>
+      <button class="btn-ghost label-l">Dismiss</button>
+      <button class="btn-secondary label-l">Review now</button>
+    </div>
+
+    <div class="page-head">
+      <h1 class="headline-m">Good morning, Ana</h1>
+      <p class="body-l">Here is where your 6 active instruments stand this
+        week.</p>
+    </div>
+
+    <div class="stats">
+      <div class="card stat"><span class="label-m">Open tasks</span>
+        <strong class="value display-s">128</strong>
+        <span class="label-m up">12 closed this week</span></div>
+      <div class="card stat"><span class="label-m">Due this week</span>
+        <strong class="value display-s">24</strong>
+        <span class="label-m flat">8 due today</span></div>
+      <div class="card stat"><span class="label-m">Overdue</span>
+        <strong class="value display-s">7</strong>
+        <span class="label-m down">3 more since Monday</span></div>
+      <div class="card stat"><span class="label-m">Launched YTD</span>
+        <strong class="value display-s">342</strong>
+        <span class="label-m up">18% more than last year</span></div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head"><h2 class="title-m">Instruments</h2>
+          <div class="tabs" role="tablist">
+            <button class="label-l" role="tab"
+              aria-selected="true">Active</button>
+            <button class="label-l" role="tab">Pipeline</button>
+            <button class="label-l" role="tab">Launched</button>
+          </div>
+        </div>
+        <table>
+          <thead class="label-m"><tr><th>Instrument</th><th>Desk</th>
+            <th>Status</th><th class="num">Open</th>
+            <th class="num">Progress</th><th>People</th>
+            <th>Due</th></tr></thead>
+          <tbody id="rows" class="body-s"></tbody>
+        </table>
+        <div class="pager label-m">1–6 of 14
+          <button class="btn-secondary label-m" disabled>Previous</button>
+          <button class="btn-secondary label-m">Next</button></div>
+      </section>
+
+      <aside class="stack">
+        <section class="card">
+          <div class="card-head"><h2 class="title-m">Tasks completed</h2>
+            <select class="label-m"><option>Last 8 weeks</option>
+            </select></div>
+          <div class="chart" id="chart"></div>
+          <div class="weeks label-s" id="weeks"></div>
+          <div class="legend label-m" id="legend"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 class="title-m">Activity</h2></div>
+          <ul class="feed">
+            <li><span class="av s3 label-s">JM</span>
+              <div><p class="body-s">Jon moved
+              <a href="#">5Y SOFR swaption</a> to review</p>
+              <span class="label-s">12 minutes ago</span></div></li>
+            <li><span class="av s1 label-s">RS</span>
+              <div><p class="body-s">Rae commented on
+              <a href="#">Green bond ladder</a></p>
+              <span class="label-s">1 hour ago</span></div></li>
+            <li><span class="av s4 label-s">LT</span>
+              <div><p class="body-s">Lee flagged
+              <a href="#">EUR/JPY range note</a> as blocked: term sheet
+              is waiting on legal</p>
+              <span class="label-s">3 hours ago</span></div></li>
+            <li><span class="av s2 label-s">AK</span>
+              <div><p class="body-s">You created
+              <a href="#">Q3 structured notes plan</a></p>
+              <span class="label-s">Yesterday</span></div></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+  const desks = [['Rates', 1], ['Credit', 2], ['Equities', 3], ['FX', 4]];
+  const people = { AK: 2, JM: 3, RS: 1, LT: 4, DP: 2 };
+  const rows = [
+    ['5Y SOFR swaption', 'RT-0412', 0, 'ok', 'On track', 6, 72,
+      ['JM', 'RS'], 'Jun 14'],
+    ['Green bond ladder', 'CR-0388', 1, 'risk', 'At risk', 19, 45,
+      ['RS', 'AK', 'DP'], 'Jun 9'],
+    ['EUR/JPY range note', 'FX-0107', 3, 'blocked', 'Blocked', 23, 30,
+      ['LT'], 'Jun 3', true],
+    ['Autocallable on SX5E', 'EQ-0291', 2, 'ok', 'On track', 3, 88,
+      ['DP', 'AK'], 'Jun 20'],
+    ['Q3 structured notes plan', 'CR-0401', 1, 'plan', 'Planning', 41,
+      10, ['AK'], 'Jul 1'],
+    ['Inflation-linked TRS', 'RT-0420', 0, 'ok', 'On track', 11, 64,
+      ['RS', 'JM'], 'Jun 28'],
+  ];
+  document.getElementById('rows').innerHTML = rows
+    .map(([name, id, d, cls, label, open, pct, who, due, late]) => `<tr>
+      <td class="proj"><a class="title-s" href="#">${name}</a>
+        <code class="label-s">${id}</code></td>
+      <td><span class="tag s${desks[d][1]} label-m">${desks[d][0]}</span></td>
+      <td><span class="badge ${cls} label-m">${label}</span></td>
+      <td class="num">${open}</td>
+      <td class="num"><div class="progress"><div class="bar"><span
+        style="width:${pct}%"></span></div>${pct}%</div></td>
+      <td class="people">${who.map((p) =>
+        `<span class="av s${people[p]} label-s">${p}</span>`).join('')}</td>
+      <td class="due ${late ? 'late' : ''}">${due}${late ? ' · late' : ''}
+      </td></tr>`)
+    .join('');
+
+  const weeks = [
+    [8, 12, 6, 5], [10, 11, 7, 6], [7, 14, 9, 4], [12, 10, 8, 7],
+    [9, 15, 11, 6], [11, 13, 9, 9], [14, 12, 12, 8], [13, 16, 10, 11],
+  ];
+  const max = Math.max(...weeks.map((w) => w.reduce((a, b) => a + b)));
+  document.getElementById('chart').innerHTML = weeks
+    .map((w) => `<div class="col">${w
+      .map((v, i) => `<span style="height:${(v / max) * 140}px;
+        background:var(--category-${i + 1})"></span>`)
+      .join('')}</div>`)
+    .join('');
+  document.getElementById('weeks').innerHTML = weeks
+    .map((_, i) => `<span>W${i + 17}</span>`).join('');
+  document.getElementById('legend').innerHTML = desks
+    .map(([t, n]) => `<span class="s${n}">${t}</span>`).join('');
+
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('.theme button');
+  function setTheme(mode) {
+    if (mode === 'system') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    buttons.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.set === mode)));
+  }
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => setTheme(b.dataset.set)));
+  setTheme(new URLSearchParams(location.search).get('theme') || 'system');
+</script>
+</body>
+</html>

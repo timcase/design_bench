@@ -1,0 +1,12 @@
+# Automotive blog: an enthusiast car blog (reviews, road trips,
+# restorations) whose identity is its photography.
+# Icons should step back from the photos: thin lines, quiet outline
+# drawings, and a broad set of car icons. Tabler is open, has car
+# parts and roads, and its one line style is redrawn with the 1px pen.
+# Which icon family draws every icon. Required, like a typeface.
+# See icons_decisions.md.
+family: tabler
+# The project's own nouns, in the family's names: cars, their parts,
+# the road, and the workshop.
+domain: car, steering-wheel, engine, gauge, gas-station, tool
+domain: road, route, map-pin, flag

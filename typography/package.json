@@ -1,0 +1,25 @@
+{
+  "name": "typography",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "fetch": "node scripts/fetch.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "view": "node scripts/build.ts && xdg-open dist/index.html"
+  },
+  "dependencies": {
+    "@capsizecss/metrics": "^4.5.0",
+    "@capsizecss/unpack": "^4.0.1",
+    "fontkit": "^3.0.0",
+    "subset-font": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/fontkit": "^2.0.9",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

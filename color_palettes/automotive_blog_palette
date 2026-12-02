@@ -1,0 +1,13 @@
+# Automotive blog
+# Photography carries the colour, so the UI stays restrained. Copper is
+# the one accent (primary). Racing green, steel blue and sand are muted
+# heritage colours for categories (avatar initials). The neutral takes
+# copper's hue: a warm graphite that frames photos without tinting them.
+
+#A74C17 copper
+#1F4D3A racing
+#3B5B78 steel
+#A8956B sand
+
+primary: copper
+categories: copper racing steel sand

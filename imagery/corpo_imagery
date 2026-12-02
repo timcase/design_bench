@@ -1,0 +1,36 @@
+# Corpo: project management for a financial firm's brokers
+# The app is a tool used all day: no Brand imagery, so empty states and
+# error pages use a large icon and a plain sentence. The staff portal
+# welcomes users and explains the tool to other staff: a quiet contour
+# pattern on the sign-in panel, and stock photos tinted in denim.
+
+# Which medium fills which moments: photography, illustration or
+# abstract, each followed by its moments (empty, error, onboarding,
+# success, hero, opener, explainer, sign-in). Moments left out use
+# icons and text. See imagery_decisions.md, decision 1.
+abstract: sign-in
+photography: hero, opener
+
+# How Brand photos are coloured: natural, tinted, mono or duotone.
+# Leave out for natural. See imagery_decisions.md, decision 2.
+# Tinted pulls stock photos from many photographers into one set.
+treatment: tinted
+
+# Which pattern the abstract moments use: grid, dots, contour or
+# gradient. Leave out for grid. See imagery_decisions.md, decision 3.
+# Contour feels like a chart without being one.
+abstract pattern: contour
+
+# The brief for the stock photos. See imagery_decisions.md, decision 4.
+photography realism: documentary
+photography light: natural
+photography colour: muted
+photography framing: subject
+photography people: secondary
+photography energy: still
+reference: samples/corpo/hero-960.jpg
+reference: samples/corpo/opener-1-960.jpg
+reference: samples/corpo/opener-2-960.jpg
+avoid: handshakes
+avoid: people pointing at screens
+avoid: staged laughter

@@ -1,0 +1,36 @@
+# Playground: Eco-Critter Chronicles, an exploration app for kids 7 to 11
+# Illustrated critters with faces in the app, drawn with the same bold
+# 2px pen as the cards. The site for parents and teachers has photos of
+# kids outdoors, in duotone so they sit beside the bright critters.
+# Kids pick an illustrated avatar: no photos of children as avatars.
+
+# Which medium fills which moments: photography, illustration or
+# abstract, each followed by its moments (empty, error, onboarding,
+# success, hero, opener, explainer, sign-in). Moments left out use
+# icons and text. See imagery_decisions.md, decision 1.
+illustration: empty, error, onboarding, success
+photography: hero, opener
+
+# How Brand photos are coloured: natural, tinted, mono or duotone.
+# Leave out for natural. See imagery_decisions.md, decision 2.
+# Duotone takes violet (darkest brand colour) and coral (primary).
+treatment: duotone
+
+# The brief. See imagery_decisions.md, decision 4.
+illustration geometry: organic
+illustration fill: flat
+illustration detail: medium
+illustration dimension: flat
+illustration character: characters
+photography realism: documentary
+photography light: natural
+photography colour: vivid
+photography framing: scene
+photography people: central
+photography energy: motion
+reference: samples/playground/hero-960.jpg
+reference: samples/playground/opener-1-960.jpg
+reference: samples/critters/bird.svg
+reference: samples/critters/fox.svg
+avoid: posed studio portraits of children
+avoid: realistic or scary animals in the app

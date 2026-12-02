@@ -1,0 +1,9 @@
+# Corpo: project management for a financial firm's brokers
+# Dense tables, 400-weight Inter, small radius, thin lines: a sharp,
+# precise family whose light weight matches the 1px borders.
+# Which icon family draws every icon. Required, like a typeface.
+# See icons_decisions.md.
+family: fa-sharp
+# The project's own nouns, in the family's names: asset types and
+# report types.
+domain: chart-line, dollar-sign, briefcase, file-lines

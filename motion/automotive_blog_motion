@@ -1,0 +1,8 @@
+# Automotive blog: an enthusiast car blog (reviews, road trips,
+# restorations). People read long articles; the photos carry the
+# excitement, so the interface moves quietly and gets out of their
+# way: short fades, tiny slides, nothing bounces.
+
+# How things move: subtle or expressive. See motion_decisions.md.
+# Leave out for subtle.
+motion: subtle

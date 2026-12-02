@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} · Project dashboard</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="semantic.css">
+<style>
+  /* GAPS: jobs semantic.css has no token for. Each stand-in below marks
+   * a token to add; nothing else on this page uses a primitive. */
+  :root {
+    /* Fill states: hover and pressed for buttons. */
+    --gap-primary-hover: color-mix(in oklab, var(--primary), var(--text) 18%);
+    /* Focus ring. */
+    --gap-focus: var(--primary);
+  }
+  /* Categories: chart series, team tags and avatars. */
+  .s1 { --c: var(--category-1); --on: var(--on-category-1); }
+  .s2 { --c: var(--category-2); --on: var(--on-category-2); }
+  .s3 { --c: var(--category-3); --on: var(--on-category-3); }
+  .s4 { --c: var(--category-4); --on: var(--on-category-4); }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.45 system-ui, sans-serif;
+    background: var(--background);
+    color: var(--text);
+  }
+  .app { display: grid; grid-template-columns: 232px 1fr;
+    min-height: 100vh; }
+
+  /* Sidebar */
+  .side { background: var(--surface-1); border-right: 1px solid
+    var(--border); padding: 18px 12px; display: flex;
+    flex-direction: column; gap: 4px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700;
+    font-size: 16px; padding: 4px 10px 18px; }
+  .logo i { width: 26px; height: 26px; border-radius: 7px;
+    background: var(--primary); display: grid; place-items: center;
+    color: var(--on-primary); font-style: normal; font-size: 13px; }
+  .side h6 { margin: 18px 10px 6px; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-muted); }
+  .nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+    border-radius: 6px; color: var(--text); text-decoration: none; }
+  .nav:hover { background: var(--surface-2); }
+  .nav[aria-current] { background: var(--primary-surface);
+    color: var(--primary-text); font-weight: 600; }
+  .nav .count { margin-left: auto; font-size: 12px; padding: 0 7px;
+    border-radius: 10px; background: var(--surface-2);
+    color: var(--text-muted); }
+  .dot { width: 9px; height: 9px; border-radius: 3px;
+    background: var(--c); }
+  .me { margin-top: auto; display: flex; gap: 10px; align-items: center;
+    padding: 10px; border-top: 1px solid var(--border); }
+  .me small { display: block; color: var(--text-muted); }
+
+  /* Main */
+  main { padding: 0 28px 40px; min-width: 0; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 16px 0;
+    border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .crumbs { color: var(--text-muted); }
+  .crumbs b { color: var(--text); font-weight: 600; }
+  .search { margin-left: auto; width: 260px; }
+  input, select { font: inherit; padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border-strong); background: var(--background);
+    color: var(--text); }
+  input::placeholder { color: var(--text-muted); }
+  button { font: inherit; border-radius: 6px; padding: 7px 14px;
+    cursor: pointer; border: 1px solid transparent; }
+  :is(button, input, select, a):focus-visible { outline: 2px solid
+    var(--gap-focus); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); color: var(--on-primary);
+    font-weight: 600; }
+  .btn-primary:hover { background: var(--gap-primary-hover); }
+  .btn-secondary { background: var(--background); color: var(--text);
+    border-color: var(--border-strong); }
+  .btn-secondary:hover { background: var(--surface-1); }
+  .btn-ghost { background: none; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  button:disabled { color: var(--text-disabled); background: none;
+    border-color: var(--border); cursor: not-allowed; }
+  .theme { display: inline-flex; padding: 2px; border-radius: 8px;
+    background: var(--surface-2); }
+  .theme button { padding: 4px 10px; color: var(--text-muted);
+    background: none; }
+  .theme button[aria-pressed='true'] { background: var(--background);
+    color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
+
+  .banner { display: flex; gap: 10px; align-items: center;
+    padding: 10px 14px; border-radius: 8px; margin-bottom: 20px;
+    background: var(--info-surface); border: 1px solid var(--info-border); }
+  .banner b { color: var(--info-text); }
+  .banner button { margin-left: auto; }
+
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .lede { margin: 0 0 20px; color: var(--text-muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 14px; margin-bottom: 20px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; }
+  .stat small { color: var(--text-muted); }
+  .stat strong { display: block; font-size: 26px; margin: 2px 0; }
+  .delta { font-size: 12px; font-weight: 600; }
+  .up { color: var(--success-text); }
+  .down { color: var(--error-text); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px; align-items: start; }
+  .card h3 { margin: 0; font-size: 15px; }
+  .card-head { display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; }
+  .card-head .tabs { margin-left: auto; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid
+    var(--border); }
+  .tabs button { background: none; border-radius: 0; padding: 6px 10px;
+    color: var(--text-muted); border-bottom: 2px solid transparent;
+    margin-bottom: -1px; }
+  .tabs button:hover { color: var(--text); }
+  .tabs [aria-selected='true'] { color: var(--primary-text);
+    border-bottom-color: var(--primary); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600;
+    color: var(--text-muted); padding: 8px; border-bottom: 1px solid
+    var(--border); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  tbody tr:hover { background: var(--surface-2); }
+  .proj b { display: block; font-weight: 600; }
+  .proj small { color: var(--text-muted); }
+  .badge { display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; border: 1px solid; white-space: nowrap; }
+  .badge::before { content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: currentColor; }
+  .ok { background: var(--success-surface); color: var(--success-text);
+    border-color: var(--success-border); }
+  .risk { background: var(--warning-surface); color: var(--warning-text);
+    border-color: var(--warning-border); }
+  .blocked { background: var(--error-surface); color: var(--error-text);
+    border-color: var(--error-border); }
+  .plan { background: var(--info-surface); color: var(--info-text);
+    border-color: var(--info-border); }
+  .tag { font-size: 12px; padding: 1px 7px; border-radius: 4px;
+    border: 1px solid var(--border); color: var(--text-muted); }
+  .tag::before { content: ''; display: inline-block; width: 7px;
+    height: 7px; border-radius: 2px; margin-right: 5px;
+    background: var(--c); }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface-2);
+    width: 110px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--primary); }
+  .pct { font-size: 12px; color: var(--text-muted); }
+  .av { width: 26px; height: 26px; border-radius: 50%; display: inline-grid;
+    place-items: center; font-size: 11px; font-weight: 700;
+    background: var(--c); color: var(--on);
+    border: 2px solid var(--surface-1); }
+  .av + .av { margin-left: -8px; }
+  .due { color: var(--text-muted); white-space: nowrap; }
+  .late { color: var(--error-text); font-weight: 600; }
+  .pager { display: flex; gap: 8px; justify-content: flex-end;
+    padding-top: 12px; align-items: center; color: var(--text-muted); }
+
+  .chart { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    align-items: end; height: 150px; padding-top: 6px;
+    border-bottom: 1px solid var(--border-strong); }
+  .col { display: flex; flex-direction: column-reverse; gap: 2px; }
+  .col span { border-radius: 2px; }
+  .weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px;
+    font-size: 11px; color: var(--text-muted); text-align: center;
+    margin-top: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;
+    font-size: 12px; color: var(--text-muted); }
+  .legend span::before { content: ''; display: inline-block; width: 9px;
+    height: 9px; border-radius: 2px; margin-right: 5px;
+    background: var(--c); }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+  .feed li { display: flex; gap: 10px; padding: 9px 0;
+    border-bottom: 1px solid var(--border); }
+  .feed li:last-child { border: 0; }
+  .feed p { margin: 0; }
+  .feed small { color: var(--text-muted); }
+  .feed a { color: var(--link); text-decoration: none;
+    font-weight: 600; }
+  .feed a:hover { color: var(--link-hover); text-decoration: underline; }
+  aside.stack { display: grid; gap: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="logo"><i>T</i>Tasklane</div>
+    <a class="nav" href="#" aria-current="page">Overview</a>
+    <a class="nav" href="#">Projects</a>
+    <a class="nav" href="#">My tasks <span class="count">12</span></a>
+    <a class="nav" href="#">Inbox <span class="count">3</span></a>
+    <a class="nav" href="#">Reports</a>
+    <h6>Teams</h6>
+    <a class="nav" href="#"><span class="dot s1"></span>Design</a>
+    <a class="nav" href="#"><span class="dot s2"></span>Platform</a>
+    <a class="nav" href="#"><span class="dot s3"></span>Growth</a>
+    <a class="nav" href="#"><span class="dot s4"></span>Mobile</a>
+    <h6>Workspace</h6>
+    <a class="nav" href="#">Settings</a>
+    <div class="me"><span class="av s2"
+      >AK</span><div>Ana Kowal<small>Admin</small></div></div>
+  </nav>
+
+  <main>
+    <div class="top">
+      <div class="crumbs">Workspace / <b>Overview</b></div>
+      <input class="search" type="search"
+        placeholder="Search projects and tasks">
+      <div class="theme" role="group" aria-label="Theme">
+        <button data-set="light">Light</button>
+        <button data-set="system">System</button>
+        <button data-set="dark">Dark</button>
+      </div>
+      <button class="btn-secondary">Invite</button>
+      <button class="btn-primary">New project</button>
+    </div>
+
+    <div class="banner"><b>Trial ends in 3 days.</b> Add billing details
+      to keep your projects and history.
+      <button class="btn-ghost">Dismiss</button>
+      <button class="btn-secondary">Add billing</button></div>
+
+    <h1>Good morning, Ana</h1>
+    <p class="lede">Here is where your 6 active projects stand this
+      week.</p>
+
+    <div class="stats">
+      <div class="card stat"><small>Open tasks</small><strong>128</strong>
+        <span class="delta up">▲ 12 closed this week</span></div>
+      <div class="card stat"><small>Due this week</small><strong>24</strong>
+        <span class="delta" style="color:var(--text-muted)">8 due
+        today</span></div>
+      <div class="card stat"><small>Overdue</small><strong>7</strong>
+        <span class="delta down">▲ 3 since Monday</span></div>
+      <div class="card stat"><small>Completed</small><strong>342</strong>
+        <span class="delta up">▲ 18% vs last month</span></div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-head"><h3>Projects</h3>
+          <div class="tabs" role="tablist">
+            <button role="tab" aria-selected="true">Active</button>
+            <button role="tab">Planning</button>
+            <button role="tab">Archived</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Project</th><th>Team</th><th>Status</th>
+            <th>Progress</th><th>People</th><th>Due</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="pager">1–6 of 14
+          <button class="btn-secondary" disabled>Previous</button>
+          <button class="btn-secondary">Next</button></div>
+      </section>
+
+      <aside class="stack">
+        <section class="card">
+          <div class="card-head"><h3>Tasks completed</h3>
+            <select style="margin-left:auto"><option>Last 8 weeks</option>
+            </select></div>
+          <div class="chart" id="chart"></div>
+          <div class="weeks" id="weeks"></div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h3>Activity</h3></div>
+          <ul class="feed">
+            <li><span class="av s3">JM</span>
+              <div><p>Jon moved <a href="#">Pricing page v2</a> to
+              review</p><small>12 minutes ago</small></div></li>
+            <li><span class="av s1">RS</span>
+              <div><p>Rae commented on <a href="#">Onboarding
+              checklist</a></p><small>1 hour ago</small></div></li>
+            <li><span class="av s4">LT</span>
+              <div><p>Lee flagged <a href="#">iOS push tokens</a> as
+              blocked</p><small>3 hours ago</small></div></li>
+            <li><span class="av s2">AK</span>
+              <div><p>You created <a href="#">Q3 roadmap</a></p>
+              <small>Yesterday</small></div></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+  const teams = [
+    ['Design', 1], ['Platform', 2], ['Growth', 3], ['Mobile', 4],
+  ];
+  const people = { AK: 2, JM: 3, RS: 1, LT: 4, DP: 2 };
+  const projects = [
+    ['Pricing page v2', 'Website refresh', 0, 'ok', 'On track', 72,
+      ['JM', 'RS'], 'Jun 14'],
+    ['Onboarding checklist', 'Activation', 2, 'risk', 'At risk', 45,
+      ['RS', 'AK', 'DP'], 'Jun 9'],
+    ['iOS push tokens', 'Notifications', 3, 'blocked', 'Blocked', 30,
+      ['LT'], 'Jun 3', true],
+    ['Billing migration', 'Payments', 1, 'ok', 'On track', 88,
+      ['DP', 'AK'], 'Jun 20'],
+    ['Q3 roadmap', 'Planning', 1, 'plan', 'Planning', 10,
+      ['AK'], 'Jul 1'],
+    ['Design tokens', 'Design system', 0, 'ok', 'On track', 64,
+      ['RS', 'JM'], 'Jun 28'],
+  ];
+  document.getElementById('rows').innerHTML = projects
+    .map(([name, sub, team, cls, label, pct, who, due, late]) => `<tr>
+      <td class="proj"><b>${name}</b><small>${sub}</small></td>
+      <td><span class="tag s${teams[team][1]}">${teams[team][0]}</span></td>
+      <td><span class="badge ${cls}">${label}</span></td>
+      <td><div class="bar"><span style="width:${pct}%"></span></div>
+        <span class="pct">${pct}%</span></td>
+      <td>${who
+        .map((p) => `<span class="av s${people[p]}">${p}</span>`)
+        .join('')}</td>
+      <td class="due ${late ? 'late' : ''}">${due}${late ? ' · late' : ''}
+      </td></tr>`)
+    .join('');
+
+  const weeks = [
+    [8, 12, 6, 5], [10, 11, 7, 6], [7, 14, 9, 4], [12, 10, 8, 7],
+    [9, 15, 11, 6], [11, 13, 9, 9], [14, 12, 12, 8], [13, 16, 10, 11],
+  ];
+  const max = Math.max(...weeks.map((w) => w.reduce((a, b) => a + b)));
+  document.getElementById('chart').innerHTML = weeks
+    .map((w) => `<div class="col">${w
+      .map((v, i) => `<span style="height:${(v / max) * 140}px;
+        background:var(--category-${i + 1})"></span>`)
+      .join('')}</div>`)
+    .join('');
+  document.getElementById('weeks').innerHTML = weeks
+    .map((_, i) => `<span>W${i + 17}</span>`).join('');
+  document.getElementById('legend').innerHTML = teams
+    .map(([t, n]) => `<span class="s${n}">${t}</span>`)
+    .join('');
+
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('.theme button');
+  function setTheme(mode) {
+    if (mode === 'system') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    buttons.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.set === mode)));
+  }
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => setTheme(b.dataset.set)));
+  setTheme(new URLSearchParams(location.search).get('theme') || 'system');
+</script>
+</body>
+</html>

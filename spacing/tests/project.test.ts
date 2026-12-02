@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { parseProject, parseTypeScale } from '../src/project.ts';
+
+test('reads typography, density and ratio overrides', () => {
+  const p = parseProject(
+    'demo',
+    [
+      '# a comment',
+      'typography: corpo',
+      'density: compact',
+      'ratio: 1.45',
+      'ratio mobile: 1.35  # trailing comment',
+    ].join('\n'),
+  );
+  assert.equal(p.typography, 'corpo');
+  assert.deepEqual(p.density, { name: 'compact', value: 0.8 });
+  assert.equal(p.ratio, 1.45);
+  assert.equal(p.ratioMobile, 1.35);
+});
+
+test('density defaults to the default preset', () => {
+  const p = parseProject('demo', 'typography: corpo');
+  assert.deepEqual(p.density, { name: 'default', value: 1 });
+  assert.equal(p.ratio, undefined);
+});
+
+test('density can be a number within range', () => {
+  const p = parseProject('demo', 'typography: corpo\ndensity: 1.1');
+  assert.deepEqual(p.density, { name: 'custom', value: 1.1 });
+  assert.throws(
+    () => parseProject('demo', 'typography: corpo\ndensity: 2'),
+    /line 2: density must be a preset/,
+  );
+});
+
+test('typography is required', () => {
+  assert.throws(
+    () => parseProject('demo', 'density: compact'),
+    /missing "typography: <project>"/,
+  );
+});
+
+test('unknown keys and bad numbers are errors with line numbers', () => {
+  assert.throws(
+    () => parseProject('demo', 'typography: corpo\ngap: 4'),
+    /line 2: unknown key "gap"/,
+  );
+  assert.throws(
+    () => parseProject('demo', 'typography: corpo\nratio: big'),
+    /line 2: "big" is not a number/,
+  );
+  assert.throws(
+    () => parseProject('demo', 'typography: corpo\nratio: 0.9'),
+    /ratio must be greater than 1/,
+  );
+});
+
+test('reads the two scale lines from a typography project', () => {
+  const t = parseTypeScale(
+    [
+      'face: Inter',
+      'scale: 18px 1.5',
+      'scale mobile: 16px 1.25',
+      'style Body M: 0 400',
+    ].join('\n'),
+  );
+  assert.deepEqual(t, {
+    desktop: { base: 18, ratio: 1.5 },
+    mobile: { base: 16, ratio: 1.25 },
+  });
+  assert.throws(
+    () => parseTypeScale('scale: 16px 1.2'),
+    /needs "scale:" and "scale mobile:"/,
+  );
+});

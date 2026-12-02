@@ -1,0 +1,704 @@
+// Writes docs/evaluation.md in four separate categories:
+//   A. characteristic compliance (shares definitions with the generator)
+//   B. reference alignment (diagnostic; independent of generator rules)
+//   C. variation diversity (diagnostic; relative to each aesthetic)
+//   D. visual fidelity (human review only; unverified until ratings exist)
+// plus a comparison with the frozen v1 baseline (docs/baseline/).
+//
+//   npm run evaluate
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  analyzeComposition,
+  inferRoles,
+  type Measurement,
+} from '../src/color/analyze';
+import { isLightHueShade } from '../src/color/placement';
+import { hexToOklch, oklabDistance, relativeChroma } from '../src/color/space';
+import { aesthetics } from '../src/data/catalog';
+import { characteristicTests } from '../src/generator/conformance';
+import {
+  generateCandidates,
+  nearestColorDistance,
+  roleDistance,
+  selectCombinations,
+} from '../src/generator/generate';
+import {
+  defaultSettings,
+  GENERATOR_VERSION,
+  roleHexes,
+  type Palette,
+} from '../src/generator/types';
+import { getGenerationProfile } from '../src/model/profile';
+import { infoFor } from '../src/model/scales';
+import type {
+  CharacteristicKey,
+  GenerationProfile,
+  PaletteRole,
+} from '../src/model/types';
+
+const CUR = `v${GENERATOR_VERSION}`;
+const SEEDS = Array.from({ length: 12 }, (_, i) => `eval-${i + 1}`);
+const ROOT = resolve(__dirname, '..');
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const mean = (xs: number[]) =>
+  xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN;
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[s.length >> 1] : NaN;
+};
+const lines: string[] = [];
+const w = (s = '') => lines.push(s);
+
+/** Overlap groups named in color-aesthetics-characteristics.md. */
+const overlapGroups = [
+  ['scandinavian', 'japandi', 'understated'],
+  ['corporate', 'clinical', 'calm'],
+  ['hightech', 'cyberpunk', 'synthwave'],
+  ['earthy', 'midcentury'],
+  ['pastel', 'romantic', 'iridescent'],
+  ['swiss', 'bold', 'neobrutalist'],
+];
+const familyOfAesthetic = new Map(aesthetics.map((a) => [a.id, a.familyId]));
+const sameGroup = (a: string, b: string) =>
+  overlapGroups.some((g) => g.includes(a) && g.includes(b));
+const nameOf = (id: string) => aesthetics.find((a) => a.id === id)!.name;
+
+// --------------------------------------------------------------- data
+
+const profiles = new Map(
+  aesthetics.map((a) => [a.id, getGenerationProfile(a.id)]),
+);
+const v2 = new Map<string, Palette[][]>();
+for (const a of aesthetics) {
+  const p = profiles.get(a.id)!;
+  v2.set(
+    a.id,
+    SEEDS.map((s) => generateCandidates(p, defaultSettings, s)),
+  );
+}
+
+interface V1Candidate {
+  swatches: { role: string; hex: string }[];
+  conformance: Record<string, [string, string, string]>;
+}
+const v1Raw = JSON.parse(
+  readFileSync(resolve(ROOT, 'docs/baseline/v1-palettes.json'), 'utf8'),
+) as { id: string; sets: { seed: string; candidates: V1Candidate[] }[] }[];
+const v1 = new Map(v1Raw.map((a) => [a.id, a.sets.map((s) => s.candidates)]));
+
+/** Maps v1 swatch roles onto current roles so current definitions can
+ * measure v1 palettes. */
+function v1Roles(c: V1Candidate): Record<PaletteRole, string> {
+  const get = (r: string) => c.swatches.find((s) => s.role === r);
+  const ground = get('ground')!;
+  const anchor = get('anchor')!;
+  const support = get('support');
+  const primary = get('primary');
+  const secondary = get('secondary');
+  const accent = get('accent');
+  const color = primary ?? secondary ?? accent ?? anchor;
+  return {
+    canvas: ground.hex,
+    surface: (support ?? ground).hex,
+    foreground: anchor.hex,
+    primary: color.hex,
+    secondary: (secondary ?? color).hex,
+    accent: (accent ?? secondary ?? color).hex,
+  };
+}
+
+const measureV1 = (id: string, c: V1Candidate) =>
+  analyzeComposition({
+    roles: v1Roles(c),
+    weights: profiles.get(id)!.composition,
+  });
+
+const keys: CharacteristicKey[] = [
+  'temperature',
+  'chroma',
+  'lightness',
+  'contrast',
+  'hueFamily',
+  'hueDiversity',
+  'hueHarmony',
+  'neutralDominance',
+  'accentStrategy',
+];
+
+/** Does the measurement satisfy any value the profile accepts? */
+function accepted(
+  p: GenerationProfile,
+  key: CharacteristicKey,
+  m: Measurement,
+): boolean {
+  if (key === 'hueFamily') {
+    const allowed = new Set(p.hueFamily.hues);
+    return (
+      p.hueFamily.achromaticOnly ||
+      m.hueClusters.every((c) => c.families.some((f) => allowed.has(f)))
+    );
+  }
+  const test = characteristicTests[key]!;
+  return (p[key].accepted as string[]).some((v) => test(v, m));
+}
+
+// --------------------------------------------------------------- header
+
+w(`# Evaluation report (generator version ${GENERATOR_VERSION})`);
+w();
+w(
+  'Generated by `npm run evaluate`; do not edit by hand. Sample: 28 ' +
+    `aesthetics × ${SEEDS.length} seeds (\`eval-1\` … \`eval-12\`) × 4 ` +
+    'candidates = 1,344 palettes per version, all controls on Profile. ' +
+    'The version-1 baseline is frozen in `docs/baseline/` ' +
+    '(`v1-evaluation.md`, `v1-palettes.json`).',
+);
+w();
+w('The four categories answer different questions:');
+w();
+w(
+  '- **A. Characteristic compliance:** does the output satisfy the ' +
+    "profile under the generator's own definitions? This shows internal " +
+    'consistency, not quality.',
+);
+w(
+  '- **B. Reference alignment:** how close is the output to the ' +
+    'representative palettes? Diagnostic only.',
+);
+w(
+  '- **C. Variation diversity:** how different are the candidates, ' +
+    'relative to what each aesthetic allows? Diagnostic; thresholds are ' +
+    'unvalidated.',
+);
+w(
+  '- **D. Visual fidelity:** does a person recognize the aesthetic? Only ' +
+    'human review can answer this.',
+);
+w();
+
+// ------------------------------------------------------- A. compliance
+
+w('## A. Characteristic compliance');
+w();
+w(
+  `Share of ${CUR} candidates whose measured value satisfies the value ` +
+    'they ' +
+    'targeted or another value the generation profile accepts. ' +
+    'Definitions are the current ones (`docs/generation.md`). ' +
+    'Accent strategy is ' +
+    'an approximate measurement.',
+);
+w();
+w(`| Aesthetic | ${keys.map((k) => infoFor(k).name).join(' | ')} |`);
+w(`|---|${keys.map(() => '---').join('|')}|`);
+const totals = new Map<CharacteristicKey, [number, number]>();
+for (const a of aesthetics) {
+  const cs = v2.get(a.id)!.flat();
+  const cells = keys.map((k) => {
+    const rows = cs.map((c) => c.conformance.find((r) => r.key === k)!);
+    const ok = rows.filter((r) => r.status !== 'off').length;
+    const t = totals.get(k) ?? [0, 0];
+    totals.set(k, [t[0] + ok, t[1] + rows.length]);
+    const r = ok / rows.length;
+    return r < 0.75 ? `**${pct(r)}**` : pct(r);
+  });
+  w(`| ${a.name} | ${cells.join(' | ')} |`);
+}
+w(
+  `| **All** | ${keys
+    .map((k) => {
+      const [ok, n] = totals.get(k)!;
+      return `**${pct(ok / n)}**`;
+    })
+    .join(' | ')} |`,
+);
+w();
+w('Rates in bold are below 75%.');
+w();
+
+w('### Comparison with version 1');
+w();
+w(
+  'Old and new percentages use different definitions and are **not ' +
+    'directly comparable**. The middle column re-measures the frozen v1 ' +
+    'palettes with the current definitions and generation profiles ' +
+    '(v1 roles mapped: ' +
+    'ground → canvas, anchor → foreground, support → surface). Only ' +
+    'that ' +
+    'column and the current column use the same yardstick.',
+);
+w();
+w(
+  '| Characteristic | v1 as reported (v1 definitions) | ' +
+    `v1 palettes, current definitions | ${CUR} palettes, current definitions |`,
+);
+w('|---|---|---|---|');
+for (const k of keys) {
+  let reported = 'not measured';
+  if (k !== 'accentStrategy') {
+    let ok = 0;
+    let n = 0;
+    for (const sets of v1.values()) {
+      for (const c of sets.flat()) {
+        n++;
+        if (c.conformance[k][2] !== 'off') ok++;
+      }
+    }
+    reported = pct(ok / n);
+  }
+  let ok1 = 0;
+  let n1 = 0;
+  for (const [id, sets] of v1) {
+    for (const c of sets.flat()) {
+      n1++;
+      if (accepted(profiles.get(id)!, k, measureV1(id, c))) ok1++;
+    }
+  }
+  let ok2 = 0;
+  let n2 = 0;
+  for (const [id, sets] of v2) {
+    for (const c of sets.flat()) {
+      n2++;
+      if (accepted(profiles.get(id)!, k, c.measurement)) ok2++;
+    }
+  }
+  w(
+    `| ${infoFor(k).name} | ${reported} | ${pct(ok1 / n1)} | ` +
+      `${pct(ok2 / n2)} |`,
+  );
+}
+w();
+w(
+  'Shared assumptions limit what this category proves. Canvas lightness ' +
+    'and canvas-to-foreground contrast are set and measured with the same ' +
+    'ranges; chroma is sampled inside its classification range; hue ' +
+    'families use the same arcs. High rates mean the generator does what ' +
+    'it was told, not that the result looks right.',
+);
+w();
+
+// --------------------------------------------------------- diagnostics
+
+w(`### Quality diagnostics (v1 vs ${CUR})`);
+w();
+w(
+  'Same definitions for both versions. "Light-hue shades" are clearly ' +
+    'chromatic colors (C ≥ 0.045) in the 55–135° range more than 0.25 ' +
+    "below their hue's cusp lightness (olive, brown, dark mustard). They " +
+    'are intended under deep and earthy treatments.',
+);
+w();
+const v1Flat = [...v1.entries()].flatMap(([id, sets]) =>
+  sets.flat().map((c) => ({ id, c, m: measureV1(id, c) })),
+);
+const v2Flat = [...v2.values()].flat(2);
+const n2 = v2Flat.length;
+const shadeCount = (hexes: string[]) =>
+  hexes.filter((hx) => {
+    const o = hexToOklch(hx);
+    return o.c >= 0.045 && isLightHueShade(o, relativeChroma(o));
+  }).length;
+const v1Shades = v1Flat.reduce(
+  (s, x) =>
+    s +
+    shadeCount(
+      x.c.swatches
+        .filter((sw) =>
+          ['primary', 'secondary', 'accent', 'anchor'].includes(sw.role),
+        )
+        .map((sw) => sw.hex),
+    ),
+  0,
+);
+const v2Shades = (pred: (c: Palette) => boolean) =>
+  v2Flat.filter(pred).reduce((s, c) => s + c.measurement.lightHueShades, 0);
+const isClearOrMuted = (c: Palette) =>
+  c.resolved.treatment === 'clear' || c.resolved.treatment === 'muted';
+w(`| Diagnostic | v1 | ${CUR} |`);
+w('|---|---|---|');
+w(
+  '| Neutral canvas at mid lightness (L 0.45–0.82) | ' +
+    `${pct(v1Flat.filter((x) => x.m.drabCanvas).length / v1Flat.length)} | ` +
+    `${pct(v2Flat.filter((c) => c.measurement.drabCanvas).length / n2)} |`,
+);
+w(`| Light-hue shades, total | ${v1Shades} | ${v2Shades(() => true)} |`);
+w(
+  '| Light-hue shades under clear or muted treatment | n/a | ' +
+    `${v2Shades(isClearOrMuted)} |`,
+);
+w(
+  '| Light-hue shades under deep or earthy treatment | n/a | ' +
+    `${v2Shades((c) => !isClearOrMuted(c))} |`,
+);
+w(
+  '| Distinct colors per palette (mean) | 5.00 | ' +
+    `${mean(v2Flat.map((c) => c.colors.length)).toFixed(2)} |`,
+);
+w();
+const noteCounts = new Map<string, number>();
+for (const c of v2Flat) {
+  for (const n of c.notes) {
+    const key = n.replace(/\d+/g, 'N');
+    noteCounts.set(key, (noteCounts.get(key) ?? 0) + 1);
+  }
+}
+w(`Generator notes in ${CUR} (compromises reported instead of hidden):`);
+w();
+w('| Note | Palettes |');
+w('|---|---|');
+for (const [n, count] of [...noteCounts].sort((a, b) => b[1] - a[1])) {
+  w(`| ${n} | ${count} |`);
+}
+w();
+
+// -------------------------------------------------- B. reference alignment
+
+w('## B. Reference alignment (diagnostic)');
+w();
+w(
+  'Each generated palette is compared with all 28 representative ' +
+    'palettes by symmetric mean nearest-color OKLab distance (role-' +
+    'agnostic, independent of the generator). This does not ask the ' +
+    'generator to reproduce the reference: a four-color reference is one ' +
+    'example. "Own rank ≤ 3" is the share of palettes whose own reference ' +
+    'is among the three nearest. When the nearest reference belongs to ' +
+    'another aesthetic, it is classed as same family, same overlap group ' +
+    '(from the characteristics file), or elsewhere.',
+);
+w();
+const refPal = new Map(aesthetics.map((a) => [a.id, a.palette]));
+function alignment(list: { id: string; hexes: string[] }[]) {
+  const per = new Map<
+    string,
+    { rank: number[]; nearest: string[]; dist: number[] }
+  >();
+  for (const { id, hexes } of list) {
+    const ds = aesthetics
+      .map((a) => ({ id: a.id, d: nearestColorDistance(hexes, a.palette) }))
+      .sort((x, y) => x.d - y.d);
+    const e = per.get(id) ?? { rank: [], nearest: [], dist: [] };
+    e.rank.push(ds.findIndex((x) => x.id === id) + 1);
+    e.nearest.push(ds[0].id);
+    e.dist.push(nearestColorDistance(hexes, refPal.get(id)!));
+    per.set(id, e);
+  }
+  return per;
+}
+const alignV1 = alignment(
+  v1Flat.map((x) => ({ id: x.id, hexes: x.c.swatches.map((s) => s.hex) })),
+);
+const alignV2 = alignment(
+  v2Flat.map((c) => ({
+    id: c.aestheticId,
+    hexes: c.colors.map((s) => s.hex),
+  })),
+);
+w(
+  `| Aesthetic | Distance to own reference, v1 → ${CUR} | ` +
+    `Own rank ≤ 3, v1 → ${CUR} | Other nearest (${CUR}): family / ` +
+    `overlap / elsewhere | Most frequent other nearest (${CUR}) |`,
+);
+w('|---|---|---|---|---|');
+const top = { v1: 0, v2: 0, n: 0, top1v1: 0, top1v2: 0 };
+const conf = { family: 0, overlap: 0, other: 0 };
+for (const a of aesthetics) {
+  const e1 = alignV1.get(a.id)!;
+  const e2 = alignV2.get(a.id)!;
+  const top3 = (e: { rank: number[] }) =>
+    e.rank.filter((r) => r <= 3).length / e.rank.length;
+  top.v1 += e1.rank.filter((r) => r <= 3).length;
+  top.v2 += e2.rank.filter((r) => r <= 3).length;
+  top.top1v1 += e1.rank.filter((r) => r === 1).length;
+  top.top1v2 += e2.rank.filter((r) => r === 1).length;
+  top.n += e2.rank.length;
+  const others = e2.nearest.filter((n) => n !== a.id);
+  const fam = others.filter(
+    (n) => familyOfAesthetic.get(n) === a.familyId,
+  ).length;
+  const ov = others.filter(
+    (n) => familyOfAesthetic.get(n) !== a.familyId && sameGroup(a.id, n),
+  ).length;
+  const rest = others.length - fam - ov;
+  conf.family += fam;
+  conf.overlap += ov;
+  conf.other += rest;
+  const freq = new Map<string, number>();
+  for (const n of others) freq.set(n, (freq.get(n) ?? 0) + 1);
+  const topOther = [...freq].sort((x, y) => y[1] - x[1])[0];
+  w(
+    `| ${a.name} | ${mean(e1.dist).toFixed(3)} → ` +
+      `${mean(e2.dist).toFixed(3)} | ${pct(top3(e1))} → ` +
+      `${pct(top3(e2))} | ${fam} / ${ov} / ${rest} | ` +
+      `${topOther ? `${nameOf(topOther[0])} (${topOther[1]})` : '—'} |`,
+  );
+}
+w(
+  `| **All** | | **${pct(top.v1 / top.n)} → ${pct(top.v2 / top.n)}** | ` +
+    `${conf.family} / ${conf.overlap} / ${conf.other} | |`,
+);
+w();
+w(
+  `Own reference nearest (rank 1): v1 ${pct(top.top1v1 / top.n)}, ` +
+    `${CUR} ` +
+    `${pct(top.top1v2 / top.n)}; chance is ${pct(1 / 28)}. A palette nearest ` +
+    'to another aesthetic in the same family or overlap group is a ' +
+    'confusion the source itself anticipates; "elsewhere" confusions are ' +
+    'the ones worth reviewing.',
+);
+w();
+
+w('### Reference palettes against the generation profiles');
+w();
+w(
+  'The 28 references measured with the current definitions (roles ' +
+    'inferred by heuristic) against the generation profiles. The ' +
+    'baseline counted 109 ' +
+    'mismatches under v1 definitions and source profiles; ' +
+    '`docs/taxonomy-audit.md` classifies them. The counts are not ' +
+    'directly comparable.',
+);
+w();
+w('| Aesthetic | Characteristics not satisfied |');
+w('|---|---|');
+let refMis = 0;
+for (const a of aesthetics) {
+  const p = profiles.get(a.id)!;
+  const m = analyzeComposition({
+    roles: inferRoles(a.palette),
+    weights: p.composition,
+  });
+  const miss = keys.filter((k) => !accepted(p, k, m));
+  refMis += miss.length;
+  w(`| ${a.name} | ${miss.map((k) => infoFor(k).name).join(', ') || '—'} |`);
+}
+w();
+w(`Total: ${refMis} of ${28 * keys.length} (current definitions).`);
+w();
+
+// ---------------------------------------------------- C. diversity
+
+/** Unweighted mean OKLab distance between the three color roles. */
+function colorRoleDistance(a: Palette, b: Palette): number {
+  const ra = roleHexes(a);
+  const rb = roleHexes(b);
+  const rs = ['primary', 'secondary', 'accent'] as const;
+  return mean(rs.map((r) => oklabDistance(ra[r], rb[r])));
+}
+
+w('## C. Variation diversity (diagnostic)');
+w();
+w(
+  '"In-set" is the median role-aware distance between candidates of the ' +
+    'same seed (usage-weighted OKLab distance between the same roles). ' +
+    '"Capacity" is the median distance between candidates from ' +
+    'different seeds: how far apart two independent draws from the ' +
+    'aesthetic typically are. A ratio near or above 1 means a set spans ' +
+    'the aesthetic about as well as independent sampling. "Close" is the ' +
+    'share of in-set pairs below 0.05; the threshold is unvalidated and ' +
+    'is not a pass/fail gate. "Colors only" is the median unweighted ' +
+    'distance between the primary, secondary and accent roles; the ' +
+    'usage-weighted distance is dominated by the canvas, which hides ' +
+    'differences in the colors themselves. The last column repeats the v1 ' +
+    'metric (nearest-color distance below 0.06) for both versions. That ' +
+    'metric ignores roles, so a light-canvas candidate and its inverted ' +
+    'dark-canvas twin score as identical.',
+);
+w();
+w(
+  '| Aesthetic | Setting combinations | In-set | Capacity | Ratio | ' +
+    `Close (< 0.05) | Colors only | v1 metric close, v1 → ${CUR} |`,
+);
+w('|---|---|---|---|---|---|---|---|');
+const narrow: string[] = [];
+const allClose = { v1: 0, v1n: 0, v2: 0, v2n: 0 };
+for (const a of aesthetics) {
+  const sets = v2.get(a.id)!;
+  const inSet: number[] = [];
+  const cross: number[] = [];
+  const nearV2: number[] = [];
+  const colorOnly: number[] = [];
+  sets.forEach((set, si) => {
+    for (let i = 0; i < set.length; i++) {
+      for (let j = i + 1; j < set.length; j++) {
+        inSet.push(roleDistance(set[i], set[j]));
+        colorOnly.push(colorRoleDistance(set[i], set[j]));
+        nearV2.push(
+          nearestColorDistance(
+            set[i].colors.map((s) => s.hex),
+            set[j].colors.map((s) => s.hex),
+          ),
+        );
+      }
+    }
+    const next = sets[(si + 1) % sets.length];
+    for (const x of set) for (const y of next) cross.push(roleDistance(x, y));
+  });
+  const nearV1: number[] = [];
+  for (const set of v1.get(a.id)!) {
+    for (let i = 0; i < set.length; i++) {
+      for (let j = i + 1; j < set.length; j++) {
+        nearV1.push(
+          nearestColorDistance(
+            set[i].swatches.map((s) => s.hex),
+            set[j].swatches.map((s) => s.hex),
+          ),
+        );
+      }
+    }
+  }
+  allClose.v1 += nearV1.filter((d) => d < 0.06).length;
+  allClose.v1n += nearV1.length;
+  allClose.v2 += nearV2.filter((d) => d < 0.06).length;
+  allClose.v2n += nearV2.length;
+  const combos = selectCombinations(
+    profiles.get(a.id)!,
+    defaultSettings,
+    SEEDS[0],
+    4,
+  ).available;
+  if (combos < 4 || median(cross) < 0.06) narrow.push(a.name);
+  w(
+    `| ${a.name} | ${combos} | ${median(inSet).toFixed(3)} | ` +
+      `${median(cross).toFixed(3)} | ` +
+      `${(median(inSet) / median(cross)).toFixed(2)} | ` +
+      `${pct(inSet.filter((d) => d < 0.05).length / inSet.length)} | ` +
+      `${median(colorOnly).toFixed(3)} | ` +
+      `${pct(nearV1.filter((d) => d < 0.06).length / nearV1.length)} → ` +
+      `${pct(nearV2.filter((d) => d < 0.06).length / nearV2.length)} |`,
+  );
+}
+w(
+  `| **All** | | | | | | | **${pct(allClose.v1 / allClose.v1n)} → ` +
+    `${pct(allClose.v2 / allClose.v2n)}** |`,
+);
+w();
+w(
+  'Narrow by design (fewer than four setting combinations, or capacity ' +
+    `below 0.06): ${narrow.join(', ') || 'none'}. For these, similar ` +
+    'candidates reflect a tightly specified aesthetic rather than a ' +
+    'generator failure, and the generator does not force variety.',
+);
+w();
+
+// -------------------------------------------------- D. visual fidelity
+
+w('## D. Visual fidelity');
+w();
+const ratingsDir = resolve(ROOT, 'docs/review/ratings');
+const ratingFiles = existsSync(ratingsDir)
+  ? readdirSync(ratingsDir).filter((f: string) => f.endsWith('.json'))
+  : [];
+if (ratingFiles.length === 0) {
+  w(
+    '**Unverified.** No human review has been recorded. Nothing in ' +
+      'sections A–C shows that the palettes look like their aesthetics. ' +
+      'Run `npm run gallery`, review `docs/review/gallery.html` (blind ' +
+      'mode first), export the ratings and save them in ' +
+      '`docs/review/ratings/`; this section will then summarize them. See ' +
+      '`docs/visual-evaluation.md`.',
+  );
+} else {
+  interface Rating {
+    aesthetic: string;
+    guess?: string;
+    harmony?: number;
+    appeal?: number;
+    distinct?: number;
+    muddy?: boolean;
+  }
+  const ratings: Rating[] = ratingFiles.flatMap(
+    (f: string) =>
+      JSON.parse(readFileSync(resolve(ratingsDir, f), 'utf8')).ratings ?? [],
+  );
+  const guessed = ratings.filter((r) => r.guess);
+  const exact = guessed.filter((r) => r.guess === r.aesthetic).length;
+  const fam = guessed.filter(
+    (r) =>
+      familyOfAesthetic.get(r.guess!) === familyOfAesthetic.get(r.aesthetic),
+  ).length;
+  const avg = (f: (r: Rating) => number | undefined) =>
+    mean(ratings.flatMap((r) => (f(r) ? [f(r)!] : []))).toFixed(2);
+  w(`${ratingFiles.length} rating file(s), ${ratings.length} ratings.`);
+  w();
+  w(`- Blind guesses: ${guessed.length}; exact ${exact}; same family ${fam}.`);
+  w(
+    `- Mean harmony ${avg((r) => r.harmony)}, appeal ` +
+      `${avg((r) => r.appeal)}, distinctiveness ${avg((r) => r.distinct)} ` +
+      '(1–5).',
+  );
+  w(`- Flagged muddy: ${ratings.filter((r) => r.muddy).length}.`);
+}
+w();
+
+// ------------------------------------------------------------ controls
+
+w('## Adjustable controls');
+w();
+w(
+  'Mean measured value across all aesthetics (first four seeds) with each ' +
+    'control pinned at the ends of its scale.',
+);
+w();
+type ControlKey = 'temperature' | 'chroma' | 'lightness' | 'contrast';
+const sweep = (key: ControlKey, value: string, f: (c: Palette) => number) =>
+  mean(
+    aesthetics.flatMap((a) =>
+      SEEDS.slice(0, 4).flatMap((s) =>
+        generateCandidates(
+          profiles.get(a.id)!,
+          { ...defaultSettings, [key]: value },
+          s,
+        ).map(f),
+      ),
+    ),
+  );
+const controlRows: [
+  ControlKey,
+  string,
+  string,
+  (c: Palette) => number,
+  string,
+][] = [
+  [
+    'temperature',
+    'cool',
+    'warm',
+    (c) => c.measurement.fieldWarmth,
+    'field warmth',
+  ],
+  [
+    'chroma',
+    'very-low',
+    'very-high',
+    (c) => c.measurement.maxRelativeChroma,
+    'max relative chroma',
+  ],
+  [
+    'lightness',
+    'dark',
+    'light',
+    (c) => c.measurement.canvasL,
+    'canvas OKLCH L',
+  ],
+  [
+    'contrast',
+    'low',
+    'extreme',
+    (c) => c.measurement.deltaL,
+    'canvas–foreground ΔL',
+  ],
+];
+w('| Control | Metric | Low end | High end |');
+w('|---|---|---|---|');
+for (const [k, lo, hi, f, label] of controlRows) {
+  w(
+    `| ${infoFor(k).name} (${lo} → ${hi}) | ${label} | ` +
+      `${sweep(k, lo, f).toFixed(3)} | ${sweep(k, hi, f).toFixed(3)} |`,
+  );
+}
+w();
+
+writeFileSync(resolve(ROOT, 'docs/evaluation.md'), lines.join('\n') + '\n');
+console.log('Wrote docs/evaluation.md');

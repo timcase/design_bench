@@ -1,0 +1,9 @@
+# Corpo: project management for a financial firm's brokers
+typography: corpo
+
+# compact, default, comfortable, spacious, or a number (0.75 to 1.5)
+density: default
+
+# Optional. Leave out to derive the spacing ratio from the type ratio.
+# ratio: 1.44
+# ratio mobile: 1.3

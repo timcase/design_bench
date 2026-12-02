@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elevation test bench</title>
+<!-- The current project's tokens from the other tools. The script
+     swaps the hrefs when the project changes. -->
+<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
+<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
+<link rel="stylesheet" data-src="color_palettes/dist/%/tokens.css">
+<link rel="stylesheet" data-src="color_palettes/dist/%/semantic.css">
+<link rel="stylesheet" data-src="typography/dist/%/tokens.css">
+<link rel="stylesheet" data-src="typography/dist/%/semantic.css">
+<link rel="stylesheet" data-src="typography/dist/%/base.css">
+<link rel="stylesheet" data-src="spacing/dist/%/tokens.css">
+<link rel="stylesheet" data-src="sizing/dist/%/tokens.css">
+<link rel="stylesheet" data-src="radius/dist/%/tokens.css">
+<link rel="stylesheet" data-src="borders/dist/%/tokens.css">
+<link rel="stylesheet" data-src="elevation/dist/%/tokens.css">
+<link rel="stylesheet" data-src="motion/dist/%/tokens.css">
+<style>
+  /* ---------- bench chrome (not part of the system) ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  .bench {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    background: #e9eaee;
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow: auto;
+    padding: 20px;
+    font: 14px/1.4 Inter, system-ui, sans-serif;
+    color: #1d1f23;
+    background: #fff;
+    border-right: 1px solid #d5d7dd;
+  }
+  .panel h1 { font-size: 16px; margin: 0 0 4px; }
+  .panel fieldset { border: 0; margin: 16px 0 0; padding: 0; }
+  .panel legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .panel .opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .panel .opts label {
+    padding: 4px 8px;
+    border: 1px solid #c8cbd2;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .panel .opts input { position: absolute; opacity: 0; }
+  .panel .opts label:has(:checked) {
+    background: #1d1f23;
+    border-color: #1d1f23;
+    color: #fff;
+  }
+  .panel .opts label:has(:focus-visible) { outline: 2px solid #3a5bd9; }
+  .panel .opts label:has(:disabled) { opacity: 0.4; cursor: default; }
+  .panel .check { display: flex; gap: 8px; margin-top: 6px; }
+  .panel .note { color: #5a5f6b; font-size: 12px; margin: 6px 0 0; }
+  .panel .try {
+    margin: 16px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    background: #f2f4f8;
+    border-left: 3px solid #3a5bd9;
+  }
+  .panel .try p { margin: 0 0 6px; }
+  .panel kbd {
+    font: 11px ui-monospace, monospace;
+    padding: 0 3px;
+    border: 1px solid #c8cbd2;
+    border-radius: 3px;
+  }
+  .stage { padding: 24px; min-width: 0; }
+  .stage[data-view="compare"] .full,
+  .stage[data-view="page"] .compare { display: none; }
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(34rem, 100%), 1fr));
+    gap: 24px;
+  }
+  .cell-head {
+    font: 14px/1.4 Inter, system-ui, sans-serif;
+    color: #1d1f23;
+    margin: 0 0 8px;
+  }
+  .cell-head b { font-size: 15px; margin-right: 8px; }
+  .cell-head span { color: #5a5f6b; }
+  .cell-head .mine {
+    font-size: 11px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    border-radius: 3px;
+    background: #1d1f23;
+    color: #fff;
+  }
+
+  /* ---------- elevation: the rule under test ----------
+     The project's own depth comes from ./dist (its _elevation file).
+     Each data-depth below sets the same tokens the way the tool would
+     for that depth, to try the other choices on the same project.
+     Shadow colours, --shadow-ink and --scrim come from ./dist. */
+  .scene {
+    --soft-1: 0 0 1px var(--shadow-ambient), 0 1px 3px var(--shadow-key);
+    --soft-2: 0 0 2px var(--shadow-ambient), 0 3px 6px var(--shadow-key);
+    --soft-3: 0 0 4px var(--shadow-ambient), 0 8px 16px var(--shadow-key);
+    --soft-4: 0 0 8px var(--shadow-ambient),
+      0 16px 32px var(--shadow-key);
+    --up-1: light-dark(var(--background), var(--surface-1));
+    --up-2: light-dark(var(--background), var(--surface-2));
+    /* Hard offsets: the outline plus 2px, raised half as much again,
+       overlay double. --hx is 0 for down, 1 for diagonal. */
+    --hx: 0;
+    --o1: calc(var(--border-width) + 2px);
+    --o2: round(nearest, calc(var(--o1) * 1.5), 1px);
+    --o3: calc(var(--o1) * 2);
+  }
+  .scene[data-hard="diagonal"] { --hx: 1; }
+
+  .scene[data-depth] {
+    --raised-shift: 0 0;
+    --pressed-shift: 0 0;
+    --floating-surface: var(--up-1);
+    --floating-border: var(--border);
+    --floating-shadow: var(--soft-3);
+    --overlay-surface: var(--up-2);
+    --overlay-border: var(--border);
+    --overlay-shadow: var(--soft-4);
+  }
+  .scene[data-depth="outlined"] {
+    --resting-surface: var(--background);
+    --resting-border: var(--border);
+    --resting-shadow: 0 0 #0000;
+    --raised-surface: var(--up-1);
+    --raised-shadow: var(--soft-2);
+  }
+  .scene[data-depth="filled"] {
+    --resting-surface: var(--surface-1);
+    --resting-border: transparent;
+    --resting-shadow: 0 0 #0000;
+    --raised-surface: var(--surface-2);
+    --raised-shadow: var(--soft-2);
+  }
+  .scene[data-depth="soft"] {
+    --resting-surface: var(--up-1);
+    --resting-border: transparent;
+    --resting-shadow: var(--soft-1);
+    --raised-surface: var(--up-2);
+    --raised-shadow: var(--soft-3);
+    --raised-shift: 0 -1px;
+  }
+  .scene[data-depth="outlined"], .scene[data-depth="filled"],
+  .scene[data-depth="soft"] {
+    --selected-shadow: var(--resting-shadow);
+    --selected-shift: 0 0;
+    --pressed-surface: var(--resting-surface);
+    --pressed-shadow: var(--resting-shadow);
+  }
+  .scene[data-depth="hard"] {
+    --resting-surface: var(--background);
+    --resting-border: var(--shadow-ink);
+    --resting-shadow:
+      calc(var(--o1) * var(--hx)) var(--o1) 0 0 var(--shadow-ink);
+    --raised-surface: var(--up-1);
+    --raised-shadow:
+      calc(var(--o2) * var(--hx)) var(--o2) 0 0 var(--shadow-ink);
+    --selected-shadow: var(--raised-shadow);
+    --selected-shift: var(--raised-shift);
+    --raised-shift: calc((var(--o1) - var(--o2)) * var(--hx))
+      calc(var(--o1) - var(--o2));
+    --pressed-surface: var(--background);
+    --pressed-shadow: 0 0 #0000;
+    --pressed-shift: calc(var(--o1) * var(--hx)) var(--o1);
+    --floating-border: var(--shadow-ink);
+    --floating-shadow:
+      calc(var(--o2) * var(--hx)) var(--o2) 0 0 var(--shadow-ink);
+    --overlay-border: var(--shadow-ink);
+    --overlay-shadow:
+      calc(var(--o3) * var(--hx)) var(--o3) 0 0 var(--shadow-ink);
+  }
+
+  /* Levels, as components use the tokens. */
+  .card {
+    background: var(--resting-surface);
+    border-color: var(--resting-border);
+    box-shadow: var(--resting-shadow);
+  }
+  /* Timing and curve come from the motion tool. The slide, the
+     shadow and the surface share one timing, so a hard press keeps
+     the card and its shrinking ledge in step. */
+  .lift, .card.selected {
+    cursor: pointer;
+    transition-property: translate, box-shadow, background;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-enter);
+  }
+  /* Raised: a shadow in light mode, a lighter surface in dark mode
+     (where shadows barely show on a near-black page), both always. */
+  .lift:hover, .lift.is-hover {
+    background: var(--raised-surface);
+    box-shadow: var(--raised-shadow);
+    translate: var(--raised-shift);
+  }
+  /* Bench only: say which card is showing a simulated hover. */
+  .lift.is-hover { position: relative; }
+  .lift.is-hover::after {
+    content: "hover";
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font: 600 10px/1.4 Inter, system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .lift:active {
+    background: var(--pressed-surface);
+    box-shadow: var(--pressed-shadow);
+    translate: var(--pressed-shift);
+  }
+  /* Selected + elevation: the inset border and the shadow combine. */
+  .card.selected {
+    --inset: inset 0 0 0
+      calc(var(--border-width-emphasis) - var(--border-width))
+      var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--inset), var(--selected-shadow);
+    translate: var(--selected-shift);
+  }
+  /* Reduced motion (motion's rule): nothing travels. Motion's tokens
+     shorten the fades themselves; the shifts are elevation's, so they
+     are skipped here. Shadow and surface still change. */
+  @media (prefers-reduced-motion: reduce) {
+    .lift:hover, .lift.is-hover, .lift:active, .card.selected {
+      translate: none;
+    }
+  }
+  .floating {
+    background: var(--floating-surface);
+    border: var(--border-width) solid var(--floating-border);
+    border-radius: var(--radius-container);
+    box-shadow: var(--floating-shadow);
+  }
+  .scene .scrim {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-0);
+    background: var(--scrim);
+    z-index: 2;
+  }
+  .dialog {
+    width: min(26rem, 100%);
+    padding: var(--space-1);
+    background: var(--overlay-surface);
+    border: var(--border-width) solid var(--overlay-border);
+    border-radius: var(--radius-container);
+    box-shadow: var(--overlay-shadow);
+  }
+  .dialog .row { justify-content: end; margin-top: var(--space-0); }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1;
+    min-width: 12rem;
+    padding: var(--space-000);
+    display: grid;
+  }
+  .menu span {
+    padding: var(--space-000) var(--space-00);
+    border-radius: var(--radius-detail);
+    font-size: var(--body-s-size);
+    white-space: nowrap;
+  }
+  .menu span:first-child { background: var(--surface-2); }
+  .menu hr {
+    border: 0;
+    border-top: var(--border-width-divider) solid var(--border);
+    margin: var(--space-000) 0;
+  }
+  .anchor { position: relative; }
+  .toast {
+    position: absolute;
+    right: var(--space-0);
+    bottom: var(--space-0);
+    z-index: 1;
+    display: flex;
+    gap: var(--space-00);
+    align-items: center;
+    padding: var(--space-00) var(--space-0);
+    font-size: var(--body-s-size);
+  }
+  .scene:not([data-menu="on"]) .menu,
+  .scene:not([data-menu="on"]) .toast,
+  .scene:not([data-dialog="on"]) .scrim { display: none; }
+
+  /* ---------- shared components (from the borders bench) ---------- */
+  .scene {
+    position: relative;
+    overflow: clip;
+    color: var(--text);
+    background: var(--background);
+    padding: var(--space-1);
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+  .scene[data-mode="light"] { color-scheme: light; }
+  .scene[data-mode="dark"] { color-scheme: dark; }
+  .scene.mini { padding: var(--space-0); max-width: none; }
+  .scene :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+  .card {
+    --pad: var(--space-0);
+    padding: var(--pad);
+    border-width: var(--border-width);
+    border-style: solid;
+    border-radius: var(--radius-container);
+  }
+  .btn, .field {
+    --pad-x: calc(var(--space-00) +
+      min(var(--radius-control), var(--control-height) / 2) * 0.6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-000);
+    height: var(--control-height);
+    padding-inline: var(--pad-x);
+    font: inherit;
+    color: var(--text);
+    background: var(--background);
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: var(--radius-control);
+  }
+  .btn { cursor: pointer; font-weight: var(--font-weight-5); }
+  .btn.primary {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .field { justify-content: start; min-width: 0; }
+  input.field::placeholder { color: var(--text-muted); }
+  .tag {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    font-size: var(--label-s-size);
+    font-weight: var(--label-s-weight);
+    line-height: 1.4;
+    border-radius: var(--radius-detail);
+    background: var(--surface-2);
+  }
+  .tag.up { background: var(--success-surface); color: var(--success-text); }
+  .tag.down { background: var(--error-surface); color: var(--error-text); }
+  .tag.c1 { background: var(--category-1); color: var(--on-category-1); }
+  .tag.c2 { background: var(--category-2); color: var(--on-category-2); }
+  .tag.c3 { background: var(--category-3); color: var(--on-category-3); }
+  .tag.c4 { background: var(--category-4); color: var(--on-category-4); }
+  .box {
+    appearance: none;
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin: 0;
+    border: var(--border-width-emphasis) solid var(--border-strong);
+    background: var(--background);
+    display: inline-grid;
+    place-content: center;
+  }
+  .box[type="checkbox"] { border-radius: min(var(--radius-detail), 25%); }
+  .box[type="radio"] { border-radius: 50%; }
+  .box:checked { background: var(--primary); border-color: var(--primary); }
+  .box[type="checkbox"]:checked::after {
+    content: "";
+    width: 0.3em;
+    height: 0.55em;
+    margin-top: -0.1em;
+    border: solid var(--on-primary);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  .box[type="radio"]:checked {
+    background: var(--background);
+    border-width: 0.3em;
+  }
+  .avatar {
+    display: inline-grid;
+    place-content: center;
+    width: var(--control-height);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--primary-surface);
+    color: var(--primary-text);
+    font-weight: var(--font-weight-5);
+    font-size: var(--label-s-size);
+  }
+  .muted { color: var(--text-muted); }
+  .row { display: flex; align-items: center; gap: var(--space-00); }
+  .stack > * + * { margin-top: var(--space-00); }
+  .scene h2, .scene h3, .scene p { margin: 0; }
+  .scene [hidden] { display: none; }
+  .icon-btn { width: var(--control-height); padding: 0; }
+
+  /* ---------- corpo ---------- */
+  .corpo { display: grid; gap: var(--space-0); }
+  .corpo .top { flex-wrap: wrap; }
+  .corpo .top h2 { margin-right: auto; }
+  .corpo .top input { width: 16rem; }
+  .corpo .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: var(--space-00);
+  }
+  .corpo .kpi { display: grid; gap: var(--space-000); }
+  .corpo .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--space-0);
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .corpo .main { grid-template-columns: 1fr; }
+  }
+  .corpo .table-card { padding: 0; }
+  .corpo .table-card table { border-radius: 0 0 inherit inherit; }
+  .corpo .table-head {
+    justify-content: space-between;
+    padding: var(--space-000) var(--space-0);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .corpo table { width: 100%; border-collapse: collapse; }
+  .corpo th, .corpo td {
+    padding: var(--space-000) var(--space-0);
+    text-align: left;
+    font-size: var(--body-s-size);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .corpo th {
+    font-weight: var(--font-weight-5);
+    color: var(--text-muted);
+  }
+  .corpo tr:last-child td { border-bottom: 0; }
+  .corpo td.num, .corpo th.num { text-align: right; }
+  .corpo .side { display: grid; gap: var(--space-0); }
+  .corpo .task { font-size: var(--body-s-size); }
+  .corpo .task label { display: flex; gap: var(--space-000); }
+  .corpo .alert {
+    padding: var(--space-00);
+    font-size: var(--body-s-size);
+    background: var(--warning-surface);
+    border: var(--border-width) solid var(--warning-border);
+    border-radius: var(--radius-container);
+  }
+
+  /* ---------- playground ---------- */
+  .play { display: grid; gap: var(--space-1); }
+  .mini .play { gap: var(--space-0); }
+  .play .top { justify-content: space-between; flex-wrap: wrap; }
+  .play .brand { color: var(--primary-text); }
+  .xp {
+    width: 10rem;
+    height: 0.9rem;
+    background: var(--surface-2);
+    border-radius: var(--radius-detail);
+    overflow: clip;
+  }
+  .xp span {
+    display: block;
+    width: 64%;
+    height: 100%;
+    background: var(--category-3);
+    border-radius: inherit;
+  }
+  .play .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-0);
+    align-items: start;
+  }
+  .play .card { --pad: var(--space-1); }
+  .mini .play .card { --pad: var(--space-0); }
+  .play .pic {
+    --gap: var(--space-00);
+    margin: calc(var(--pad) * -1 + var(--gap));
+    margin-bottom: var(--space-0);
+    border-radius: max(0px, calc(var(--radius-container)
+      - var(--border-width) - var(--gap)));
+    display: grid;
+    place-content: center;
+    height: 9rem;
+    font-size: 4.5rem;
+    background:
+      radial-gradient(circle at 30% 30%, #fff8 0 15%, transparent 40%),
+      linear-gradient(160deg, var(--category-2), var(--category-3));
+  }
+  .play .card-head { justify-content: space-between; }
+  .play .tags { display: flex; flex-wrap: wrap; gap: var(--space-000); }
+  .play .answers { display: grid; gap: var(--space-000); }
+  .play .answer {
+    justify-content: start;
+    width: 100%;
+    font-weight: var(--font-weight-4);
+    border-color: var(--border);
+  }
+  .play .answer:has(:checked) {
+    background: var(--primary-surface);
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0
+      calc(var(--border-width-emphasis) - var(--border-width))
+      var(--primary);
+  }
+  .play .actions { justify-content: end; flex-wrap: wrap; }
+  .play .badges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-00);
+  }
+  .play .badge { --pad: var(--space-00); text-align: center; }
+  .play .badge b { display: block; font-size: 2rem; line-height: 1.2; }
+</style>
+</head>
+<body>
+<div class="bench">
+  <form class="panel" id="controls">
+    <h1>Elevation test bench</h1>
+    <p class="note">Real colour, type, spacing, sizing, radius and
+      border tokens for each project. Only elevation changes.</p>
+
+    <fieldset>
+      <legend>Project</legend>
+      <div class="opts">
+        <label><input type="radio" name="project" value="corpo">
+          Corpo</label>
+        <label><input type="radio" name="project" value="playground">
+          Playground</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>View</legend>
+      <div class="opts">
+        <label><input type="radio" name="view" value="compare">
+          all four depths</label>
+        <label><input type="radio" name="view" value="page">
+          full page</label>
+      </div>
+    </fieldset>
+
+    <fieldset id="depth-set">
+      <legend>Depth (full page)</legend>
+      <div class="opts">
+        <label><input type="radio" name="depth" value="project">
+          <span data-project-depth>project's</span></label>
+        <label><input type="radio" name="depth" value="outlined">
+          outlined</label>
+        <label><input type="radio" name="depth" value="filled">
+          filled</label>
+        <label><input type="radio" name="depth" value="soft">
+          soft</label>
+        <label><input type="radio" name="depth" value="hard">
+          hard</label>
+      </div>
+      <p class="note"><em>project's</em> is the <code>depth:</code> in
+        its <code>_elevation</code> file, built to <code>dist</code>.
+        Keys <kbd>0</kbd>–<kbd>4</kbd>.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Mode</legend>
+      <div class="opts">
+        <label><input type="radio" name="mode" value="light">
+          light</label>
+        <label><input type="radio" name="mode" value="dark">
+          dark</label>
+      </div>
+      <p class="note"><kbd>d</kbd> toggles. <kbd>p</kbd> switches
+        project, <kbd>v</kbd> the view.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Show</legend>
+      <label class="check"><input type="checkbox" name="menu">
+        Menu and toast open (floating)</label>
+      <label class="check"><input type="checkbox" name="dialog">
+        Dialog open (overlay + scrim)</label>
+      <label class="check"><input type="checkbox" name="hover">
+        One card hovered (raised)</label>
+      <p class="note">Clickable cards also lift on real hover and
+        press down when clicked.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hard shadows fall (to try)</legend>
+      <div class="opts">
+        <label><input type="radio" name="hard" value="down">
+          straight down</label>
+        <label><input type="radio" name="hard" value="diagonal">
+          diagonal</label>
+      </div>
+      <p class="note">For the hard samples. A project's own
+        direction is <code>hard-shadows:</code> in its file.</p>
+    </fieldset>
+
+    <div class="try">
+      <p><strong>Flatter vs deeper.</strong> Compare outlined and soft
+        with the menu open. Which makes the menu stand out more?</p>
+      <p><strong>Soft vs hard.</strong> Hover a Playground badge in
+        each. Hard reads at any size; soft nearly vanishes small.</p>
+      <p><strong>Dark mode.</strong> Switch to dark: soft shadows almost
+        disappear, and the lighter surfaces do the work.</p>
+    </div>
+  </form>
+
+  <main class="stage" id="stage">
+    <!-- ===== Compare: four depths, same project ===== -->
+    <div class="compare" id="compare"></div>
+
+    <!-- ===== Full page ===== -->
+    <div class="full">
+      <div class="scene" id="scene">
+        <!-- Corpo: brokers' client book -->
+        <div class="corpo" data-for="corpo">
+          <header class="row top">
+            <h2 class="title-l">Client book</h2>
+            <input class="field" type="search"
+              placeholder="Search clients or tickers" aria-label="Search">
+            <button class="btn primary" type="button">New order</button>
+          </header>
+
+          <div class="kpis">
+            <div class="card kpi lift hover-target">
+              <span class="label-m muted">Assets under management</span>
+              <span class="headline-s">$412.8M</span>
+              <span><span class="tag up">+2.4%</span></span>
+            </div>
+            <div class="card kpi lift">
+              <span class="label-m muted">Open orders</span>
+              <span class="headline-s">37</span>
+              <span><span class="tag">6 pending</span></span>
+            </div>
+            <div class="card kpi lift">
+              <span class="label-m muted">P&amp;L today</span>
+              <span class="headline-s">−$18,240</span>
+              <span><span class="tag down">−0.6%</span></span>
+            </div>
+            <div class="card kpi lift">
+              <span class="label-m muted">Tasks due</span>
+              <span class="headline-s">5</span>
+              <span><span class="tag c1">2 overdue</span></span>
+            </div>
+          </div>
+
+          <div class="main">
+            <section class="card table-card">
+              <div class="row table-head">
+                <h3 class="title-m">Open orders</h3>
+                <div class="anchor">
+                  <button class="btn" type="button">Actions ▾</button>
+                  <div class="menu floating" role="menu">
+                    <span>Amend order</span>
+                    <span>Cancel order</span>
+                    <span>Duplicate</span>
+                    <hr>
+                    <span>Export to CSV</span>
+                  </div>
+                </div>
+              </div>
+              <table>
+                <thead><tr>
+                  <th>Client</th><th>Ticker</th><th>Side</th>
+                  <th class="num">Qty</th><th class="num">Limit</th>
+                  <th>Status</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td>Hartwell Trust</td><td>MSFT</td><td>Buy</td>
+                    <td class="num">1,200</td><td class="num">412.50</td>
+                    <td><span class="tag c3">Working</span></td></tr>
+                  <tr><td>Okafor Family Office</td><td>NVDA</td>
+                    <td>Sell</td><td class="num">800</td>
+                    <td class="num">131.20</td>
+                    <td><span class="tag up">Filled</span></td></tr>
+                  <tr><td>Brightwater LP</td><td>JPM</td><td>Buy</td>
+                    <td class="num">2,500</td><td class="num">238.05</td>
+                    <td><span class="tag c2">Partial</span></td></tr>
+                  <tr><td>Mendes Pension</td><td>XOM</td><td>Sell</td>
+                    <td class="num">3,000</td><td class="num">109.80</td>
+                    <td><span class="tag down">Rejected</span></td></tr>
+                  <tr><td>Larkin &amp; Sons</td><td>AAPL</td><td>Buy</td>
+                    <td class="num">650</td><td class="num">227.15</td>
+                    <td><span class="tag c3">Working</span></td></tr>
+                  <tr><td>Sato Holdings</td><td>V</td><td>Buy</td>
+                    <td class="num">1,000</td><td class="num">301.40</td>
+                    <td><span class="tag">Queued</span></td></tr>
+                </tbody>
+              </table>
+            </section>
+
+            <aside class="side">
+              <section class="card stack">
+                <div class="row">
+                  <h3 class="title-m" style="margin-right:auto">Tasks</h3>
+                  <span class="avatar">JR</span>
+                </div>
+                <div class="task"><label>
+                  <input class="box" type="checkbox" checked>
+                  Call Hartwell re: rebalance</label></div>
+                <div class="task"><label>
+                  <input class="box" type="checkbox">
+                  Sign off Q4 suitability review</label></div>
+                <div class="task"><label>
+                  <input class="box" type="checkbox">
+                  Send Okafor fee schedule</label></div>
+              </section>
+              <div class="alert">Market closes in 25 minutes. 6 orders
+                still pending.</div>
+            </aside>
+          </div>
+
+          <div class="toast floating">Order 4471 sent to desk
+            <button class="btn" type="button">Undo</button></div>
+          <div class="scrim">
+            <div class="dialog stack" role="dialog" aria-label="Cancel">
+              <h3 class="title-l">Cancel order 4471?</h3>
+              <p class="body-m">Mendes Pension, sell 3,000 XOM at
+                109.80. This can't be undone.</p>
+              <div class="row">
+                <button class="btn" type="button">Keep order</button>
+                <button class="btn primary" type="button">
+                  Cancel order</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playground: Eco-Critter Chronicles -->
+        <div class="play" data-for="playground">
+          <header class="row top">
+            <h2 class="headline-m brand">Eco-Critter Chronicles</h2>
+            <div class="row">
+              <span class="label-s muted">Level 4</span>
+              <div class="xp" role="progressbar" aria-valuenow="64"
+                aria-label="Experience"><span></span></div>
+              <span class="avatar">🦊</span>
+            </div>
+          </header>
+
+          <div class="grid">
+            <article class="card lift">
+              <div class="pic" role="img"
+                aria-label="Sunny the gecko">🦎</div>
+              <div class="stack">
+                <div class="row card-head">
+                  <h3 class="headline-s">Sunny the gecko</h3>
+                  <div class="anchor">
+                    <button class="btn icon-btn" type="button"
+                      aria-label="More">⋯</button>
+                    <div class="menu floating" role="menu">
+                      <span>⭐ Save to journal</span>
+                      <span>📤 Show a friend</span>
+                      <hr>
+                      <span>🙋 Ask a grown-up</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tags">
+                  <span class="tag c2">Desert</span>
+                  <span class="tag c3">Night owl</span>
+                  <span class="tag c4">Bug eater</span>
+                </div>
+                <p class="body-m">Sunny can climb straight up glass. Tiny
+                  hairs on its toes grip almost anything.</p>
+                <button class="btn" type="button">🔊 Hear its call</button>
+              </div>
+            </article>
+
+            <section class="card stack">
+              <span class="label-s muted">Question 3 of 5</span>
+              <h3 class="headline-s">What does Sunny eat for dinner?</h3>
+              <div class="answers">
+                <label class="btn answer"><input class="box" type="radio"
+                  name="q">Crickets</label>
+                <label class="btn answer"><input class="box" type="radio"
+                  name="q" checked>Leaves</label>
+                <label class="btn answer"><input class="box" type="radio"
+                  name="q">Fish</label>
+              </div>
+              <div class="row actions">
+                <button class="btn" type="button">Skip</button>
+                <button class="btn primary" type="button">
+                  Check answer</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="badges">
+            <div class="card badge lift hover-target"><b>🌵</b>
+              <span class="label-s">Desert explorer</span></div>
+            <div class="card badge lift selected"><b>🌙</b>
+              <span class="label-s">Night watcher</span></div>
+            <div class="card badge lift"><b>🔍</b>
+              <span class="label-s">Bug detective</span></div>
+          </div>
+
+          <div class="toast floating">🏅 New badge: Night watcher!</div>
+          <div class="scrim">
+            <div class="dialog stack" role="dialog" aria-label="Done">
+              <h3 class="headline-s">Quiz complete! 🎉</h3>
+              <p class="body-m">You got 4 out of 5. Sunny is proud of
+                you.</p>
+              <div class="row">
+                <button class="btn" type="button">See answers</button>
+                <button class="btn primary" type="button">
+                  Next critter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Small samples cloned into each compare cell. -->
+<template id="mini-corpo">
+  <div class="corpo">
+    <div class="kpis">
+      <div class="card kpi lift hover-target">
+        <span class="label-m muted">Assets under management</span>
+        <span class="headline-s">$412.8M</span>
+        <span><span class="tag up">+2.4%</span></span>
+      </div>
+      <div class="card kpi lift">
+        <span class="label-m muted">Open orders</span>
+        <span class="headline-s">37</span>
+        <span><span class="tag">6 pending</span></span>
+      </div>
+    </div>
+    <section class="card table-card">
+      <div class="row table-head">
+        <h3 class="title-m">Open orders</h3>
+        <div class="anchor">
+          <button class="btn" type="button">Actions ▾</button>
+          <div class="menu floating" role="menu">
+            <span>Amend order</span>
+            <span>Cancel order</span>
+            <hr>
+            <span>Export to CSV</span>
+          </div>
+        </div>
+      </div>
+      <table>
+        <tbody>
+          <tr><td>Hartwell Trust</td><td>MSFT</td>
+            <td class="num">1,200</td>
+            <td><span class="tag c3">Working</span></td></tr>
+          <tr><td>Okafor Family Office</td><td>NVDA</td>
+            <td class="num">800</td>
+            <td><span class="tag up">Filled</span></td></tr>
+          <tr><td>Brightwater LP</td><td>JPM</td>
+            <td class="num">2,500</td>
+            <td><span class="tag c2">Partial</span></td></tr>
+          <tr><td>Mendes Pension</td><td>XOM</td>
+            <td class="num">3,000</td>
+            <td><span class="tag down">Rejected</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <div class="scrim">
+      <div class="dialog stack" role="dialog" aria-label="Cancel">
+        <h3 class="title-m">Cancel order 4471?</h3>
+        <p class="body-s">This can't be undone.</p>
+        <div class="row">
+          <button class="btn" type="button">Keep</button>
+          <button class="btn primary" type="button">Cancel order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="mini-playground">
+  <div class="play">
+    <article class="card">
+      <div class="pic" role="img" aria-label="Sunny the gecko">🦎</div>
+      <div class="row card-head">
+        <h3 class="headline-s">Sunny the gecko</h3>
+        <div class="anchor">
+          <button class="btn icon-btn" type="button"
+            aria-label="More">⋯</button>
+          <div class="menu floating" role="menu">
+            <span>⭐ Save to journal</span>
+            <span>📤 Show a friend</span>
+            <hr>
+            <span>🙋 Ask a grown-up</span>
+          </div>
+        </div>
+      </div>
+    </article>
+    <div class="badges">
+      <div class="card badge lift hover-target"><b>🌵</b>
+        <span class="label-s">Desert</span></div>
+      <div class="card badge lift selected"><b>🌙</b>
+        <span class="label-s">Night</span></div>
+      <div class="card badge lift"><b>🔍</b>
+        <span class="label-s">Bugs</span></div>
+    </div>
+    <div class="scrim">
+      <div class="dialog stack" role="dialog" aria-label="Done">
+        <h3 class="headline-s">Quiz complete! 🎉</h3>
+        <p class="body-m">You got 4 out of 5.</p>
+        <div class="row">
+          <button class="btn primary" type="button">Next critter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  const form = document.getElementById('controls');
+  const stage = document.getElementById('stage');
+  const scene = document.getElementById('scene');
+  const compare = document.getElementById('compare');
+  const links = [...document.querySelectorAll('link[data-src]')];
+  const DEPTHS = ['project', 'outlined', 'filled', 'soft', 'hard'];
+  // Each project's own choice, read from the dist header.
+  const chosen = {};
+  const FEEL = {
+    outlined: 'flat · a line · clean, precise, quiet',
+    filled: 'flat · a tinted fill · soft, calm',
+    soft: 'deeper · soft shadow · polished, airy',
+    hard: 'deeper · hard shadow · bold, graphic, drawn',
+  };
+  const DEFAULTS = { project: 'corpo', view: 'compare', depth: 'project',
+    mode: 'light', menu: 'on', dialog: 'off', hover: 'on',
+    hard: 'down' };
+  const FLAGS = ['menu', 'dialog', 'hover'];
+  let built = null;
+
+  function state() {
+    const params = new URLSearchParams(location.search);
+    const s = { ...DEFAULTS };
+    for (const k of Object.keys(s)) s[k] = params.get(k) ?? s[k];
+    return s;
+  }
+
+  function buildCompare(project) {
+    if (built === project) return;
+    built = project;
+    compare.replaceChildren();
+    const tpl = document.getElementById('mini-' + project);
+    for (const depth of DEPTHS.slice(1)) {
+      const cell = document.createElement('section');
+      const head = document.createElement('p');
+      head.className = 'cell-head';
+      head.innerHTML = `<b>${depth}</b><span>${FEEL[depth]}</span>` +
+        `<span class="mine" data-mine="${depth}" hidden>project's</span>`;
+      const mini = document.createElement('div');
+      mini.className = 'scene mini';
+      mini.dataset.depth = depth;
+      mini.append(tpl.content.cloneNode(true));
+      cell.append(head, mini);
+      compare.append(cell);
+    }
+    markChosen(project);
+  }
+
+  // Reads "Depth: x" from the project's generated tokens, so the
+  // bench always labels what the _elevation file says.
+  async function markChosen(project) {
+    if (!chosen[project]) {
+      const r = await fetch(`../elevation/dist/${project}/tokens.css`);
+      const m = (await r.text()).match(/Depth: (\w+)/);
+      chosen[project] = m ? m[1] : '?';
+    }
+    if (built !== project) return;
+    for (const el of compare.querySelectorAll('[data-mine]')) {
+      el.hidden = el.dataset.mine !== chosen[project];
+    }
+    const label = form.querySelector('[data-project-depth]');
+    label.textContent = `project's (${chosen[project]})`;
+  }
+
+  function apply(s) {
+    for (const l of links) {
+      const href = '../' + l.dataset.src.replace('%', s.project);
+      if (l.getAttribute('href') !== href) l.setAttribute('href', href);
+    }
+    buildCompare(s.project);
+    stage.dataset.view = s.view;
+    // project's: no override, so the dist tokens apply.
+    if (s.depth === 'project') delete scene.dataset.depth;
+    else scene.dataset.depth = s.depth;
+    markChosen(s.project);
+    for (const el of document.querySelectorAll('.scene')) {
+      el.dataset.mode = s.mode;
+      el.dataset.hard = s.hard;
+      el.dataset.menu = s.menu;
+      el.dataset.dialog = s.dialog;
+      for (const t of el.querySelectorAll('.hover-target')) {
+        t.classList.toggle('is-hover', s.hover === 'on');
+      }
+    }
+    for (const el of scene.querySelectorAll('[data-for]')) {
+      el.hidden = el.dataset.for !== s.project;
+    }
+    for (const k of ['project', 'view', 'depth', 'mode', 'hard']) {
+      const input = form.querySelector(`[name=${k}][value="${s[k]}"]`);
+      if (input) input.checked = true;
+    }
+    for (const k of FLAGS) form[k].checked = s[k] === 'on';
+    for (const i of form.querySelectorAll('[name=depth]')) {
+      i.disabled = s.view === 'compare';
+    }
+    history.replaceState(null, '', '?' + new URLSearchParams(s));
+  }
+
+  function fromForm() {
+    const d = new FormData(form);
+    const s = {};
+    for (const k of Object.keys(DEFAULTS)) {
+      s[k] = FLAGS.includes(k) ? (form[k].checked ? 'on' : 'off')
+        : d.get(k) ?? state()[k];
+    }
+    return s;
+  }
+
+  form.addEventListener('change', () => apply(fromForm()));
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input[type=search], select')) return;
+    const s = fromForm();
+    if (e.key >= '0' && e.key <= '4') {
+      s.depth = DEPTHS[e.key];
+      s.view = 'page';
+    } else if (e.key === 'p') {
+      s.project = s.project === 'corpo' ? 'playground' : 'corpo';
+    } else if (e.key === 'd') {
+      s.mode = s.mode === 'light' ? 'dark' : 'light';
+    } else if (e.key === 'v') {
+      s.view = s.view === 'compare' ? 'page' : 'compare';
+    } else return;
+    apply(s);
+  });
+
+  apply(state());
+</script>
+</body>
+</html>

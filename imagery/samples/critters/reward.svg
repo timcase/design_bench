@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"
+  role="img" aria-label="A bird holding up a trophy">
+<style>* { vector-effect: non-scaling-stroke; }</style>
+<g style="stroke: var(--text); stroke-width: var(--border-width, 2px)"
+  vector-effect="non-scaling-stroke" stroke-linecap="round"
+  stroke-linejoin="round">
+  <path d="M10 104 C30 92 90 92 110 104 L110 116 L10 116 Z"
+    style="fill: var(--category-3)"/>
+  <path d="M44 30 L76 30 L74 52 C72 64 66 70 60 70 C54 70 48 64 46 52 Z"
+    style="fill: var(--category-2)"/>
+  <path d="M44 36 C32 36 32 52 46 52 M76 36 C88 36 88 52 74 52"
+    fill="none"/>
+  <path d="M60 70 L60 80 M50 82 L70 82" fill="none"/>
+  <path d="M38 104 C34 88 44 80 56 82 C70 84 76 92 72 104 Z"
+    style="fill: var(--category-1)"/>
+  <path d="M22 26 L26 18 L30 26 L38 30 L30 34 L26 42 L22 34 L14 30 Z
+    M90 14 L93 8 L96 14 L102 17 L96 20 L93 26 L90 20 L84 17 Z"
+    style="fill: var(--category-4)"/>
+</g>
+<circle cx="64" cy="90" r="3" style="fill: var(--text)"/>
+</svg>

@@ -1,0 +1,10 @@
+# Automotive blog: reviews, road trips and restorations
+# Enthusiasts reading long articles; photography is the identity.
+sizing: automotive_blog
+
+# How round corners are: none, small, medium, large or full.
+# See radius_decisions.md. Leave out for medium.
+# Small, not medium: Roboto Slab 800 headlines read firm and
+# mechanical, and photos look editorial with near-square corners, as
+# in print. None would be the stricter magazine look.
+roundness: small

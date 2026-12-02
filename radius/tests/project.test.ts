@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ProjectError, parseProject } from '../src/project.ts';
+
+const parse = (text: string) => parseProject('demo', text);
+
+test('medium roundness when left out', () => {
+  assert.deepEqual(parse('sizing: corpo\n'), {
+    name: 'demo',
+    sizing: 'corpo',
+    roundness: 'medium',
+  });
+});
+
+test('each roundness name', () => {
+  for (const r of ['none', 'small', 'medium', 'large', 'full']) {
+    assert.equal(parse(`sizing: x\nroundness: ${r}`).roundness, r);
+  }
+});
+
+test('an unknown roundness is an error with its line', () => {
+  assert.throws(
+    () => parse('sizing: x\n\nroundness: 8px'),
+    (e: unknown) =>
+      e instanceof ProjectError &&
+      e.line === 3 &&
+      /none, small, medium, large or full/.test(e.message),
+  );
+});
+
+test('comments and blank lines are ignored', () => {
+  const p = parse('# hi\n\nsizing: x # the sizes\nroundness: full\n');
+  assert.equal(p.sizing, 'x');
+  assert.equal(p.roundness, 'full');
+});
+
+test('sizing is required', () => {
+  assert.throws(() => parse('roundness: small'), /sizing/);
+});
+
+test('an unknown key is an error with its line', () => {
+  assert.throws(
+    () => parse('sizing: x\ncorner: squircle'),
+    (e: unknown) =>
+      e instanceof ProjectError && e.line === 2 && /corner/.test(e.message),
+  );
+});
+
+test('a line without a colon is an error', () => {
+  assert.throws(() => parse('sizing x'), /key: value/);
+});

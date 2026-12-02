@@ -1,0 +1,9 @@
+# Playground: Eco-Critter Chronicles, an exploration app for kids 7 to 11
+# Rounded, friendly, bold lines and 700-weight Bricolage: a family with
+# a drawn bold weight and animals that have character.
+# Which icon family draws every icon. Required, like a typeface.
+# See icons_decisions.md.
+family: phosphor
+# The project's own nouns, in the family's names: what kids spot, and
+# their rewards.
+domain: leaf, paw-print, bird, tree, bug, sun, trophy, sparkle

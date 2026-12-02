@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"
+  role="img" aria-label="A happy frog">
+<style>* { vector-effect: non-scaling-stroke; }</style>
+<g style="stroke: var(--text); stroke-width: var(--border-width, 2px)"
+  vector-effect="non-scaling-stroke" stroke-linecap="round"
+  stroke-linejoin="round">
+  <path d="M20 84 C20 58 40 46 60 46 C80 46 100 58 100 84
+    C100 100 80 106 60 106 C40 106 20 100 20 84 Z"
+    style="fill: var(--category-3)"/>
+  <circle cx="40" cy="44" r="14" style="fill: var(--category-3)"/>
+  <circle cx="80" cy="44" r="14" style="fill: var(--category-3)"/>
+  <circle cx="40" cy="44" r="7" style="fill: var(--background)"/>
+  <circle cx="80" cy="44" r="7" style="fill: var(--background)"/>
+  <path d="M40 76 C50 88 70 88 80 76" fill="none"/>
+  <path d="M16 106 C24 96 34 98 40 106 M80 106 C86 98 96 96 104 106"
+    style="fill: var(--category-3)"/>
+</g>
+<circle cx="41" cy="45" r="3" style="fill: var(--text)"/>
+<circle cx="81" cy="45" r="3" style="fill: var(--text)"/>
+<circle cx="32" cy="74" r="4" style="fill: var(--category-1)"/>
+<circle cx="88" cy="74" r="4" style="fill: var(--category-1)"/>
+</svg>

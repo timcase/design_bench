@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaped Buttons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a specimen sheet. Header, controls, then a grid of cards,
+   each with a stage (the live button) above its notes and CSS. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --text: #1b2230;
+  --muted: #5c6678;
+  --line: #dde2ea;
+  --accent: #2b59c3;
+  --accent-hover: #1f47a3;
+  --accent-ink: #ffffff;
+  --ring: #c2410c;
+  --good: #1f7a4d;
+  --good-bg: #e3f4ea;
+  --bad: #b42318;
+  --bad-bg: #fde8e6;
+  --code-bg: #eef1f6;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11141a;
+    --surface: #1a1f28;
+    --text: #e6e9ef;
+    --muted: #9aa3b4;
+    --line: #2c3340;
+    --accent: #6f95f5;
+    --accent-hover: #8eabf8;
+    --accent-ink: #0d1424;
+    --ring: #fbbf24;
+    --good: #6fd49e;
+    --good-bg: #173326;
+    --bad: #ff9a8f;
+    --bad-bg: #3a1c1a;
+    --code-bg: #141820;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11141a;
+  --surface: #1a1f28;
+  --text: #e6e9ef;
+  --muted: #9aa3b4;
+  --line: #2c3340;
+  --accent: #6f95f5;
+  --accent-hover: #8eabf8;
+  --accent-ink: #0d1424;
+  --ring: #fbbf24;
+  --good: #6fd49e;
+  --good-bg: #173326;
+  --bad: #ff9a8f;
+  --bad-bg: #3a1c1a;
+  --code-bg: #141820;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 2.5rem 4rem;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem;
+}
+
+header { display: grid; gap: 0.6rem; max-width: 44rem; }
+h1, h2 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.15;
+}
+h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+header p { margin: 0; color: var(--muted); max-width: 65ch; }
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 0.3em;
+  background: var(--surface);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.toolbar input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.toolbar input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+#log {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#log.hit { color: var(--good); }
+#log.miss { color: var(--bad); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  overflow: hidden;
+}
+.stage {
+  height: 11rem;
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--line);
+  cursor: crosshair;
+}
+.info { padding: 1rem 1rem 0.5rem; display: grid; gap: 0.5rem; }
+.info p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+.chip.good { color: var(--good); background: var(--good-bg); }
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.support[hidden] { display: none; }
+
+pre {
+  margin: 0.5rem 1rem 1rem;
+  padding: 0.75rem;
+  background: var(--code-bg);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  align-self: start;
+}
+
+/* ---------- Layout box overlay ---------- */
+.box { position: relative; display: inline-grid; }
+.show-boxes .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--muted);
+  pointer-events: none;
+}
+
+/* ---------- Shared button base ---------- */
+.btn {
+  font: 600 0.95rem/1.2 var(--font-body);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.btn:hover { background: var(--accent-hover); }
+.btn:active { transform: scale(0.96); }
+.btn:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+/* 1. Circle */
+.circle { width: 5.5rem; aspect-ratio: 1; border-radius: 50%; }
+
+/* 2. Pill */
+.pill { padding: 0.9rem 1.8rem; border-radius: 999px; }
+
+/* 3 + 4. Hexagon */
+.hex {
+  width: 9rem;
+  height: 5rem;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+/* Ring for clipped buttons: the wrapper isn't clipped, so its
+   drop-shadows trace the clipped shape. First a gap in the surface
+   color, then the ring color. */
+.ring-wrap { display: inline-grid; }
+.ring-wrap:has(:focus-visible) {
+  filter:
+    drop-shadow(2px 0 0 var(--surface)) drop-shadow(-2px 0 0 var(--surface))
+    drop-shadow(0 2px 0 var(--surface)) drop-shadow(0 -2px 0 var(--surface))
+    drop-shadow(2px 0 0 var(--ring)) drop-shadow(-2px 0 0 var(--ring))
+    drop-shadow(0 2px 0 var(--ring)) drop-shadow(0 -2px 0 var(--ring));
+}
+.ring-wrap .btn:focus-visible { outline: none; }
+
+/* 5. Arrow */
+.arrow {
+  width: 10rem;
+  height: 4.5rem;
+  padding-right: 2rem;
+  clip-path: polygon(0 22%, 65% 22%, 65% 0, 100% 50%,
+                     65% 100%, 65% 78%, 0 78%);
+}
+
+/* 6. Bevel and 7. Squircle (corner-shape, with rounded fallback) */
+.bevel, .squircle { padding: 1rem 1.9rem; border-radius: 1.1rem; }
+.squircle { width: 5.5rem; aspect-ratio: 1; padding: 0; border-radius: 40%; }
+@supports (corner-shape: bevel) {
+  .bevel { corner-shape: bevel; }
+  .squircle { corner-shape: squircle; }
+}
+
+/* 8. SVG blob */
+.blob {
+  background: none;
+  padding: 0;
+  width: 10rem;
+  pointer-events: none;
+}
+.blob:hover { background: none; }
+.blob > * { grid-area: 1 / 1; }
+.blob svg { width: 100%; height: auto; overflow: visible; display: block; }
+.blob .fill {
+  fill: var(--accent);
+  pointer-events: auto;
+  transition: fill 120ms ease;
+}
+.blob:hover .fill { fill: var(--accent-hover); }
+.blob .gap, .blob .halo { fill: none; stroke: transparent; }
+.blob .gap { stroke-width: 7; }
+.blob .halo { stroke-width: 13; }
+.blob:focus-visible { outline: none; }
+.blob:focus-visible .gap { stroke: var(--surface); }
+.blob:focus-visible .halo { stroke: var(--ring); }
+.blob span { pointer-events: none; }
+
+/* ---------- Asymmetric shapes ---------- */
+.section { display: grid; gap: 0.35rem; }
+.section h2 { font-size: 1.45rem; }
+.section p { margin: 0; color: var(--muted); max-width: 65ch; }
+
+/* Speech bubble: body on top, tail off to the lower left */
+.bubble {
+  width: 10rem;
+  height: 5.5rem;
+  padding-bottom: 1.5rem;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 36% 72%,
+                     12% 100%, 16% 72%, 0 72%);
+}
+
+/* Folder: a tab on the top left only */
+.folder {
+  width: 10rem;
+  height: 5rem;
+  padding-top: 1rem;
+  clip-path: polygon(0 0, 42% 0, 52% 20%, 100% 20%, 100% 100%, 0 100%);
+}
+
+/* Wedge: square on the left, slanted on the right */
+.wedge {
+  width: 10rem;
+  height: 3.5rem;
+  padding-right: 1.4rem;
+  clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+}
+
+/* Teardrop: a circle with one sharp corner */
+.teardrop {
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border-radius: 50% 50% 50% 0;
+}
+
+/* Pebble: eight different radii */
+.pebble {
+  width: 8.5rem;
+  height: 5.5rem;
+  border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%;
+}
+
+/* Mixed corners: a different corner-shape on each corner */
+.mixed { padding: 1.1rem 1.9rem; border-radius: 1.4rem; }
+@supports (corner-shape: bevel) {
+  .mixed { corner-shape: bevel round scoop squircle; }
+}
+
+/* Ticket: rounded on the right, one punched notch on the left.
+   Fixed pixel size because path() coordinates are in pixels. */
+.ticket {
+  width: 160px;
+  height: 72px;
+  padding-left: 1rem;
+  clip-path: path("M0 0H148Q160 0 160 12V60Q160 72 148 72H0V48\
+A12 12 0 0 0 0 24Z");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .blob .fill { transition: none; }
+  .btn:active { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <h1>Shaped Buttons</h1>
+    <p>Sixteen real <code>&lt;button&gt;</code> elements, each shaped a
+      different way. Press <kbd>Tab</kbd> to move through them and compare
+      the focus
+      rings. Click near the corners of each stage to see where the clickable
+      area really ends.</p>
+  </header>
+
+  <div class="toolbar">
+    <label for="boxes"><input type="checkbox" id="boxes"> Show layout
+      boxes</label>
+    <span id="log" aria-live="polite">Click a button, or click beside
+      one.</span>
+  </div>
+
+  <div class="section">
+    <h2>Symmetric</h2>
+    <p>Each of these mirrors cleanly left to right.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn circle" data-name="Circle">Go</button>
+      </span></div>
+      <div class="info">
+        <h2>Circle</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>The simplest option. Browsers draw the outline along the
+          curve.</p>
+      </div>
+<pre><code>.circle {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn pill" data-name="Pill">Subscribe</button>
+      </span></div>
+      <div class="info">
+        <h2>Pill</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>A large radius rounds the ends fully at any width.</p>
+      </div>
+<pre><code>.pill {
+  border-radius: 999px;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn hex" data-name="Hexagon (no fix)">Hexagon</button>
+      </span></div>
+      <div class="info">
+        <h2>Hexagon, no fix</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip bad">Ring clipped away</span>
+        </div>
+        <p>The outline is drawn outside the clip, so keyboard users see
+          nothing when this has focus.</p>
+      </div>
+<pre><code>.hex {
+  clip-path: polygon(25% 0, 75% 0,
+    100% 50%, 75% 100%,
+    25% 100%, 0 50%);
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn hex" data-name="Hexagon (ring)">Hexagon</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Hexagon, wrapper ring</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>A wrapper that isn't clipped gets stacked drop-shadows, which
+          trace the clipped edge.</p>
+      </div>
+<pre><code>.wrap:has(:focus-visible) {
+  filter:
+    drop-shadow(2px 0 0 var(--bg))
+    /* …4 gap, then 4 ring */
+    drop-shadow(0 -2px 0 var(--ring));
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn arrow" data-name="Arrow">Next</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Arrow</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>Same wrapper ring. Clicks above and below the shaft miss, even
+          though that space is inside the layout box.</p>
+      </div>
+<pre><code>.arrow {
+  clip-path: polygon(0 22%,
+    65% 22%, 65% 0, 100% 50%,
+    65% 100%, 65% 78%, 0 78%);
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn bevel" data-name="Bevel">Checkout</button>
+      </span></div>
+      <div class="info">
+        <h2>Bevel</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+          <span class="chip bad support" hidden>Not supported here</span>
+        </div>
+        <p>Cuts the corners flat. Borders, shadows and outlines all
+          follow it. Browsers without support show rounded corners.</p>
+      </div>
+<pre><code>.bevel {
+  border-radius: 1.1rem;
+  corner-shape: bevel;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn squircle" data-name="Squircle">Play</button>
+      </span></div>
+      <div class="info">
+        <h2>Squircle</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+          <span class="chip bad support" hidden>Not supported here</span>
+        </div>
+        <p>The smooth app-icon curve. Browsers without support fall back
+          to a plain rounded square.</p>
+      </div>
+<pre><code>.squircle {
+  border-radius: 40%;
+  corner-shape: squircle;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn blob" data-name="Blob">
+          <svg viewBox="0 0 200 120" aria-hidden="true">
+            <path class="halo" d="M30 20C60-5 150 0 175 25S195 95 160 108
+              50 118 25 98 5 40 30 20Z"/>
+            <path class="gap" d="M30 20C60-5 150 0 175 25S195 95 160 108
+              50 118 25 98 5 40 30 20Z"/>
+            <path class="fill" d="M30 20C60-5 150 0 175 25S195 95 160 108
+              50 118 25 98 5 40 30 20Z"/>
+          </svg>
+          <span>Say hello</span>
+        </button>
+      </span></div>
+      <div class="info">
+        <h2>Blob, inline SVG</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>The SVG path draws the shape and takes the clicks. Two wider
+          strokes behind it draw the ring.</p>
+      </div>
+<pre><code>.blob { pointer-events: none; }
+.blob .fill { pointer-events: auto; }
+.blob:focus-visible .halo {
+  stroke: var(--ring);
+}</code></pre>
+    </article>
+  </div>
+
+  <div class="section">
+    <h2>Asymmetric</h2>
+    <p>Lopsided shapes use the same four tools. Watch where the label
+      sits: the browser centers it in the layout box, not in the visible
+      shape, so these need padding to look centered.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn bubble" data-name="Speech bubble">Ask us</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Speech bubble</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>The tail hangs off the lower left. Bottom padding lifts the
+          label into the body.</p>
+      </div>
+<pre><code>.bubble {
+  padding-bottom: 1.5rem;
+  clip-path: polygon(0 0, 100% 0,
+    100% 72%, 36% 72%, 12% 100%,
+    16% 72%, 0 72%);
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn folder" data-name="Folder">Projects</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Folder</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>A tab on one corner only. The empty space to the right of the
+          tab doesn't take clicks.</p>
+      </div>
+<pre><code>.folder {
+  padding-top: 1rem;
+  clip-path: polygon(0 0, 42% 0,
+    52% 20%, 100% 20%,
+    100% 100%, 0 100%);
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn wedge" data-name="Wedge">Continue</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Wedge</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>Square on the left, slanted on the right. It suggests forward
+          motion without a full arrow.</p>
+      </div>
+<pre><code>.wedge {
+  clip-path: polygon(0 0, 100% 0,
+    80% 100%, 0 100%);
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn teardrop" data-name="Teardrop">Pin</button>
+      </span></div>
+      <div class="info">
+        <h2>Teardrop</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>A circle with one sharp corner. Just <code>border-radius</code>,
+          so the built-in outline works.</p>
+      </div>
+<pre><code>.teardrop {
+  aspect-ratio: 1;
+  border-radius: 50% 50% 50% 0;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn pebble" data-name="Pebble">Explore</button>
+      </span></div>
+      <div class="info">
+        <h2>Pebble</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>Eight different radii, one per corner and axis, give an organic
+          shape that still uses the built-in outline.</p>
+      </div>
+<pre><code>.pebble {
+  border-radius:
+    62% 38% 46% 54% /
+    60% 44% 56% 40%;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn mixed" data-name="Mixed corners">Download</button>
+      </span></div>
+      <div class="info">
+        <h2>Mixed corners</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+          <span class="chip bad support" hidden>Not supported here</span>
+        </div>
+        <p>A different <code>corner-shape</code> on each corner: bevel,
+          round, scoop and squircle, clockwise from the top left.</p>
+      </div>
+<pre><code>.mixed {
+  border-radius: 1.4rem;
+  corner-shape:
+    bevel round scoop squircle;
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box"><span class="ring-wrap">
+        <button class="btn ticket" data-name="Ticket">Admit one</button>
+      </span></span></div>
+      <div class="info">
+        <h2>Ticket</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>Rounded on the right, with one notch punched in the left. The
+          curves need <code>path()</code>, which only takes pixels.</p>
+      </div>
+<pre><code>.ticket {
+  width: 160px; height: 72px;
+  clip-path: path("M0 0H148
+    Q160 0 160 12V60Q160 72
+    148 72H0V48A12 12 0 0 0
+    0 24Z");
+}</code></pre>
+    </article>
+
+    <article class="card">
+      <div class="stage"><span class="box">
+        <button class="btn blob" data-name="Sticker">
+          <svg viewBox="0 0 200 120" aria-hidden="true">
+            <path class="halo" d="M20 30C40 5 120-5 170 15C195 25 185 60 175
+              80C160 110 90 118 40 105C10 97 5 55 20 30Z"/>
+            <path class="gap" d="M20 30C40 5 120-5 170 15C195 25 185 60 175
+              80C160 110 90 118 40 105C10 97 5 55 20 30Z"/>
+            <path class="fill" d="M20 30C40 5 120-5 170 15C195 25 185 60 175
+              80C160 110 90 118 40 105C10 97 5 55 20 30Z"/>
+          </svg>
+          <span>Hi there</span>
+        </button>
+      </span></div>
+      <div class="info">
+        <h2>Sticker, inline SVG</h2>
+        <div class="chips">
+          <span class="chip good">Hit area: shape</span>
+          <span class="chip good">Ring follows shape</span>
+        </div>
+        <p>A lopsided freehand outline. SVG handles any curve, at any size,
+          with the same ring technique as the blob.</p>
+      </div>
+<pre><code>&lt;button class="blob"&gt;
+  &lt;svg viewBox="0 0 200 120"&gt;
+    &lt;path class="halo" d="…"/&gt;
+    &lt;path class="gap" d="…"/&gt;
+    &lt;path class="fill" d="…"/&gt;
+  &lt;/svg&gt;
+&lt;/button&gt;</code></pre>
+    </article>
+  </div>
+</div>
+
+<script>
+  const log = document.getElementById('log');
+  const boxes = document.getElementById('boxes');
+
+  boxes.addEventListener('change', () => {
+    document.body.classList.toggle('show-boxes', boxes.checked);
+  });
+
+  document.querySelectorAll('.stage').forEach((stage) => {
+    stage.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn) {
+        log.textContent = `Clicked: ${btn.dataset.name}`;
+        log.className = 'hit';
+      } else {
+        const name = stage.querySelector('button').dataset.name;
+        log.textContent = `Missed: outside the ${name} shape`;
+        log.className = 'miss';
+      }
+    });
+  });
+
+  if (!CSS.supports('corner-shape', 'bevel')) {
+    document.querySelectorAll('.support').forEach((el) => {
+      el.hidden = false;
+    });
+  }
+</script>
+</body>
+</html>

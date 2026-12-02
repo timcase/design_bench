@@ -1,0 +1,7 @@
+# Automotive blog: an enthusiast car blog (reviews, road trips,
+# restorations). Photography is the identity, so containers stay out
+# of the photos' way: flat cards with a line, no shadows at rest, and
+# shadows only on things that float.
+
+# How resting cards sit on the page: outlined, filled, soft or hard.
+# See elevation_decisions.md. Leave out for outlined.
