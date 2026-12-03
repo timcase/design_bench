@@ -135,38 +135,40 @@ Own reference nearest (rank 1): v1 17%, v3 17%; chance is 4%. A palette nearest 
 
 The 28 references measured with the current definitions (roles inferred by heuristic) against the generation profiles. The baseline counted 109 mismatches under v1 definitions and source profiles; `docs/taxonomy-audit.md` classifies them. The counts are not directly comparable.
 
+Neutral dominance and Accent strategy are not measured: four unlabeled, equally weighted swatches cannot show neutral area or a separate accent.
+
 | Aesthetic | Characteristics not satisfied |
 |---|---|
 | Minimalist | — |
-| Scandinavian | Hue harmony, Neutral dominance, Accent strategy |
-| Japandi | Contrast, Accent strategy |
-| Swiss / International | Chroma, Contrast, Hue harmony, Accent strategy |
-| Corporate | Contrast, Neutral dominance, Accent strategy |
-| Heritage / Traditional | Accent strategy |
-| Clinical / Scientific | Lightness, Accent strategy |
-| Industrial / Utilitarian | Accent strategy |
-| Calm / Serene | Chroma, Accent strategy |
-| Earthy / Organic | Accent strategy |
-| Warm / Comforting | Accent strategy |
-| Fresh / Vital | Chroma, Contrast, Accent strategy |
-| Luxury / Opulent | Contrast, Hue harmony, Accent strategy |
-| Understated Elegance | Contrast, Neutral dominance |
-| Moody / Cinematic | Contrast, Accent strategy |
-| Romantic / Delicate | Chroma, Contrast, Accent strategy |
-| Playful / Whimsical | Chroma, Contrast, Accent strategy |
-| Pastel / Dreamy | Temperature, Neutral dominance, Accent strategy |
-| Pop / Vibrant | Contrast, Hue harmony, Accent strategy |
-| Bold / Provocative | Chroma, Accent strategy |
-| Mid-Century Retro | Chroma, Contrast, Neutral dominance, Accent strategy |
-| Art Deco | Temperature, Chroma, Accent strategy |
-| Vintage Print / Editorial | Chroma, Hue family, Accent strategy |
-| Synthwave / 1980s Retro | Contrast, Hue harmony, Neutral dominance, Accent strategy |
-| High-Tech / Futuristic | Chroma, Contrast, Accent strategy |
-| Cyberpunk / Neon | Temperature, Lightness, Contrast, Hue diversity, Hue harmony, Accent strategy |
-| Iridescent / Ethereal | Hue family, Hue harmony, Accent strategy |
-| Neo-Brutalist | Neutral dominance, Accent strategy |
+| Scandinavian | Hue harmony |
+| Japandi | Contrast |
+| Swiss / International | Chroma, Contrast, Hue harmony |
+| Corporate | Contrast |
+| Heritage / Traditional | — |
+| Clinical / Scientific | Lightness |
+| Industrial / Utilitarian | — |
+| Calm / Serene | Chroma |
+| Earthy / Organic | — |
+| Warm / Comforting | — |
+| Fresh / Vital | Chroma, Contrast |
+| Luxury / Opulent | Contrast, Hue harmony |
+| Understated Elegance | Contrast |
+| Moody / Cinematic | Contrast |
+| Romantic / Delicate | Chroma, Contrast |
+| Playful / Whimsical | Chroma, Contrast |
+| Pastel / Dreamy | Temperature |
+| Pop / Vibrant | Contrast, Hue harmony |
+| Bold / Provocative | Chroma |
+| Mid-Century Retro | Chroma, Contrast |
+| Art Deco | Temperature, Chroma |
+| Vintage Print / Editorial | Chroma, Hue family |
+| Synthwave / 1980s Retro | Contrast, Hue harmony |
+| High-Tech / Futuristic | Chroma, Contrast |
+| Cyberpunk / Neon | Temperature, Lightness, Contrast, Hue diversity, Hue harmony |
+| Iridescent / Ethereal | Hue family, Hue harmony |
+| Neo-Brutalist | — |
 
-Total: 72 of 252 (current definitions).
+Total: 39 of 196 (current definitions; Neutral dominance and Accent strategy not measured).
 
 ## C. Variation diversity (diagnostic)
 

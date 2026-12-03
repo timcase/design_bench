@@ -1,6 +1,7 @@
 import {
   analyzeComposition,
   inferRoles,
+  unmeasurableFromReference,
   type Measurement,
 } from '../color/analyze';
 import { activeFilterCount, filterCatalog } from '../catalog/search';
@@ -207,6 +208,18 @@ function referenceCell(
   key: CharacteristicKey,
   m: Measurement,
 ): HTMLElement {
+  if ((unmeasurableFromReference as readonly string[]).includes(key)) {
+    return h(
+      'td',
+      null,
+      h(
+        'span',
+        { class: 'measured' },
+        'Four unlabeled colors cannot show this',
+      ),
+      statusBadge('unmeasured'),
+    );
+  }
   let ok: boolean;
   if (key === 'hueFamily') {
     const allowed = new Set(p.hueFamily.hues);

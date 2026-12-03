@@ -12,6 +12,7 @@ import { resolve } from 'node:path';
 import {
   analyzeComposition,
   inferRoles,
+  unmeasurableFromReference,
   type Measurement,
 } from '../src/color/analyze';
 import { isLightHueShade } from '../src/color/placement';
@@ -460,6 +461,17 @@ w(
     'directly comparable.',
 );
 w();
+const skip: readonly string[] = unmeasurableFromReference;
+const refKeys = keys.filter((k) => !skip.includes(k));
+const skipped = keys
+  .filter((k) => skip.includes(k))
+  .map((k) => infoFor(k).name)
+  .join(' and ');
+w(
+  `${skipped} are not measured: four unlabeled, equally weighted ` +
+    'swatches cannot show neutral area or a separate accent.',
+);
+w();
 w('| Aesthetic | Characteristics not satisfied |');
 w('|---|---|');
 let refMis = 0;
@@ -469,12 +481,15 @@ for (const a of aesthetics) {
     roles: inferRoles(a.palette),
     weights: p.composition,
   });
-  const miss = keys.filter((k) => !accepted(p, k, m));
+  const miss = refKeys.filter((k) => !accepted(p, k, m));
   refMis += miss.length;
   w(`| ${a.name} | ${miss.map((k) => infoFor(k).name).join(', ') || '—'} |`);
 }
 w();
-w(`Total: ${refMis} of ${28 * keys.length} (current definitions).`);
+w(
+  `Total: ${refMis} of ${28 * refKeys.length} (current definitions; ` +
+    `${skipped} not measured).`,
+);
 w();
 
 // ---------------------------------------------------- C. diversity

@@ -361,6 +361,17 @@ export function classifyNeutralShare(share: number): NeutralDominance {
  *               remaining colors by descending chroma; missing roles
  *               share the primary
  */
+/**
+ * Characteristics a reference palette cannot show. Four unlabeled,
+ * equally weighted swatches say nothing about how much area neutrals
+ * cover, and inferRoles() runs out of colors before it reaches the
+ * accent, so it reuses the primary and every reference reads "none".
+ */
+export const unmeasurableFromReference = [
+  'accentStrategy',
+  'neutralDominance',
+] as const;
+
 export function inferRoles(hexes: string[]): Record<PaletteRole, string> {
   const cs = hexes.map((hex) => ({ hex, c: hexToOklch(hex) }));
   const byL = [...cs].sort((a, b) => b.c.l - a.c.l);
