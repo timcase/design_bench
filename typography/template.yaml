@@ -39,60 +39,67 @@ monospace:
 
 # REQUIRED. Body size and ratio between steps: at 1240px screens
 # (scale) and 360px screens (scale mobile). Sizes are fluid between.
-scale: 18px 1.25
 scale mobile: 16px 1.2
+scale: 18px 1.25
 
 # REQUIRED. The lowest and highest step of the scale that styles use.
 steps: -2 +7
 
-# REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
-tier: maximum
 
 # REQUIRED with two or more faces: which face each family in the tier
-# uses (Display, Headline, Title, Body, Label). Each must be one of
-# `faces`; the monospace face is only for code.
-families:
-  Display: Bricolage Grotesque
-  Headline: Bricolage Grotesque
-  Title: Inter
-  Body: Inter
-  Label: Inter
+# uses. Each must be one of `faces`; the monospace face is only for
+# code. Keep only the families your tier uses (see the right column).
+families:                         # tiers
+  Display: Bricolage Grotesque    # max, default
+  Headline: Bricolage Grotesque   # max, default, min
+  Title: Inter                    # max
+  Body: Inter                     # max, default, min
+  Label: Inter                    # max, default, min
+
+# REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
+# This template uses maximum. For default or minimum, delete every
+# line whose tiers column (on the right, under families, styles,
+# italics and the overrides) doesn't name yours. The build lists any
+# style left over or missing.
+tier: maximum
 
 # REQUIRED. A step and a weight for every style in the tier, and no
 # others. The weights must be ones the face has.
-styles:            # step weight
-  Display L:  +7 700
-  Display M:  +6 700
-  Display S:  +5 700
-  Headline L: +4 600
-  Headline M: +3 600
-  Headline S: +2 600
-  Title L:    +2 500
-  Title M:    +1 500
-  Title S:     0 500
-  Body L:     +1 400
-  Body M:      0 400
-  Body S:     -1 400
-  Label L:     0 500
-  Label M:    -1 500
-  Label S:    -2 500
+styles:            # step weight    tiers
+  Display L:  +7 700              # max, default
+  Display M:  +6 700              # max, default
+  Display S:  +5 700              # max
+  Headline L: +4 600              # max, default, min
+  Headline M: +3 600              # max, default, min
+  Headline S: +2 600              # max, default
+  Title L:    +2 500              # max
+  Title M:    +1 500              # max
+  Title S:     0 500              # max
+  Body L:     +1 400              # max
+  Body M:      0 400              # max, default, min
+  Body S:     -1 400              # max, default, min
+  Label L:     0 500              # max
+  Label M:    -1 500              # max, default, min
+  Label S:    -2 500              # max, default
 
 # Optional. Italic variants, each based on a style whose face has a
 # real italic. The name becomes a class (.caption), so one word.
-italics:
-  Caption: Body S
-  Quote: Body L
+italics:                          # tiers
+  Caption: Body S                 # max, default, min
+  Quote: Body L                   # max
 
 # REQUIRED. Confirms the smallest size the styles use is readable; the
 # build prints it. The only answer is ok.
 minimum size: ok
 
 # Optional overrides. Each replaces one rule's result.
-lineheight:        # instead of the family's line height
-  Body M: 1.6
-letterspacing:     # instead of 0, in em
-  Display L: -0.02
+lineheight:        # instead of the family's line height; tiers
+  Body M: 1.6                     # max, default, min
+letterspacing:     # instead of 0, in em; tiers
+  Display L: -0.02                # max, default
 numerals: tabular everywhere   # or tabular in data (the default),
                                # or proportional
-muted: [Label M, Label S]      # these use --text-muted, not --text
+muted:             # these use --text-muted, not --text; tiers
+  - Label M                       # max, default, min
+  - Label S                       # max, default
 bold: 600                      # bold emphasis; default 700
