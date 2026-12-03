@@ -1,6 +1,6 @@
 # Sizing Decisions for a Design System
 
-What you need to understand to fill in a `<name>_sizing` file. Each
+What you need to understand to fill in a `projects/<name>.yaml` file. Each
 section is one decision: the question, the choices, and how to pick.
 
 ## 1. Target: how big are buttons and fields?

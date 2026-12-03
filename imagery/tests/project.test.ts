@@ -8,17 +8,20 @@ const parse = (text: string) => parseProject('demo', text);
 const real = (name: string) =>
   parseProject(
     name,
-    readFileSync(new URL(`../${name}_imagery`, import.meta.url), 'utf8'),
+    readFileSync(
+      new URL(`../projects/${name}.yaml`, import.meta.url),
+      'utf8',
+    ),
   );
 
-/** Asserts the text fails on that line with a message matching re. */
-function failsOn(text: string, line: number, re: RegExp) {
+/** Asserts the text fails at that key with a message matching re. */
+function failsAt(text: string, path: string, re: RegExp) {
   assert.throws(
     () => parse(text),
     (e: unknown) =>
       e instanceof ProjectError &&
-      e.line === line &&
-      e.message.startsWith(`line ${line}:`) &&
+      e.path === path &&
+      e.message.startsWith(`${path}:`) &&
       re.test(e.message),
   );
 }
@@ -60,88 +63,103 @@ test('defaults when left out', () => {
   assert.equal(p.blurPreview, false);
 });
 
+test('mediums in file order', () => {
+  const p = parse('illustration:\n  moments: [empty]\n' +
+    'photography:\n  moments: [hero]');
+  assert.deepEqual(p.mediums, ['illustration', 'photography']);
+});
+
 test('treatment colours', () => {
-  const p = parse('photography: hero\ntreatment: duotone violet coral');
+  const p = parse('photography:\n  treatment: duotone violet coral');
   assert.deepEqual(p.treatmentColours, ['violet', 'coral']);
-  assert.equal(p.treatmentLine, 2);
+});
+
+test('references and avoid are lists', () => {
+  const p = parse('references: [a.jpg, b.jpg]\navoid:\n  - handshakes');
+  assert.deepEqual(p.references, ['a.jpg', 'b.jpg']);
+  assert.deepEqual(p.avoid, ['handshakes']);
 });
 
 test('an unknown key', () => {
-  failsOn('# x\ncolour: red', 2, /unknown key "colour"/);
+  failsAt('# x\ncolour: red', 'colour', /unknown key/);
 });
 
 test('a line without a colon', () => {
-  failsOn('photography hero', 1, /key: value/);
+  assert.throws(() => parse('photography hero'), /key: value/);
+});
+
+test('a medium needs its settings indented under it', () => {
+  failsAt('photography: hero', 'photography', /indented/);
 });
 
 test('an unknown moment', () => {
-  failsOn('photography: lobby', 1, /lobby/);
+  failsAt('photography:\n  moments: [lobby]', 'photography.moments',
+    /lobby/);
 });
 
 test('a moment under two mediums fails on the second', () => {
-  failsOn('photography: hero\nillustration: empty, hero', 2, /hero/);
+  failsAt('photography:\n  moments: [hero]\n' +
+    'illustration:\n  moments: [empty, hero]', 'illustration.moments',
+    /hero/);
 });
 
 test('a moment twice under one medium', () => {
-  failsOn('photography: hero, hero', 1, /hero/);
+  failsAt('photography:\n  moments: [hero, hero]', 'photography.moments',
+    /hero/);
 });
 
+const treatment = (t: string) =>
+  `photography:\n  moments: [hero]\n  treatment: ${t}`;
+
 test('duotone needs no colours or two', () => {
-  failsOn('photography: hero\ntreatment: duotone violet', 2, /two/);
+  failsAt(treatment('duotone violet'), 'photography.treatment', /two/);
 });
 
 test('tinted takes at most one colour', () => {
-  failsOn('photography: hero\ntreatment: tinted a b', 2, /one/);
+  failsAt(treatment('tinted a b'), 'photography.treatment', /one/);
 });
 
 test('natural and mono take no colours', () => {
-  failsOn('photography: hero\ntreatment: mono navy', 2, /no colour/);
+  failsAt(treatment('mono navy'), 'photography.treatment', /no colour/);
 });
 
 test('an unknown treatment', () => {
-  failsOn('photography: hero\ntreatment: sepia', 2, /sepia/);
+  failsAt(treatment('sepia'), 'photography.treatment', /sepia/);
 });
 
-test('treatment without photography fails on the treatment line', () => {
-  failsOn('illustration: empty\n\ntreatment: tinted', 3, /photography/);
+test('treatment belongs to photography', () => {
+  failsAt('illustration:\n  moments: [empty]\n  treatment: tinted',
+    'illustration.treatment', /unknown key/);
 });
 
-test('natural treatment needs no photography', () => {
-  assert.equal(parse('treatment: natural').treatment, 'natural');
-});
-
-test('a pattern without abstract', () => {
-  failsOn('abstract pattern: dots', 1, /abstract:/);
+test('a pattern belongs to abstract', () => {
+  failsAt('photography:\n  pattern: dots', 'photography.pattern',
+    /unknown key/);
 });
 
 test('an unknown pattern', () => {
-  failsOn('abstract: sign-in\nabstract pattern: waves', 2, /waves/);
+  failsAt('abstract:\n  moments: [sign-in]\n  pattern: waves',
+    'abstract.pattern', /waves/);
 });
 
-test('a trait for a medium the file does not use', () => {
-  failsOn('photography: hero\nillustration fill: flat', 2, /illustration/);
-});
-
-test('an unknown trait', () => {
-  failsOn('photography: hero\nphotography mood: calm', 2, /mood/);
+test('a trait of another medium', () => {
+  failsAt('photography:\n  fill: flat', 'photography.fill',
+    /unknown key/);
 });
 
 test('an unknown trait word', () => {
-  failsOn('photography: hero\nphotography light: neon', 2, /neon/);
+  failsAt('photography:\n  light: neon', 'photography.light', /neon/);
 });
 
 test('two words for a single-word trait', () => {
-  failsOn(
-    'photography: hero\nphotography light: natural, studio',
-    2,
-    /one word/,
-  );
+  failsAt('photography:\n  light: [natural, studio]', 'photography.light',
+    /one word/);
 });
 
 test('yes and no settings', () => {
   assert.equal(parse('grain: yes').grain, true);
   assert.equal(parse('blur preview: no').blurPreview, false);
-  failsOn('grain: maybe', 1, /yes or no/);
+  failsAt('grain: maybe', 'grain', /yes or no/);
 });
 
 test('edge is full only for heavy lines on cards with lines', () => {

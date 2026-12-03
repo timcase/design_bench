@@ -2,7 +2,8 @@
 
 Builds spacing tokens for a project from its typography scale.
 
-    npm run build            # every <name>_spacing file
+    npm install              # once
+    npm run build            # every project
     npm run build -- corpo   # one project
     npm test
 
@@ -12,9 +13,9 @@ folder to use it (it loads fonts from `../typography/dist`).
 
 ## Project file
 
-`<name>_spacing`, one `key: value` per line, `#` for comments:
+One `projects/<name>.yaml` file per project, `#` for comments:
 
-    typography: corpo     # reads ../typography/corpo.yaml
+    typography: corpo     # ../typography/projects/corpo.yaml
     density: default      # compact, default, comfortable, spacious,
                           # or a number from 0.75 to 1.5
     ratio: 1.44           # optional override at 1240px

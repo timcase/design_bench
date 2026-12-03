@@ -1,4 +1,4 @@
-// Builds dist/<name>/tokens.css for every <name>_radius file, or only
+// Builds dist/<name>/tokens.css for every projects/<name>.yaml file, or only
 // the names given as arguments.
 //
 //   npm run build
@@ -17,13 +17,13 @@ const opts = {
 };
 
 const only = process.argv.slice(2);
-const all = projectFiles(ROOT);
+const all = projectFiles(new URL('projects/', ROOT));
 const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
 let failed = false;
 for (const name of only) {
   if (!all.some((f) => f.name === name)) {
     failed = true;
-    console.error(`no project named ${name} (no ${name}_radius file)`);
+    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
   }
 }
 

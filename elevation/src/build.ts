@@ -13,9 +13,9 @@ export interface BuildOptions {
   bordersDir: URL;
 }
 
-/** The project's outline width in px, from <name>_borders. */
+/** The project's outline width in px, from its borders project. */
 export function projectOutline(project: Project, opts: BuildOptions) {
-  const file = `${project.name}_borders`;
+  const file = `projects/${project.name}.yaml`;
   let text: string;
   try {
     text = readFileSync(new URL(file, opts.bordersDir), 'utf8');

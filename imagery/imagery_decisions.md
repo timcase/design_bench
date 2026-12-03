@@ -203,7 +203,8 @@ needs its photos pulled together.
 duotone uses the darkest brand colour for darks and the primary for
 lights. To choose others, name palette colours after the treatment:
 
-    treatment: duotone violet coral
+    photography:
+      treatment: duotone violet coral
 
 The colours stay the same in dark mode. A duotone whose dark colour
 turned light in dark mode would turn the photo into a negative.
@@ -304,9 +305,9 @@ Line weight, corners and colour are not traits: they come from
 
 Each brief also has:
 
-- **`reference:`** lines: three to five images to aim for (paths or
+- **`references:`**: three to five images to aim for (paths or
   links). One picture says more than all the traits.
-- **`avoid:`** lines: what not to use. Stock photos have well-known
+- **`avoid:`**: what not to use. Stock photos have well-known
   clichés (handshakes, people pointing at screens, laughing at salad);
   name the ones your brand must never show.
 
@@ -345,18 +346,24 @@ Playground don't need it.
 
 ## Settings at a glance
 
-    photography: hero, opener      # a medium and the moments it fills
-    illustration: empty, error     # one line per medium used
-    abstract: sign-in
-    treatment: tinted              # natural, tinted, mono or duotone
+    photography:                   # one section per medium used
+      moments: [hero, opener]      # the moments it fills
+      treatment: tinted            # natural, tinted, mono or duotone
                                    # leave out for natural
-    grain: yes                     # leave out for no
-    abstract pattern: contour      # grid, dots, contour or gradient
+      light: natural               # the brief: <trait>: word
+    illustration:
+      moments: [empty, error]
+      fill: flat
+    abstract:
+      moments: [sign-in]
+      pattern: contour             # grid, dots, contour or gradient
                                    # leave out for grid
+    grain: yes                     # leave out for no
     blur preview: yes              # leave out for no
-    photography light: natural     # the brief: <medium> <trait>: word
-    reference: samples/ref-1.jpg   # 3 to 5
-    avoid: handshakes              # as many as needed
+    references:                    # 3 to 5
+      - samples/ref-1.jpg
+    avoid:                         # as many as needed
+      - handshakes
 
 ## Decided for you
 

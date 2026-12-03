@@ -8,7 +8,7 @@ import { edgeMode } from './imagery.ts';
 import { readDepth, readLines } from './inputs.ts';
 import { darkestBrand, type Palette, readPalette } from './palette.ts';
 import { grainSvg, patternSvg } from './patterns.ts';
-import { type Project, ProjectError } from './project.ts';
+import { type Project, ProjectError, TREATMENT_PATH } from './project.ts';
 
 export interface BuildOptions {
   distDir: URL;
@@ -27,7 +27,7 @@ function treatmentColours(project: Project, palette: Palette) {
       throw new ProjectError(
         `"${c}" is not a brand colour in the ${project.name} palette ` +
           `(${names.join(', ')})`,
-        project.treatmentLine,
+        TREATMENT_PATH,
       );
     }
   }

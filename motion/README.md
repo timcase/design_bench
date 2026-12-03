@@ -35,14 +35,15 @@ Section 9 copies the values of the two settings; keep it in step with
 
 ## Project files
 
-One `<name>_motion` file per project, with one optional line:
+One `projects/<name>.yaml` file per project, with one optional line:
 
     motion: expressive     # subtle or expressive
                            # leave out for subtle
 
 `npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). `npm test` runs the tests. No
-dependencies; Node runs the TypeScript directly.
+`npm run build -- corpo` for one). `npm test` runs the tests. Run
+`npm install` once for the `yaml` parser; Node runs the TypeScript
+directly.
 
 ## Tokens
 

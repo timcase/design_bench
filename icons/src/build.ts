@@ -20,9 +20,9 @@ export interface BuildOptions {
   sources: Sources;
 }
 
-/** The project's lines, from <name>_borders. */
+/** The project's lines, from its borders project. */
 export function projectLines(project: Project, opts: BuildOptions) {
-  const file = `${project.name}_borders`;
+  const file = `projects/${project.name}.yaml`;
   let text: string;
   try {
     text = readFileSync(new URL(file, opts.bordersDir), 'utf8');
@@ -73,8 +73,9 @@ export async function buildProject(project: Project, opts: BuildOptions) {
     const clash = w.line && CONCEPTS.some((c) => c.kind === 'interface' &&
       c.id === w.id);
     if (clash) {
-      throw new ProjectError(`"${w.id}" is an interface icon already`,
-        w.line!);
+      throw new ProjectError(
+        `"${w.id}" is an interface icon already (line ${w.line})`,
+        'domain');
     }
     const icon = w.base ? await opts.sources.lookup(family, style, w.base)
       : null;

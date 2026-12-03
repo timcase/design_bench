@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +9,8 @@ import { parseProject } from '../src/project.ts';
 
 function setup(lines: string) {
   const root = mkdtempSync(join(tmpdir(), 'elevation-'));
-  writeFileSync(join(root, 'game_borders'), lines);
+  mkdirSync(join(root, 'projects'));
+  writeFileSync(join(root, 'projects', 'game.yaml'), lines);
   return {
     root,
     opts: {
@@ -40,6 +41,6 @@ test('a missing borders file is an error naming it', () => {
   const { opts } = setup('');
   assert.throws(
     () => buildProject(parseProject('other', ''), opts),
-    /no other_borders file/,
+    /no projects\/other.yaml file/,
   );
 });

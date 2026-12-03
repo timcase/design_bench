@@ -18,12 +18,12 @@ test('each roundness name', () => {
   }
 });
 
-test('an unknown roundness is an error with its line', () => {
+test('an unknown roundness is an error naming its key', () => {
   assert.throws(
     () => parse('sizing: x\n\nroundness: 8px'),
     (e: unknown) =>
       e instanceof ProjectError &&
-      e.line === 3 &&
+      e.path === 'roundness' &&
       /none, small, medium, large or full/.test(e.message),
   );
 });
@@ -38,11 +38,13 @@ test('sizing is required', () => {
   assert.throws(() => parse('roundness: small'), /sizing/);
 });
 
-test('an unknown key is an error with its line', () => {
+test('an unknown key is an error naming its key', () => {
   assert.throws(
     () => parse('sizing: x\ncorner: squircle'),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 2 && /corner/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'corner' &&
+      /corner/.test(e.message),
   );
 });
 

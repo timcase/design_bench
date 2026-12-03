@@ -14,12 +14,12 @@ test('each lines name', () => {
   }
 });
 
-test('an unknown lines value is an error with its line', () => {
+test('an unknown lines value is an error naming its key', () => {
   assert.throws(
     () => parse('# weight\n\nlines: 2px'),
     (e: unknown) =>
       e instanceof ProjectError &&
-      e.line === 3 &&
+      e.path === 'lines' &&
       /thin, bold or heavy/.test(e.message),
   );
 });
@@ -28,11 +28,13 @@ test('comments and blank lines are ignored', () => {
   assert.equal(parse('# hi\n\nlines: bold # chunky\n').lines, 'bold');
 });
 
-test('an unknown key is an error with its line', () => {
+test('an unknown key is an error naming its key', () => {
   assert.throws(
     () => parse('lines: bold\nstyle: dashed'),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 2 && /style/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'style' &&
+      /style/.test(e.message),
   );
 });
 

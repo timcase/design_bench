@@ -28,8 +28,7 @@ Projects that name a palette load its CSS from
 
 ## Input
 
-Each `<name>.yaml` file in this folder is a project. `#` starts a
-comment.
+Each `projects/<name>.yaml` file is a project. `#` starts a comment.
 
 ```yaml
 palette: playground
@@ -96,8 +95,9 @@ Overrides replace one rule's result:
 | `muted: [Label M, Label S]` | `--text` for every style |
 | `bold: 600` | Bold emphasis at 700 |
 
-Keep `scale:` and `scale mobile:` as top-level, one-line keys: sizing,
-spacing and radius read them from these files directly.
+Sizing, spacing and radius read `scale:` and `scale mobile:` with this
+tool's `parseProject` (`src/project.ts`), so they can't disagree with
+it. Keep that export stable, or update those tools when it changes.
 
 `roles.md` defines the families, sizes and tiers.
 

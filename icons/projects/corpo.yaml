@@ -6,4 +6,4 @@
 family: fa-sharp
 # The project's own nouns, in the family's names: asset types and
 # report types.
-domain: chart-line, dollar-sign, briefcase, file-lines
+domain: [chart-line, dollar-sign, briefcase, file-lines]

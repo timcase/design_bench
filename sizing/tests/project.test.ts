@@ -27,11 +27,13 @@ test('a target in px', () => {
   });
 });
 
-test('a target below 24px is an error with its line', () => {
+test('a target below 24px is an error naming its key', () => {
   assert.throws(
     () => parse('typography: x\n\ntarget: 20px'),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 3 && /24px/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'target' &&
+      /24px/.test(e.message),
   );
 });
 
@@ -74,11 +76,13 @@ test('typography is required', () => {
   assert.throws(() => parse('target: small'), /typography/);
 });
 
-test('an unknown key is an error with its line', () => {
+test('an unknown key is an error naming its key', () => {
   assert.throws(
     () => parse('typography: x\nmeasure: 65ch'),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 2 && /measure/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'measure' &&
+      /measure/.test(e.message),
   );
 });
 

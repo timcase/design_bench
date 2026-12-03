@@ -19,7 +19,10 @@ const opts = {
   elevationDir: new URL('../elevation/', ROOT),
 };
 const real = (name: string) =>
-  parseProject(name, readFileSync(new URL(`${name}_imagery`, ROOT), 'utf8'));
+  parseProject(
+    name,
+    readFileSync(new URL(`projects/${name}.yaml`, ROOT), 'utf8'),
+  );
 const out = (name: string, file: string) =>
   new URL(`${name}/${file}`, distDir);
 
@@ -33,7 +36,10 @@ test('reads lines and depth from the other tools', () => {
 });
 
 test('a missing borders file names the project', () => {
-  assert.throws(() => readLines('nope', opts.bordersDir), /nope_borders/);
+  assert.throws(
+    () => readLines('nope', opts.bordersDir),
+    /projects\/nope.yaml/,
+  );
 });
 
 test('builds the three sample projects', () => {
@@ -62,15 +68,17 @@ test('corpo: tinted in its primary, faint edge, 55% scrim', () => {
   assert.match(css, /var\(--color-black\) 55%/);
 });
 
-test('a treatment colour the palette lacks stops on its line', () => {
+test('a treatment colour the palette lacks names the treatment', () => {
   const p = parseProject(
     'playground',
-    'photography: hero\ntreatment: duotone teal coral',
+    'photography:\n  moments: [hero]\n  treatment: duotone teal coral',
   );
   assert.throws(
     () => buildProject(p, opts),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 2 && /teal/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'photography.treatment' &&
+      /teal/.test(e.message),
   );
 });
 

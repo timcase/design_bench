@@ -1,4 +1,4 @@
-// Builds dist/<name>/ for every <name>_icons file, or only the names
+// Builds dist/<name>/ for every projects/<name>.yaml file, or only the names
 // given as arguments.
 //
 //   npm run build
@@ -17,13 +17,13 @@ const opts = {
 };
 
 const only = process.argv.slice(2);
-const all = projectFiles(ROOT);
+const all = projectFiles(new URL('projects/', ROOT));
 const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
 let failed = false;
 for (const name of only) {
   if (!all.some((f) => f.name === name)) {
     failed = true;
-    console.error(`no project named ${name} (no ${name}_icons file)`);
+    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
   }
 }
 
@@ -37,7 +37,7 @@ for (const file of chosen) {
     for (const w of out.warnings) console.warn(`  warning: ${w}`);
   } catch (e) {
     failed = true;
-    console.error(`${file.name}_icons: ${(e as Error).message}`);
+    console.error(`projects/${file.name}.yaml: ${(e as Error).message}`);
   }
 }
 if (failed) process.exitCode = 1;

@@ -5,9 +5,9 @@ why the rest is decided for you: `sizing_decisions.md`.
 
 ## A project
 
-One `<name>_sizing` file per project:
+One `projects/<name>.yaml` file per project:
 
-    typography: corpo     # reads ../typography/corpo.yaml
+    typography: corpo     # ../typography/projects/corpo.yaml
     target: small         # small, medium or large, or 24px to 80px
     page: full            # narrow, medium or full
 
@@ -16,6 +16,7 @@ the `typography:` line.
 
 ## Build and test
 
+    npm install               # once
     npm run build             # every project
     npm run build -- corpo    # one project
     npm test

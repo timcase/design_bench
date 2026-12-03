@@ -9,13 +9,15 @@ import { parseProject } from '../src/project.ts';
 
 function setup() {
   const root = mkdtempSync(join(tmpdir(), 'radius-'));
-  for (const d of ['typography', 'sizing']) mkdirSync(join(root, d));
+  for (const d of ['typography', 'sizing']) {
+    mkdirSync(join(root, d, 'projects'), { recursive: true });
+  }
   writeFileSync(
-    join(root, 'typography', 'kids.yaml'),
+    join(root, 'typography', 'projects', 'kids.yaml'),
     'scale: 18px 1.5\nscale mobile: 16px 1.25\n',
   );
   writeFileSync(
-    join(root, 'sizing', 'game_sizing'),
+    join(root, 'sizing', 'projects', 'game.yaml'),
     'typography: kids\ntarget: large\n',
   );
   const url = (d: string) => pathToFileURL(join(root, d) + '/');
@@ -42,5 +44,5 @@ test('reads the control height through sizing and typography', () => {
 test('a missing sizing project is a clear error', () => {
   const { opts } = setup();
   const p = parseProject('game', 'sizing: nope');
-  assert.throws(() => buildProject(p, opts), /no nope_sizing file/);
+  assert.throws(() => buildProject(p, opts), /no projects\/nope.yaml file/);
 });

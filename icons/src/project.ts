@@ -1,7 +1,8 @@
-// Reads a <project>_icons file. See icons_decisions.md for what each
-// choice means.
+// Reads a projects/<name>.yaml file. See icons_decisions.md for what
+// each choice means.
 
 import { readdirSync } from 'node:fs';
+import { isScalar, isSeq, LineCounter, parseDocument } from 'yaml';
 import { FAMILIES } from './families.ts';
 
 export interface Project {
@@ -13,59 +14,72 @@ export interface Project {
 }
 
 export class ProjectError extends Error {
-  line: number;
-  constructor(message: string, line: number) {
-    super(line ? `line ${line}: ${message}` : message);
-    this.line = line;
+  /** Where in the file, as keys from the top; '' for the whole file. */
+  path: string;
+  constructor(message: string, path: string) {
+    super(path ? `${path}: ${message}` : message);
+    this.path = path;
   }
 }
 
+const KEYS = ['family', 'domain'];
+
 export function parseProject(name: string, text: string): Project {
-  let family = '';
-  const domain: Project['domain'] = [];
+  const lines = new LineCounter();
+  const doc = parseDocument(text, { lineCounter: lines });
+  if (doc.errors.length) throw new ProjectError(doc.errors[0].message, '');
+  const fields: unknown = doc.toJS() ?? {};
+  if (typeof fields !== 'object' || fields === null || Array.isArray(fields)) {
+    throw new ProjectError('expected key: value lines', '');
+  }
+  for (const key of Object.keys(fields)) {
+    if (!KEYS.includes(key)) {
+      throw new ProjectError(`unknown key; expected ${KEYS.join(', ')}`, key);
+    }
+  }
 
-  text.split('\n').forEach((raw, i) => {
-    const n = i + 1;
-    const line = raw.replace(/#.*/, '').trim();
-    if (!line) return;
-    const colon = line.indexOf(':');
-    if (colon < 0) throw new ProjectError('expected "key: value"', n);
-    const key = line.slice(0, colon).trim();
-    const value = line.slice(colon + 1).trim();
-    const fail = (why: string): never => {
-      throw new ProjectError(`${why} in "${line}"`, n);
-    };
-
-    if (key === 'family') {
-      if (family) fail('family is already set');
-      if (!FAMILIES.some((f) => f.id === value)) {
-        fail(`unknown family "${value}"; one of: ` +
-          FAMILIES.map((f) => f.id).join(', '));
-      }
-      family = value;
-    } else if (key === 'domain') {
-      const names = value.split(',').map((v) => v.trim());
-      if (names.some((v) => !/^[a-z0-9-]+$/.test(v))) {
-        fail('domain is a list of icon names like "bird, paw-print"');
-      }
-      for (const v of names) {
-        if (domain.some((d) => d.name === v)) fail(`"${v}" is listed twice`);
-        domain.push({ name: v, line: n });
-      }
-    } else fail(`unknown key "${key}"`);
-  });
-
-  if (!family) {
+  const family = (fields as { family?: unknown }).family;
+  if (family === undefined || family === null) {
     throw new ProjectError('no "family:" line; a project must choose ' +
-      'one, like a typeface (see icons_decisions.md)', 0);
+      'one, like a typeface (see icons_decisions.md)', '');
+  }
+  if (typeof family !== 'string' || !FAMILIES.some((f) => f.id === family)) {
+    throw new ProjectError(`unknown family "${String(family)}"; one of: ` +
+      FAMILIES.map((f) => f.id).join(', '), 'family');
+  }
+
+  const domain: Project['domain'] = [];
+  // Read from the document, not the plain values, to know each line.
+  const list = doc.get('domain', true);
+  const empty = list === undefined || (isScalar(list) && list.value === null);
+  if (!empty && !isSeq(list)) {
+    throw new ProjectError('a list of icon names like [bird, paw-print]',
+      'domain');
+  }
+  if (isSeq(list)) {
+    for (const item of list.items) {
+      const v = isScalar(item) ? item.value : undefined;
+      const at = isScalar(item) && item.range
+        ? lines.linePos(item.range[0]).line : 0;
+      if (typeof v !== 'string' || !/^[a-z0-9-]+$/.test(v)) {
+        throw new ProjectError(
+          `a list of icon names like [bird, paw-print] (line ${at})`,
+          'domain');
+      }
+      if (domain.some((d) => d.name === v)) {
+        throw new ProjectError(`"${v}" is listed twice (line ${at})`,
+          'domain');
+      }
+      domain.push({ name: v, line: at });
+    }
   }
   return { name, family, domain };
 }
 
-/** Every <name>_icons file in a folder. */
+/** Every <name>.yaml file in a folder. */
 export function projectFiles(dir: URL): { name: string; path: URL }[] {
   return readdirSync(dir)
-    .filter((f) => f.endsWith('_icons'))
+    .filter((f) => f.endsWith('.yaml'))
     .sort()
-    .map((f) => ({ name: f.replace(/_icons$/, ''), path: new URL(f, dir) }));
+    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
 }

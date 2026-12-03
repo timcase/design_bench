@@ -6,4 +6,4 @@
 family: phosphor
 # The project's own nouns, in the family's names: what kids spot, and
 # their rewards.
-domain: leaf, paw-print, bird, tree, bug, sun, trophy, sparkle
+domain: [leaf, paw-print, bird, tree, bug, sun, trophy, sparkle]

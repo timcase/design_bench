@@ -435,6 +435,7 @@
 </div>
 
 <script type="module">
+  import { parse } from './node_modules/yaml/browser/index.js';
   const form = document.getElementById('controls');
   const scene = document.getElementById('scene');
   const links = [...document.querySelectorAll('link[data-src]')];
@@ -463,26 +464,24 @@
     return s;
   }
 
-  /** The project file, read the simple way: lines of key: value. */
+  /** The project file, in the shape the bench draws from. The build
+   * checks the file; the bench only reads it. */
   async function project(name) {
-    const src = await text(`./${name}_imagery`);
-    const p = { moments: {}, traits: [], refs: [], avoid: [],
-      treatment: 'natural', pattern: 'grid', preview: false };
-    for (const raw of src.split('\n')) {
-      const line = raw.replace(/#.*/, '').trim();
-      const i = line.indexOf(':');
-      if (i < 0) continue;
-      const k = line.slice(0, i).trim();
-      const v = line.slice(i + 1).trim();
-      if (['photography', 'illustration', 'abstract'].includes(k)) {
-        for (const m of v.split(',')) p.moments[m.trim()] = k;
-      } else if (k === 'treatment') p.treatment = v.split(' ')[0];
-      else if (k === 'abstract pattern') p.pattern = v;
-      else if (k === 'blur preview') p.preview = v === 'yes';
-      else if (k === 'reference') p.refs.push(v);
-      else if (k === 'avoid') p.avoid.push(v);
-      else if (/^(photography|illustration) /.test(k)) {
-        p.traits.push([k, v]);
+    const f = parse(await text(`./projects/${name}.yaml`)) ?? {};
+    const list = (v) => (v == null ? [] : [v].flat().map(String));
+    const p = { moments: {}, traits: [], refs: list(f.references),
+      avoid: list(f.avoid), treatment: 'natural', pattern: 'grid',
+      preview: f['blur preview'] === 'yes' || f['blur preview'] === true };
+    const mediums = ['photography', 'illustration', 'abstract'];
+    for (const m of Object.keys(f).filter((k) => mediums.includes(k))) {
+      const { moments, treatment, pattern, ...traits } = f[m] ?? {};
+      for (const moment of list(moments)) p.moments[moment] = m;
+      if (m === 'photography' && treatment) {
+        p.treatment = String(treatment).split(' ')[0];
+      }
+      if (m === 'abstract' && pattern) p.pattern = pattern;
+      for (const [k, v] of Object.entries(traits)) {
+        p.traits.push([`${m} ${k}`, list(v).join(', ')]);
       }
     }
     return p;
@@ -704,8 +703,8 @@
 
     const p = await project(s.project);
     const c = await colours(s.project);
-    const b = await text(`../borders/${s.project}_borders`);
-    const lines = /^lines:\s*(\w+)/m.exec(b)?.[1] ?? 'thin';
+    const b = await text(`../borders/projects/${s.project}.yaml`);
+    const lines = parse(b)?.lines ?? 'thin';
     $('title').textContent = {
       corpo: 'Corpo', playground: 'Playground',
       automotive_blog: 'Automotive blog' }[s.project];

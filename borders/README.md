@@ -16,13 +16,14 @@ Serve the `design` folder, since the page loads the other tools'
 
 ## Project files
 
-One `<name>_borders` file per project, with one optional line:
+One `projects/<name>.yaml` file per project, with one optional line:
 
     lines: bold           # thin, bold or heavy; leave out for thin
 
 `npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). `npm test` runs the tests. No
-dependencies; Node runs the TypeScript directly.
+`npm run build -- corpo` for one). `npm test` runs the tests. Run
+`npm install` once for the `yaml` parser; Node runs the TypeScript
+directly.
 
 | Token | thin | bold | heavy |
 |-------|------|------|-------|
@@ -36,10 +37,10 @@ density. Colours come from `../color_palettes`.
 
 ## Used by other tools
 
-`../icons` and `../elevation` read `<name>_borders` with this tool's
-own `parseProject` (`src/project.ts`) and `widths` (`src/borders.ts`),
-so they can't disagree with it. Keep those two exports stable, or
-update both tools when they change.
+`../icons`, `../elevation` and `../imagery` read `projects/<name>.yaml`
+with this tool's own `parseProject` (`src/project.ts`) and `widths`
+(`src/borders.ts`), so they can't disagree with it. Keep those two
+exports stable, or update those tools when they change.
 
 ## Rules components follow
 

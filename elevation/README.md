@@ -17,7 +17,7 @@ in light or dark mode, with a menu, toast and dialog open. Serve the
 
 ## Project files
 
-One `<name>_elevation` file per project, with two optional lines:
+One `projects/<name>.yaml` file per project, with two optional lines:
 
     depth: hard            # outlined, filled, soft or hard
                            # leave out for outlined
@@ -25,10 +25,11 @@ One `<name>_elevation` file per project, with two optional lines:
                            # leave out for down
 
 `npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). It reads `../borders/<name>_borders`
-for the outline width, which hard offsets follow, and warns when
-`depth: hard` meets thin lines. `npm test` runs the tests. No
-dependencies; Node runs the TypeScript directly.
+`npm run build -- corpo` for one). It reads
+`../borders/projects/<name>.yaml` for the outline width, which hard
+offsets follow, and warns when `depth: hard` meets thin lines.
+`npm test` runs the tests. Run `npm install` once for the `yaml`
+parser; Node runs the TypeScript directly.
 
 ## Tokens
 

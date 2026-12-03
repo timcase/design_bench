@@ -1,7 +1,8 @@
-// Reads a <project>_imagery file. See imagery_decisions.md for what
+// Reads a projects/<name>.yaml file. See imagery_decisions.md for what
 // each choice means.
 
 import { readdirSync } from 'node:fs';
+import { parse } from 'yaml';
 import {
   MEDIUMS,
   type Medium,
@@ -17,10 +18,10 @@ import {
 export interface Project {
   name: string;
   moments: Map<Moment, Medium>;
+  /** The mediums the file uses, in file order. */
   mediums: Medium[];
   treatment: Treatment;
   treatmentColours: string[];
-  treatmentLine: number;
   grain: boolean;
   blurPreview: boolean;
   pattern: Pattern;
@@ -29,31 +30,91 @@ export interface Project {
   avoid: string[];
 }
 
+/** Where the treatment sits, for errors about its colours. */
+export const TREATMENT_PATH = 'photography.treatment';
+
 export class ProjectError extends Error {
-  line: number;
-  constructor(message: string, line: number) {
-    super(`line ${line}: ${message}`);
-    this.line = line;
+  /** Where in the file, as keys from the top; '' for the whole file. */
+  path: string;
+  constructor(message: string, path: string) {
+    super(path ? `${path}: ${message}` : message);
+    this.path = path;
   }
 }
 
-const list = (value: string) =>
-  value
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+/** The file's top-level keys, checked against `known`. An empty key
+ * counts as left out. */
+function readFields(text: string, known: string[]): Record<string, unknown> {
+  let doc: unknown;
+  try {
+    doc = parse(text) ?? {};
+  } catch (e) {
+    throw new ProjectError((e as Error).message, '');
+  }
+  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) {
+    throw new ProjectError('expected key: value lines', '');
+  }
+  const fields: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(doc)) {
+    if (!known.includes(key)) {
+      throw new ProjectError(`unknown key; expected ${known.join(', ')}`, key);
+    }
+    if (value !== null) fields[key] = value;
+  }
+  return fields;
+}
+
+/** A one-word or numeric value as text. */
+function word(path: string, v: unknown): string {
+  if (typeof v === 'string' || typeof v === 'number') return String(v).trim();
+  throw new ProjectError(`expected a value, not ${JSON.stringify(v)}`, path);
+}
+
+/** Every <name>.yaml file in a folder. */
+export function projectFiles(dir: URL): { name: string; path: URL }[] {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.yaml'))
+    .sort()
+    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
+}
 
 const or = (words: readonly string[]) =>
   `${words.slice(0, -1).join(', ')} or ${words.at(-1)}`;
 
+/** A list of words; one word alone counts as a list of one. */
+function words(path: string, v: unknown): string[] {
+  const list = Array.isArray(v) ? v : [v];
+  return list.map((w) => word(path, w));
+}
+
+function yesNo(path: string, v: unknown): boolean {
+  if (typeof v === 'boolean') return v;
+  const s = word(path, v);
+  if (s !== 'yes' && s !== 'no') throw new ProjectError('yes or no', path);
+  return s === 'yes';
+}
+
+function group(path: string, v: unknown): Record<string, unknown> {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) {
+    throw new ProjectError("expected the medium's settings, indented", path);
+  }
+  return v as Record<string, unknown>;
+}
+
 export function parseProject(name: string, text: string): Project {
+  const f = readFields(text, [
+    ...MEDIUMS,
+    'grain',
+    'blur preview',
+    'references',
+    'avoid',
+  ]);
   const p: Project = {
     name,
     moments: new Map(),
     mediums: [],
     treatment: 'natural',
     treatmentColours: [],
-    treatmentLine: 0,
     grain: false,
     blurPreview: false,
     pattern: 'grid',
@@ -61,38 +122,55 @@ export function parseProject(name: string, text: string): Project {
     references: [],
     avoid: [],
   };
-  let patternLine = 0;
-  const traitLines: [medium: string, line: number][] = [];
 
-  text.split('\n').forEach((raw, i) => {
-    const n = i + 1;
-    const line = raw.replace(/#.*/, '').trim();
-    if (!line) return;
-    const colon = line.indexOf(':');
-    if (colon < 0) throw new ProjectError('expected "key: value"', n);
-    const key = line.slice(0, colon).trim();
-    const value = line.slice(colon + 1).trim();
-    const fail = (why: string): never => {
-      throw new ProjectError(`${why} in "${line}"`, n);
-    };
-    const yesNo = () => {
-      if (value !== 'yes' && value !== 'no') fail(`${key} must be yes or no`);
-      return value === 'yes';
-    };
-
+  for (const [key, value] of Object.entries(f)) {
     if (MEDIUMS.includes(key as Medium)) {
-      const medium = key as Medium;
-      if (!p.mediums.includes(medium)) p.mediums.push(medium);
-      for (const m of list(value)) {
+      readMedium(p, key as Medium, group(key, value));
+    } else if (key === 'grain') p.grain = yesNo(key, value);
+    else if (key === 'blur preview') p.blurPreview = yesNo(key, value);
+    else if (key === 'references') p.references = words(key, value);
+    else if (key === 'avoid') p.avoid = words(key, value);
+  }
+  return p;
+}
+
+/** One medium's settings: its moments, then what only it takes. */
+function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
+  p.mediums.push(medium);
+  const traits = medium === 'abstract' ? {} : TRAITS[medium];
+  const own =
+    medium === 'photography'
+      ? ['treatment']
+      : medium === 'abstract'
+        ? ['pattern']
+        : [];
+  const known = ['moments', ...own, ...Object.keys(traits)];
+
+  for (const [key, value] of Object.entries(g)) {
+    const path = `${medium}.${key}`;
+    if (!known.includes(key)) {
+      throw new ProjectError(`unknown key; expected ${or(known)}`, path);
+    }
+    if (value === null) continue;
+    if (key === 'moments') {
+      for (const m of words(path, value)) {
         if (!MOMENTS.includes(m as Moment)) {
-          fail(`"${m}" is not a moment (${or(MOMENTS)})`);
+          throw new ProjectError(
+            `"${m}" is not a moment (${or(MOMENTS)})`,
+            path,
+          );
         }
         const taken = p.moments.get(m as Moment);
-        if (taken) fail(`"${m}" is already filled by ${taken}`);
+        if (taken) {
+          throw new ProjectError(`"${m}" is already filled by ${taken}`, path);
+        }
         p.moments.set(m as Moment, medium);
       }
     } else if (key === 'treatment') {
-      const [kind, ...colours] = value.split(/\s+/);
+      const [kind, ...colours] = word(path, value).split(/\s+/);
+      const fail = (why: string): never => {
+        throw new ProjectError(why, path);
+      };
       if (!TREATMENTS.includes(kind as Treatment)) {
         fail(`"${kind}" is not a treatment (${or(TREATMENTS)})`);
       }
@@ -107,67 +185,30 @@ export function parseProject(name: string, text: string): Project {
       }
       p.treatment = kind as Treatment;
       p.treatmentColours = colours;
-      p.treatmentLine = n;
-    } else if (key === 'abstract pattern') {
-      if (!PATTERNS.includes(value as Pattern)) {
-        fail(`"${value}" is not a pattern (${or(PATTERNS)})`);
+    } else if (key === 'pattern') {
+      const v = word(path, value);
+      if (!PATTERNS.includes(v as Pattern)) {
+        throw new ProjectError(
+          `"${v}" is not a pattern (${or(PATTERNS)})`,
+          path,
+        );
       }
-      p.pattern = value as Pattern;
-      patternLine = n;
-    } else if (key === 'grain') p.grain = yesNo();
-    else if (key === 'blur preview') p.blurPreview = yesNo();
-    else if (key === 'reference') p.references.push(value);
-    else if (key === 'avoid') p.avoid.push(value);
-    else if (/^(photography|illustration) /.test(key)) {
-      const [medium, trait] = key.split(/\s+/, 2) as [
-        'photography' | 'illustration',
-        string,
-      ];
-      const spec = TRAITS[medium][trait];
-      if (!spec) {
-        fail(`"${trait}" is not a ${medium} trait ` +
-          `(${or(Object.keys(TRAITS[medium]))})`);
+      p.pattern = v as Pattern;
+    } else {
+      const spec = traits[key];
+      if (!spec.many && Array.isArray(value)) {
+        throw new ProjectError('takes one word', path);
       }
-      const words = list(value);
-      if (!spec.many && words.length !== 1) fail(`${trait} takes one word`);
-      for (const w of words) {
+      const list = words(path, value);
+      for (const w of list) {
         if (!spec.words.includes(w)) {
-          fail(`"${w}" is not a ${trait} word (${or(spec.words)})`);
+          throw new ProjectError(
+            `"${w}" is not a ${key} word (${or(spec.words)})`,
+            path,
+          );
         }
       }
-      p.traits[medium][trait] = words;
-      traitLines.push([medium, n]);
-    } else fail(`unknown key "${key}"`);
-  });
-
-  if (p.treatment !== 'natural' && !p.mediums.includes('photography')) {
-    throw new ProjectError(
-      'treatment only applies to Brand photography: add a ' +
-        '"photography:" line or leave treatment out',
-      p.treatmentLine,
-    );
-  }
-  if (patternLine && !p.mediums.includes('abstract')) {
-    throw new ProjectError(
-      'abstract pattern needs an "abstract:" line',
-      patternLine,
-    );
-  }
-  for (const [medium, n] of traitLines) {
-    if (!p.mediums.includes(medium as Medium)) {
-      throw new ProjectError(
-        `${medium} traits need a "${medium}:" line`,
-        n,
-      );
+      p.traits[medium][key] = list;
     }
   }
-  return p;
-}
-
-/** Every <name>_imagery file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('_imagery'))
-    .sort()
-    .map((f) => ({ name: f.replace(/_imagery$/, ''), path: new URL(f, dir) }));
 }

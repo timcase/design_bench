@@ -9,7 +9,7 @@ import {
 } from '../../elevation/src/project.ts';
 
 function read(dir: URL, name: string, tool: string): string {
-  const file = `${name}_${tool}`;
+  const file = `projects/${name}.yaml`;
   try {
     return readFileSync(new URL(file, dir), 'utf8');
   } catch {

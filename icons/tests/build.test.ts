@@ -32,7 +32,8 @@ function setup(lines: string, sets: Record<string, object>) {
   for (const [prefix, data] of Object.entries(sets)) {
     writeFileSync(join(cache, `${prefix}.json`), JSON.stringify(data));
   }
-  writeFileSync(join(root, 'game_borders'), lines);
+  mkdirSync(join(root, 'projects'));
+  writeFileSync(join(root, 'projects', 'game.yaml'), lines);
   return {
     root,
     opts: {
@@ -50,7 +51,7 @@ const build = (text: string, opts: Parameters<typeof buildProject>[1]) =>
 test('writes the sprite and both stylesheets', async () => {
   const { root, opts } = setup('', { lucide: fakeSet('lucide', LINE,
     ['bird']) });
-  const out = await build('family: lucide\ndomain: bird', opts);
+  const out = await build('family: lucide\ndomain: [bird]', opts);
   assert.equal(out.lines, 'thin');
   assert.equal(out.count, 22);
   const dir = join(root, 'dist', 'game');
@@ -101,7 +102,7 @@ test('a family with drawn weights picks the one for the lines',
 test('a missing domain icon stops the build, naming its line',
   async () => {
     const { opts } = setup('', { lucide: fakeSet('lucide', LINE) });
-    await assert.rejects(build('family: lucide\n\ndomain: dodo', opts),
+    await assert.rejects(build('family: lucide\n\ndomain: [dodo]', opts),
       /Lucide outline has no dodo \(line 3\)/);
   });
 
@@ -114,8 +115,9 @@ test('a missing interface icon stops the build', async () => {
 
 test('a domain icon can\'t reuse an interface icon\'s name', async () => {
   const { opts } = setup('', { lucide: fakeSet('lucide', LINE) });
-  await assert.rejects(build('family: lucide\ndomain: home', opts),
-    (e: unknown) => e instanceof ProjectError && e.line === 2);
+  await assert.rejects(build('family: lucide\ndomain: [home]', opts),
+    (e: unknown) => e instanceof ProjectError && e.path === 'domain' &&
+      /line 2/.test(e.message));
 });
 
 test('one weight and bold lines builds with a warning', async () => {
@@ -134,7 +136,7 @@ test('CC BY and licensed families say so', async () => {
 test('a missing borders file is an error naming it', async () => {
   const { opts } = setup('', { lucide: fakeSet('lucide', LINE) });
   const p = parseProject('other', 'family: lucide');
-  await assert.rejects(buildProject(p, opts), /no other_borders file/);
+  await assert.rejects(buildProject(p, opts), /no projects\/other.yaml file/);
 });
 
 test('a Pro family without its files says where to point', async () => {

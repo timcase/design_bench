@@ -1,7 +1,11 @@
-// Reads a <project>_spacing file and the two scale lines of the
-// typography project it names.
+// Reads a projects/<name>.yaml file, and the type scale of the
+// typography project it names with typography's own parser.
 
 import { readdirSync } from 'node:fs';
+import { parse } from 'yaml';
+import {
+  parseProject as parseTypography,
+} from '../../typography/src/project.ts';
 
 export const PRESETS = {
   compact: 0.8,
@@ -28,123 +32,111 @@ export interface TypeScale {
 }
 
 export class ProjectError extends Error {
-  line: number;
-  constructor(message: string, line: number) {
-    super(`line ${line}: ${message}`);
-    this.line = line;
+  /** Where in the file, as keys from the top; '' for the whole file. */
+  path: string;
+  constructor(message: string, path: string) {
+    super(path ? `${path}: ${message}` : message);
+    this.path = path;
   }
 }
 
-interface Line {
-  n: number;
-  key: string;
-  value: string;
-  text: string;
-}
-
-function lines(text: string): Line[] {
-  const out: Line[] = [];
-  text.split('\n').forEach((raw, i) => {
-    const line = raw.replace(/#.*/, '').trim();
-    if (!line) return;
-    const colon = line.indexOf(':');
-    if (colon < 0) throw new ProjectError('expected "key: value"', i + 1);
-    out.push({
-      n: i + 1,
-      key: line.slice(0, colon).trim(),
-      value: line.slice(colon + 1).trim(),
-      text: line,
-    });
-  });
-  return out;
-}
-
-function num(l: Line, s: string): number {
-  const v = s.trim() === '' ? NaN : Number(s.replace(/px$/, ''));
-  if (!Number.isFinite(v)) {
-    throw new ProjectError(`"${s}" is not a number in "${l.text}"`, l.n);
+/** The file's top-level keys, checked against `known`. An empty key
+ * counts as left out. */
+function readFields(text: string, known: string[]): Record<string, unknown> {
+  let doc: unknown;
+  try {
+    doc = parse(text) ?? {};
+  } catch (e) {
+    throw new ProjectError((e as Error).message, '');
   }
-  return v;
+  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) {
+    throw new ProjectError('expected key: value lines', '');
+  }
+  const fields: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(doc)) {
+    if (!known.includes(key)) {
+      throw new ProjectError(`unknown key; expected ${known.join(', ')}`, key);
+    }
+    if (value !== null) fields[key] = value;
+  }
+  return fields;
+}
+
+/** A one-word or numeric value as text. */
+function word(path: string, v: unknown): string {
+  if (typeof v === 'string' || typeof v === 'number') return String(v).trim();
+  throw new ProjectError(`expected a value, not ${JSON.stringify(v)}`, path);
+}
+
+/** Every <name>.yaml file in a folder. */
+export function projectFiles(dir: URL): { name: string; path: URL }[] {
+  return readdirSync(dir)
+    .filter((f) => f.endsWith('.yaml'))
+    .sort()
+    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
+}
+
+function num(path: string, v: unknown): number {
+  const s = word(path, v);
+  const n = s === '' ? NaN : Number(s.replace(/px$/, ''));
+  if (!Number.isFinite(n)) {
+    throw new ProjectError(`"${s}" is not a number`, path);
+  }
+  return n;
 }
 
 export function parseProject(name: string, text: string): Project {
-  let typography: string | undefined;
+  const f = readFields(text, [
+    'typography',
+    'density',
+    'ratio',
+    'ratio mobile',
+  ]);
+  if (f.typography === undefined) {
+    throw new ProjectError('missing "typography: <project>"', '');
+  }
+  const typography = word('typography', f.typography);
+  if (!typography) throw new ProjectError('missing project name', 'typography');
+
   let density: Project['density'] = { name: 'default', value: 1 };
-  let ratio: number | undefined;
-  let ratioMobile: number | undefined;
-
-  for (const l of lines(text)) {
-    const fail = (why: string): never => {
-      throw new ProjectError(`${why} in "${l.text}"`, l.n);
-    };
-    if (l.key === 'typography') {
-      if (!l.value) fail('missing project name');
-      typography = l.value;
-    } else if (l.key === 'density') {
-      if (l.value in PRESETS) {
-        const p = l.value as Preset;
-        density = { name: p, value: PRESETS[p] };
-      } else {
-        const v = num(l, l.value);
-        if (v < DENSITY_RANGE.lo || v > DENSITY_RANGE.hi) {
-          fail(
-            `density must be a preset (${Object.keys(PRESETS).join(', ')})` +
-              ` or a number from ${DENSITY_RANGE.lo} to ${DENSITY_RANGE.hi}`,
-          );
-        }
-        density = { name: 'custom', value: v };
+  if (f.density !== undefined) {
+    const v = word('density', f.density);
+    if (v in PRESETS) {
+      const p = v as Preset;
+      density = { name: p, value: PRESETS[p] };
+    } else {
+      const n = num('density', v);
+      if (n < DENSITY_RANGE.lo || n > DENSITY_RANGE.hi) {
+        throw new ProjectError(
+          `must be a preset (${Object.keys(PRESETS).join(', ')})` +
+            ` or a number from ${DENSITY_RANGE.lo} to ${DENSITY_RANGE.hi}`,
+          'density',
+        );
       }
-    } else if (l.key === 'ratio' || l.key === 'ratio mobile') {
-      const v = num(l, l.value);
-      if (v <= 1) fail('ratio must be greater than 1');
-      if (l.key === 'ratio') ratio = v;
-      else ratioMobile = v;
-    } else fail(`unknown key "${l.key}"`);
-  }
-  if (typography === undefined) {
-    throw new ProjectError('missing "typography: <project>"', 1);
-  }
-  return { name, typography, density, ratio, ratioMobile };
-}
-
-/** A typography project file with only its top-level lines: nested YAML
- * (faces, styles …) blanked out, keeping line numbers, and quotes
- * dropped from values. */
-function topLevel(text: string): string {
-  return text
-    .split('\n')
-    .map((l) => (/^[\s-]/.test(l) ? '' : l))
-    .map((l) => l.replace(/:\s*(["'])(.*)\1\s*$/, ': $2'))
-    .join('\n');
-}
-
-/** The "scale" and "scale mobile" lines of a typography <name>.yaml file. */
-export function parseTypeScale(text: string): TypeScale {
-  const found: Partial<TypeScale> = {};
-  for (const l of lines(topLevel(text))) {
-    if (l.key !== 'scale' && l.key !== 'scale mobile') continue;
-    const parts = l.value.split(/\s+/);
-    if (parts.length !== 2) {
-      throw new ProjectError(`expected two values in "${l.text}"`, l.n);
+      density = { name: 'custom', value: n };
     }
-    const [base, ratio] = parts.map((s) => num(l, s));
-    found[l.key === 'scale' ? 'desktop' : 'mobile'] = { base, ratio };
   }
-  if (!found.desktop || !found.mobile) {
-    throw new Error(
-      'typography project needs "scale:" and "scale mobile:" lines',
-    );
-  }
-  return found as TypeScale;
+
+  const ratioAt = (key: 'ratio' | 'ratio mobile') => {
+    if (f[key] === undefined) return undefined;
+    const n = num(key, f[key]);
+    if (n <= 1) throw new ProjectError('must be greater than 1', key);
+    return n;
+  };
+  return {
+    name,
+    typography,
+    density,
+    ratio: ratioAt('ratio'),
+    ratioMobile: ratioAt('ratio mobile'),
+  };
 }
 
-/** Every <name>_spacing file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('_spacing'))
-    .sort()
-    .map((f) => ({
-      name: f.replace(/_spacing$/, ''),
-      path: new URL(f, dir),
-    }));
+/** The type scale of a typography projects/<name>.yaml file. */
+export function parseTypeScale(text: string): TypeScale {
+  const t = parseTypography('typography', text);
+  if (!t.scale || !t.mobile) {
+    throw new Error('typography project needs "scale:" and "scale mobile:"');
+  }
+  return { desktop: t.scale, mobile: t.mobile };
 }

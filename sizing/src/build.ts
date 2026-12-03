@@ -15,7 +15,7 @@ export function buildProject(
   project: Project,
   opts: BuildOptions,
 ): { control: Size } {
-  const name = `${project.typography}.yaml`;
+  const name = `projects/${project.typography}.yaml`;
   let text: string;
   try {
     text = readFileSync(new URL(name, opts.typographyDir), 'utf8');

@@ -1,0 +1,31 @@
+# Automotive blog: reviews, road trips and restorations
+# Photography is why people come. The blog's own photos sit beside
+# manufacturers' press photos in the same posts, so Brand photos stay
+# natural: readers care about real paint colours.
+
+# One section per medium the project uses: photography, illustration or
+# abstract. Each lists the moments it fills (empty, error, onboarding,
+# success, hero, opener, explainer, sign-in); moments left out use icons
+# and text. See imagery_decisions.md, decision 1. The rest of a section
+# is the brief for that medium. See imagery_decisions.md, decision 4.
+photography:
+  moments: [hero, opener]
+  realism: documentary
+  light: natural
+  colour: natural
+  framing: [detail, subject, scene]
+  people: secondary
+  energy: motion
+
+# Whether the publishing system makes a tiny blurred preview of each
+# image to show while it loads. Leave out for no.
+# See imagery_decisions.md, decision 5.
+blur preview: yes
+
+references:
+  - samples/automotive_blog/hero-960.jpg
+  - samples/automotive_blog/opener-1-960.jpg
+  - samples/automotive_blog/detail-960.jpg
+avoid:
+  - cars on white studio backgrounds
+  - wide-angle distortion on close shots

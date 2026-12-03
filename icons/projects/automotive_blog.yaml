@@ -8,5 +8,5 @@
 family: tabler
 # The project's own nouns, in the family's names: cars, their parts,
 # the road, and the workshop.
-domain: car, steering-wheel, engine, gauge, gas-station, tool
-domain: road, route, map-pin, flag
+domain: [car, steering-wheel, engine, gauge, gas-station, tool,
+  road, route, map-pin, flag]

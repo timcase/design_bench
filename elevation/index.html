@@ -101,7 +101,7 @@
   }
 
   /* ---------- elevation: the rule under test ----------
-     The project's own depth comes from ./dist (its _elevation file).
+     The project's own depth comes from ./dist (its projects/ file).
      Each data-depth below sets the same tokens the way the tool would
      for that depth, to try the other choices on the same project.
      Shadow colours, --shadow-ink and --scrim come from ./dist. */
@@ -569,7 +569,7 @@
           hard</label>
       </div>
       <p class="note"><em>project's</em> is the <code>depth:</code> in
-        its <code>_elevation</code> file, built to <code>dist</code>.
+        its <code>projects/</code> file, built to <code>dist</code>.
         Keys <kbd>0</kbd>–<kbd>4</kbd>.</p>
     </fieldset>
 
@@ -974,7 +974,7 @@
   }
 
   // Reads "Depth: x" from the project's generated tokens, so the
-  // bench always labels what the _elevation file says.
+  // bench always labels what the projects/ file says.
   async function markChosen(project) {
     if (!chosen[project]) {
       const r = await fetch(`../elevation/dist/${project}/tokens.css`);

@@ -6,18 +6,19 @@ What each choice means and why the rest is decided for you:
 
 ## Project files
 
-One `<name>_icons` file per project:
+One `projects/<name>.yaml` file per project:
 
     family: phosphor      # required: there is no default
-    domain: leaf, paw-print, bird, tree, bug, sun, trophy, sparkle
+    domain: [leaf, paw-print, bird, tree, bug, sun, trophy, sparkle]
 
-`domain` lists the project's own nouns in the family's names, on one
-line or several. Everything else is worked out: the style from
-`lines:` in `../borders/<name>_borders`, the sizes from the text and
-from sizing's `--control-height`.
+`domain` lists the project's own nouns in the family's names; a long
+list can wrap onto more lines. Everything else is worked out: the style
+from `lines:` in `../borders/projects/<name>.yaml`, the sizes from the
+text and from sizing's `--control-height`.
 
 ## Build and test
 
+    npm install               # once
     npm run build             # every project
     npm run build -- corpo    # one project
     npm test
@@ -25,9 +26,9 @@ from sizing's `--control-height`.
 The build stops, naming them, when the family lacks an interface icon
 or a domain icon (with its line). It warns when the family can't
 follow the lines, and when the family is licensed (don't publish that
-`dist`) or CC BY (credit it). No dependencies; Node runs the
-TypeScript directly. Families' files come from the same places as the
-bench's, below.
+`dist`) or CC BY (credit it). Run `npm install` once for the `yaml`
+parser; Node runs the TypeScript directly. Families' files come from
+the same places as the bench's, below.
 
 `dist/<name>/` holds:
 

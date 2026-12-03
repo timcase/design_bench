@@ -1,4 +1,4 @@
-// Builds dist/<name>/ for every <name>.yaml file, or only the
+// Builds dist/<name>/ for every projects/<name>.yaml file, or only the
 // names given as arguments, and writes dist/index.html.
 //
 //   npm run build
@@ -17,13 +17,13 @@ const opts = {
 };
 
 const only = process.argv.slice(2);
-const all = projectFiles(ROOT);
+const all = projectFiles(new URL('projects/', ROOT));
 const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
 let failed = false;
 for (const name of only) {
   if (!all.some((f) => f.name === name)) {
     failed = true;
-    console.error(`no project named ${name} (no ${name}.yaml file)`);
+    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
   }
 }
 for (const file of chosen) {

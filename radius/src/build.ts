@@ -17,10 +17,9 @@ export interface BuildOptions {
   typographyDir: URL;
 }
 
-/** A project file: <project>_<area>, or <project>.yaml for typography. */
+/** Another tool's project file, projects/<project>.yaml. */
 function read(dir: URL, project: string, area: string): string {
-  const name =
-    area === 'typography' ? `${project}.yaml` : `${project}_${area}`;
+  const name = `projects/${project}.yaml`;
   try {
     return readFileSync(new URL(name, dir), 'utf8');
   } catch {

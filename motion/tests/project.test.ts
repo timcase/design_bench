@@ -21,21 +21,23 @@ test('comments and blank lines are ignored', () => {
   );
 });
 
-test('an unknown motion is an error with its line', () => {
+test('an unknown motion is an error naming its key', () => {
   assert.throws(
     () => parse('# feel\nmotion: standard'),
     (e: unknown) =>
       e instanceof ProjectError &&
-      e.line === 2 &&
+      e.path === 'motion' &&
       /subtle or expressive/.test(e.message),
   );
 });
 
-test('an unknown key is an error with its line', () => {
+test('an unknown key is an error naming its key', () => {
   assert.throws(
     () => parse('motion: subtle\nspeed: fast'),
     (e: unknown) =>
-      e instanceof ProjectError && e.line === 2 && /speed/.test(e.message),
+      e instanceof ProjectError &&
+      e.path === 'speed' &&
+      /speed/.test(e.message),
   );
 });
 

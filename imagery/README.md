@@ -26,24 +26,32 @@ the sizes and blurred previews the bench uses (needs ImageMagick).
 
 ## Project files
 
-One `<name>_imagery` file per project. Every line is optional:
+One `projects/<name>.yaml` file per project. Every setting is optional:
 
-    photography: hero, opener      # a medium and the moments it fills
-    illustration: empty, error     # one line per medium used
-    abstract: sign-in
-    treatment: tinted              # natural, tinted, mono or duotone
+    photography:                   # one section per medium used
+      moments: [hero, opener]      # the moments it fills
+      treatment: tinted            # natural, tinted, mono or duotone
                                    # leave out for natural
-    grain: yes                     # leave out for no
-    abstract pattern: contour      # grid, dots, contour or gradient
+      light: natural               # the brief: <trait>: word
+    illustration:
+      moments: [empty, error]
+      fill: flat
+    abstract:
+      moments: [sign-in]
+      pattern: contour             # grid, dots, contour or gradient
                                    # leave out for grid
+    grain: yes                     # leave out for no
     blur preview: yes              # leave out for no
-    photography light: natural     # the brief: <medium> <trait>: word
-    reference: samples/ref-1.jpg   # 3 to 5
-    avoid: handshakes              # as many as needed
+    references:                    # 3 to 5
+      - samples/ref-1.jpg
+    avoid:                         # as many as needed
+      - handshakes
 
 Moments: empty, error, onboarding, success, hero, opener, explainer,
 sign-in. Traits and their words are in `imagery_decisions.md`,
-decision 4. Errors give the line number.
+decision 4; `framing` takes a list. `treatment` sits under photography
+and `pattern` under abstract, the only mediums they apply to. Errors
+name the setting (`photography.treatment`).
 
 `npm run build` writes, for each project (or `npm run build -- corpo`
 for one), into `dist/<name>/`:
@@ -56,8 +64,9 @@ for one), into `dist/<name>/`:
 
 It reads the other tools' project files for settings (`lines:` from
 `../borders`, `depth:` from `../elevation`) and the palette's `dist`
-for colour names and contrast checks. `npm test` runs the tests. No
-dependencies; Node runs the TypeScript directly.
+for colour names and contrast checks. `npm test` runs the tests. Run
+`npm install` once for the `yaml` parser; Node runs the TypeScript
+directly.
 
 ## Load order
 

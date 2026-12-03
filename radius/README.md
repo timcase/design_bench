@@ -5,15 +5,16 @@ and why the rest is decided for you: `radius_decisions.md`.
 
 ## A project
 
-One `<name>_radius` file per project:
+One `projects/<name>.yaml` file per project:
 
-    sizing: corpo         # reads ../sizing/corpo_sizing
+    sizing: corpo         # ../sizing/projects/corpo.yaml
     roundness: small      # none, small, medium, large or full
 
 `roundness` defaults to medium.
 
 ## Build and test
 
+    npm install               # once
     npm run build             # every project
     npm run build -- corpo    # one project
     npm test

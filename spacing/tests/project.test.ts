@@ -30,7 +30,7 @@ test('density can be a number within range', () => {
   assert.deepEqual(p.density, { name: 'custom', value: 1.1 });
   assert.throws(
     () => parseProject('demo', 'typography: corpo\ndensity: 2'),
-    /line 2: density must be a preset/,
+    /density: must be a preset/,
   );
 });
 
@@ -41,18 +41,18 @@ test('typography is required', () => {
   );
 });
 
-test('unknown keys and bad numbers are errors with line numbers', () => {
+test('unknown keys and bad numbers are errors naming their key', () => {
   assert.throws(
     () => parseProject('demo', 'typography: corpo\ngap: 4'),
-    /line 2: unknown key "gap"/,
+    /gap: unknown key/,
   );
   assert.throws(
     () => parseProject('demo', 'typography: corpo\nratio: big'),
-    /line 2: "big" is not a number/,
+    /ratio: "big" is not a number/,
   );
   assert.throws(
     () => parseProject('demo', 'typography: corpo\nratio: 0.9'),
-    /ratio must be greater than 1/,
+    /ratio: must be greater than 1/,
   );
 });
 
