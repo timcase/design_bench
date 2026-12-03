@@ -8,7 +8,6 @@ faces:
     fake italic: blocked
   Inter:
     fallback: neo-grotesque
-monospace: none
 
 scale: 18px 1.5
 scale mobile: 16px 1.25

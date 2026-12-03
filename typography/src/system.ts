@@ -102,7 +102,6 @@ export function resolveSystem(
   };
 
   if (p.faces.length === 0) missing.push('faces: (at least one)');
-  need(p.monospace, 'monospace: (a face or none)');
   need(p.scale, 'scale: <base>px <ratio>');
   need(p.mobile, 'scale mobile: <base>px <ratio>');
   need(p.steps, 'steps: <lowest> <highest>');

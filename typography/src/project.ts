@@ -15,8 +15,8 @@ export interface Project {
   name: string;
   palette: string | null;
   faces: string[];
-  /** null means "none"; undefined means not answered. */
-  monospace: string | null | undefined;
+  /** The code face; null for none, the default. */
+  monospace: string | null;
   fallback: Record<string, string>;
   scale?: { base: number; ratio: number };
   mobile?: { base: number; ratio: number };
@@ -86,7 +86,7 @@ function isFields(v: unknown): v is Fields {
  *         fallback: neo-grotesque
  *         static: yes                # font-triggered checks, when asked
  *         fake italic: blocked
- *     monospace: none                # or a face, as under faces
+ *     monospace: none                # the default; or a face
  *     scale: 16px 1.2                # body size and ratio
  *     scale mobile: 16px 1.125
  *     steps: -2 +7
@@ -106,7 +106,7 @@ export function parseProject(name: string, text: string): Project {
     name,
     palette: null,
     faces: [],
-    monospace: undefined,
+    monospace: null,
     fallback: {},
     family: {},
     styles: {},

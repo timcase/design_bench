@@ -7,7 +7,6 @@ faces:
   Open Sans:
     fallback: neo-grotesque
     static: yes
-monospace: none
 
 scale: 18px 1.333
 scale mobile: 16px 1.25

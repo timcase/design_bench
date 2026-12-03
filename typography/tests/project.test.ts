@@ -69,7 +69,7 @@ describe('parseProject', () => {
   it('leaves unanswered decisions empty', () => {
     const q = parseProject('x', '# nothing\n\n');
     expect(q.palette).toBeNull();
-    expect(q.monospace).toBeUndefined();
+    expect(q.monospace).toBeNull();
     expect(q.minimumOk).toBeUndefined();
     expect(q.faces).toEqual([]);
   });

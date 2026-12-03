@@ -66,7 +66,7 @@ stops and lists everything that is, by where it goes in the file
 | Key | Decision |
 |---|---|
 | `faces:` | The typefaces, as named on Google Fonts, in order |
-| `monospace:` | A monospace face for code, set up like a face, or `none` |
+| `monospace:` | A face for code, set up like a face; default `none` |
 | `scale:` | Desktop base size and ratio (at 1240px) |
 | `scale mobile:` | Mobile base size and ratio (at 360px) |
 | `steps:` | Lowest and highest step of the scale |

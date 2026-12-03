@@ -93,6 +93,13 @@ describe('missing decisions', () => {
     ]);
   });
 
+  it('needs no monospace line: none is the default', () => {
+    expect(problems(without('monospace'))).toEqual([]);
+    expect(
+      resolveSystem(eco(without('monospace')), ECO_FACTS).faces,
+    ).toHaveLength(2);
+  });
+
   it('asks to confirm the minimum size', () => {
     expect(problems(without('minimum size'))).toEqual([
       expect.stringContaining('minimum size'),
