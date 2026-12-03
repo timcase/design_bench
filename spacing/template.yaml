@@ -1,0 +1,23 @@
+# Spacing project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. Only `typography` is required;
+# the rest have defaults, given in each comment. README.md explains
+# how the scale is made.
+
+# REQUIRED. The typography project whose body size and type ratio the
+# spacing scale grows from: ../typography/projects/<name>.yaml.
+typography: corpo
+
+# Optional. How much room things get: compact (0.8), default (1),
+# comfortable (1.2), spacious (1.4), or a number from 0.75 to 1.5.
+# Default: default.
+density: comfortable
+
+# Optional. The spacing ratio between steps, at 1240px screens (ratio)
+# and 360px screens (ratio mobile). Each must be over 1, and is kept
+# from 1.3 to 1.6 and at least the type ratio. Default: worked out from
+# the type ratio (squared when that is below 1.3).
+ratio: 1.44
+ratio mobile: 1.3

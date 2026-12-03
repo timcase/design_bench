@@ -22,6 +22,11 @@ comparison.
 
 ## Input
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml palette/<name>.yaml
+
 Each `palette/<name>.yaml` file is a palette. Quote hex values: `#`
 starts a comment in YAML.
 
@@ -58,8 +63,9 @@ Each entry under `roles` gives a scale a job in the semantic tokens
 (see below). The scale can be a brand color or a generated scale
 (`accent: purple`). A brand color can also be given by its hex
 (`primary: "#142C48"`), so a role works without naming the color;
-`categories` accept hex values too. Add `fixed` (`primary: navy fixed`) to keep the
-fill and its label the same in dark mode instead of mirroring them.
+`categories` accept hex values too. Add `fixed` (`primary: navy fixed`)
+to keep the fill and its label the same in dark mode instead of
+mirroring them.
 `categories` sets the category colors (below) by hand; it may not list
 a status scale.
 

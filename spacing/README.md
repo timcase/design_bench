@@ -13,6 +13,11 @@ folder to use it (it loads fonts from `../typography/dist`).
 
 ## Project file
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project, `#` for comments:
 
     typography: corpo     # ../typography/projects/corpo.yaml

@@ -26,6 +26,11 @@ the sizes and blurred previews the bench uses (needs ImageMagick).
 
 ## Project files
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project. Every setting is optional:
 
     photography:                   # one section per medium used

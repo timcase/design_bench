@@ -28,6 +28,11 @@ Projects that name a palette load its CSS from
 
 ## Input
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 Each `projects/<name>.yaml` file is a project. `#` starts a comment.
 
 ```yaml

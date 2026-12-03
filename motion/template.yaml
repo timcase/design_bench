@@ -1,0 +1,12 @@
+# Motion project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the default. motion_decisions.md explains
+# the choice.
+
+# Optional. How things move: subtle (short fades and tiny slides,
+# nothing bounces) or expressive (menus spring in, buttons squash,
+# lists arrive one row after another). Default: subtle.
+motion: expressive

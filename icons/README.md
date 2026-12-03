@@ -6,6 +6,11 @@ What each choice means and why the rest is decided for you:
 
 ## Project files
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project:
 
     family: phosphor      # required: there is no default

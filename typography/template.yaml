@@ -1,0 +1,98 @@
+# Typography project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. The tool never guesses a
+# decision: settings marked REQUIRED must be there, and the build lists
+# any that are missing. 12_typography_decisions.md explains each one;
+# roles.md lists the families, sizes and tiers.
+
+# Optional. A palette in ../color_palettes/palette/ for the specimen
+# pages; build it first. Default: neutral colors.
+palette: corpo
+
+# REQUIRED. The typefaces, as named on Google Fonts, in order. Under
+# each face:
+#   fallback     REQUIRED. Its Modern Font Stacks category: system-ui,
+#                transitional, old-style, humanist, geometric-humanist,
+#                classical-humanist, neo-grotesque, monospace-slab-serif,
+#                monospace-code, industrial, rounded-sans, slab-serif,
+#                antique, didone or handwritten. Two faces can't share one.
+#   static       yes or no. Asked only when a variable face uses one or
+#                two weights: yes serves just those weights as static
+#                files, a smaller download.
+#   fake italic  allowed or blocked. Asked only when a face in use has
+#                no italic: blocked stops the browser slanting it.
+faces:
+  Bricolage Grotesque:
+    fallback: rounded-sans
+    static: yes
+    fake italic: blocked
+  Inter:
+    fallback: neo-grotesque
+
+# Optional. A monospace face for code, set up like a face above.
+# Default: none, for projects that show no code.
+monospace:
+  Space Mono:
+    fallback: monospace-code
+
+# REQUIRED. Body size and ratio between steps: at 1240px screens
+# (scale) and 360px screens (scale mobile). Sizes are fluid between.
+scale: 18px 1.25
+scale mobile: 16px 1.2
+
+# REQUIRED. The lowest and highest step of the scale that styles use.
+steps: -2 +7
+
+# REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
+tier: maximum
+
+# REQUIRED with two or more faces: which face each family in the tier
+# uses (Display, Headline, Title, Body, Label). Each must be one of
+# `faces`; the monospace face is only for code.
+families:
+  Display: Bricolage Grotesque
+  Headline: Bricolage Grotesque
+  Title: Inter
+  Body: Inter
+  Label: Inter
+
+# REQUIRED. A step and a weight for every style in the tier, and no
+# others. The weights must be ones the face has.
+styles:            # step weight
+  Display L:  +7 700
+  Display M:  +6 700
+  Display S:  +5 700
+  Headline L: +4 600
+  Headline M: +3 600
+  Headline S: +2 600
+  Title L:    +2 500
+  Title M:    +1 500
+  Title S:     0 500
+  Body L:     +1 400
+  Body M:      0 400
+  Body S:     -1 400
+  Label L:     0 500
+  Label M:    -1 500
+  Label S:    -2 500
+
+# Optional. Italic variants, each based on a style whose face has a
+# real italic. The name becomes a class (.caption), so one word.
+italics:
+  Caption: Body S
+  Quote: Body L
+
+# REQUIRED. Confirms the smallest size the styles use is readable; the
+# build prints it. The only answer is ok.
+minimum size: ok
+
+# Optional overrides. Each replaces one rule's result.
+lineheight:        # instead of the family's line height
+  Body M: 1.6
+letterspacing:     # instead of 0, in em
+  Display L: -0.02
+numerals: tabular everywhere   # or tabular in data (the default),
+                               # or proportional
+muted: [Label M, Label S]      # these use --text-muted, not --text
+bold: 600                      # bold emphasis; default 700

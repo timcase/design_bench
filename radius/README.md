@@ -5,6 +5,11 @@ and why the rest is decided for you: `radius_decisions.md`.
 
 ## A project
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project:
 
     sizing: corpo         # ../sizing/projects/corpo.yaml

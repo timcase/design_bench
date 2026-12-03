@@ -17,6 +17,11 @@ in light or dark mode, with a menu, toast and dialog open. Serve the
 
 ## Project files
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project, with two optional lines:
 
     depth: hard            # outlined, filled, soft or hard

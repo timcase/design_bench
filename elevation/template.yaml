@@ -1,0 +1,21 @@
+# Elevation project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the defaults. elevation_decisions.md
+# explains each choice.
+
+# Optional. How resting cards sit on the page:
+#   outlined  Page colour with a line. Clean, precise, quiet.
+#   filled    A tinted fill, no line. Soft, calm, modern flat.
+#   soft      Page colour with a soft shadow. Polished, airy.
+#   hard      A line and a solid offset shadow. Bold, graphic, playful;
+#             pair it with lines: bold in the borders project.
+# Default: outlined.
+depth: hard
+
+# Optional, and only with depth: hard. Which way hard shadows fall:
+# down (a key with a ledge under it) or diagonal (a paper cut-out on
+# a poster). Default: down.
+hard-shadows: diagonal

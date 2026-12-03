@@ -35,6 +35,11 @@ Section 9 copies the values of the two settings; keep it in step with
 
 ## Project files
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project, with one optional line:
 
     motion: expressive     # subtle or expressive

@@ -16,6 +16,11 @@ Serve the `design` folder, since the page loads the other tools'
 
 ## Project files
 
+To start one, copy `template.yaml`: it shows every setting in use,
+with comments on what each does and which are required.
+
+    cp template.yaml projects/<name>.yaml
+
 One `projects/<name>.yaml` file per project, with one optional line:
 
     lines: bold           # thin, bold or heavy; leave out for thin

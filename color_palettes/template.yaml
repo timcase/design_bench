@@ -1,0 +1,43 @@
+# Palette template. Copy it to start a palette, then edit:
+#
+#   cp template.yaml palette/<name>.yaml
+#
+# Every setting below is shown in use. Only `colors` is required; the
+# rest have defaults, given in each comment. Quote every hex value:
+# `#` starts a comment in YAML. README.md explains the output.
+
+# REQUIRED. The brand colors, in order: the first sets the neutral
+# scale's hue, and categories follow this order unless `categories`
+# says otherwise. Each becomes a scale of tokens (--color-navy-60).
+# Write `name: "#hex"` to name a color, or a bare "#hex" to have one
+# picked from src/names.ts (the build prints the names it chose, ready
+# to paste back here). Names can't be white, black, or a generated
+# scale: red, amber, green, blue, purple, neutral.
+colors:
+  - navy: "#142C48"
+  - "#355B7C"
+  - fog: "#91A9B9"
+  - coral: "#FF623E"
+
+# Optional. The two ends every scale runs between. Default: pure white
+# "#FFFFFF" and pure black "#000000". Softer ends need more steps
+# between colors to reach 4.5:1 contrast.
+white: "#FAFAF7"
+black: "#121212"
+
+# Optional. Semantic jobs for scales: each role gets --<role>,
+# --on-<role>, --<role>-text and more. The scale is a brand color's
+# name or hex, or a generated scale (purple). Add `fixed` to keep the
+# fill the same in dark mode. Role names can't be a built-in token:
+# background, surface-1, surface-2, border, border-strong, text,
+# text-muted, text-disabled, link, link-hover, focus, error, warning,
+# success, info. Default: no roles, so only neutral and status tokens.
+roles:
+  primary: navy
+  accent: coral fixed
+  highlight: "#355B7C"
+
+# Optional. The category colors for charts, tags and avatars, in
+# order, by name or hex; not a status scale (red, amber, green, blue).
+# Default: every brand color, in the order of `colors`.
+categories: [coral, navy, fog, purple]
