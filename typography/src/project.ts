@@ -64,12 +64,11 @@ const KEYS = [
   'styles',
   'italics',
   'minimum size',
-  'lineheight',
-  'letterspacing',
   'numerals',
-  'muted',
   'bold',
 ];
+/** Settings of one style, written under it in `styles`. */
+const STYLE_KEYS = ['step', 'weight', 'lineheight', 'letterspacing', 'muted'];
 const FACE_KEYS = ['fallback', 'static', 'fake italic'];
 
 type Fields = Record<string, unknown>;
@@ -92,13 +91,17 @@ function isFields(v: unknown): v is Fields {
  *     steps: -2 +7
  *     tier: maximum
  *     families: { Body: Inter }      # with two or more faces
- *     styles: { Body M: 0 400 }      # step and weight
+ *     styles:                        # step and weight, or a group
+ *       Body S: -1 400
+ *       Body M:                      # with overrides
+ *         step: 0
+ *         weight: 400
+ *         lineheight: 1.6
+ *         letterspacing: -0.01
+ *         muted: yes
  *     italics: { Caption: Body M }
  *     minimum size: ok
- *     lineheight: { Body M: 1.6 }    # overrides
- *     letterspacing: { Display L: -0.02 }
- *     numerals: tabular everywhere
- *     muted: [Label M, Label S]
+ *     numerals: tabular everywhere   # overrides
  *     bold: 600
  */
 export function parseProject(name: string, text: string): Project {
@@ -156,6 +159,45 @@ export function parseProject(name: string, text: string): Project {
   const yesNo = (path: string, v: unknown): boolean =>
     typeof v === 'boolean' ? v : choice(path, v, ['yes', 'no']) === 'yes';
 
+  /** One style: "step weight", or a group with overrides too. */
+  const readStyle = (path: string, name: StyleName, v: unknown) => {
+    if (typeof v === 'string') {
+      const [step, weight] = pair(path, v);
+      p.styles[name] = { step, weight };
+      return;
+    }
+    const f = fields(path, v);
+    for (const key of Object.keys(f)) {
+      if (!STYLE_KEYS.includes(key)) {
+        fail(
+          `${path}.${key}`,
+          `unknown key; expected ${STYLE_KEYS.join(', ')}`,
+        );
+      }
+    }
+    for (const key of ['step', 'weight']) {
+      if (f[key] === undefined || f[key] === null) {
+        fail(`${path}.${key}`, 'missing');
+      }
+    }
+    p.styles[name] = {
+      step: num(`${path}.step`, f.step),
+      weight: num(`${path}.weight`, f.weight),
+    };
+    for (const key of ['lineheight', 'letterspacing'] as const) {
+      if (f[key] !== undefined && f[key] !== null) {
+        p.overrides[key][name] = num(`${path}.${key}`, f[key]);
+      }
+    }
+    if (
+      f.muted !== undefined &&
+      f.muted !== null &&
+      yesNo(`${path}.muted`, f.muted)
+    ) {
+      p.overrides.muted.push(name);
+    }
+  };
+
   /** One face's settings, under faces or monospace. */
   const face = (section: string, family: string, v: unknown) => {
     const path = `${section}.${family}`;
@@ -173,6 +215,9 @@ export function parseProject(name: string, text: string): Project {
   };
 
   for (const [key, v] of Object.entries(doc)) {
+    if (['lineheight', 'letterspacing', 'muted'].includes(key)) {
+      fail(key, 'now set per style, under styles (see template.yaml)');
+    }
     if (!KEYS.includes(key)) fail(key, 'unknown key');
     if (v === null || v === undefined) continue;
     if (key === 'palette') p.palette = text1(key, v);
@@ -205,9 +250,7 @@ export function parseProject(name: string, text: string): Project {
       }
     } else if (key === 'styles') {
       for (const [s, f] of Object.entries(fields(key, v))) {
-        const at = `${key}.${s}`;
-        const [step, weight] = pair(at, f);
-        p.styles[style(at, s)] = { step, weight };
+        readStyle(`${key}.${s}`, style(`${key}.${s}`, s), f);
       }
     } else if (key === 'italics') {
       for (const [variant, base] of Object.entries(fields(key, v))) {
@@ -219,19 +262,9 @@ export function parseProject(name: string, text: string): Project {
       }
     } else if (key === 'minimum size') {
       p.minimumOk = choice(key, v, ['ok']) === 'ok';
-    } else if (key === 'lineheight' || key === 'letterspacing') {
-      for (const [s, n] of Object.entries(fields(key, v))) {
-        const at = `${key}.${s}`;
-        p.overrides[key][style(at, s)] = num(at, n);
-      }
     } else if (key === 'numerals') {
       const k = choice(key, v, Object.keys(NUMERALS));
       p.overrides.numerals = NUMERALS[k as keyof typeof NUMERALS];
-    } else if (key === 'muted') {
-      if (!Array.isArray(v)) fail(key, 'expected a list: [Label M, Label S]');
-      p.overrides.muted = (v as unknown[]).map((s, i) =>
-        style(`${key}.${i + 1}`, text1(key, s)),
-      );
     } else if (key === 'bold') p.overrides.bold = num(key, v);
   }
   return p;

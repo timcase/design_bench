@@ -57,7 +57,10 @@ families:
   Body: Inter
 styles:            # step weight
   Display L: +5 700
-  Body M:     0 400
+  Body M:            # a group, to add overrides
+    step: 0
+    weight: 400
+    lineheight: 1.6
 italics:
   Caption: Body M
 
@@ -77,7 +80,7 @@ stops and lists everything that is, by where it goes in the file
 | `steps:` | Lowest and highest step of the scale |
 | `tier:` | `minimum` (5 styles), `default` (9) or `maximum` (15) |
 | `families:` | Which face each family uses, with two or more faces |
-| `styles:` | Step and weight, for every style in the tier |
+| `styles:` | Step and weight for every style in the tier, plus overrides |
 | `italics:` | Italic variants (caption, quote), each based on a style |
 | `minimum size: ok` | Confirms the smallest size the styles use |
 | `palette:` | Optional; without it pages use neutral colors |
@@ -90,14 +93,20 @@ Under each face (and the monospace face):
 | `static: yes\|no` | Asked when a variable face uses one or two weights |
 | `fake italic: allowed\|blocked` | Asked when a face in use has no italic |
 
-Overrides replace one rule's result:
+Overrides replace one rule's result. A style written as a group
+(`step:`, `weight:`) can add its own:
+
+| Key, under a style | Replaces |
+|---|---|
+| `lineheight: 1.6` | The family line height |
+| `letterspacing: -0.02` | Letter spacing 0 (in em) |
+| `muted: yes` | `--text`, with `--text-muted` |
+
+Two apply to the whole project:
 
 | Key | Replaces |
 |---|---|
-| `lineheight: { Body M: 1.6 }` | The family line height |
-| `letterspacing: { Display L: -0.02 }` | Letter spacing 0 (in em) |
 | `numerals: tabular everywhere` | Tabular figures only in tables |
-| `muted: [Label M, Label S]` | `--text` for every style |
 | `bold: 600` | Bold emphasis at 700 |
 
 Sizing, spacing and radius read `scale:` and `scale mobile:` with this

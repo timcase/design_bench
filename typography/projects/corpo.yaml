@@ -27,11 +27,16 @@ styles:            # step weight
   Body M:      0 400
   Body S:     -1 400
   Label L:     0 500
-  Label M:    -1 500
-  Label S:    -2 500
+  Label M:
+    step: -1
+    weight: 500
+    muted: yes
+  Label S:
+    step: -2
+    weight: 500
+    muted: yes
 
 minimum size: ok
 
 # Overrides
-muted: [Label M, Label S]
 numerals: tabular everywhere

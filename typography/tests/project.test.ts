@@ -43,24 +43,62 @@ describe('parseProject', () => {
     expect(q.italic.Caption).toBe('Body M');
   });
 
-  it('reads overrides', () => {
-    const q = parseProject(
-      'x',
-      [
-        'numerals: tabular everywhere',
-        'muted: [Label M, Label S]',
-        'lineheight: { Body M: 1.6 }',
-        'letterspacing: { Display L: -0.02 }',
-        'bold: 600',
-      ].join('\n'),
-    );
+  it('reads project-wide overrides', () => {
+    const q = parseProject('x', 'numerals: tabular everywhere\nbold: 600');
     expect(q.overrides.numerals).toBe('everywhere');
-    expect(q.overrides.muted).toEqual(['Label M', 'Label S']);
-    expect(q.overrides.lineheight['Body M']).toBe(1.6);
-    expect(q.overrides.letterspacing['Display L']).toBe(-0.02);
     expect(q.overrides.bold).toBe(600);
   });
 
+  it('reads a style written as a group, with its overrides', () => {
+    const q = parseProject(
+      'x',
+      [
+        'styles:',
+        '  Display L:',
+        '    step: +5',
+        '    weight: 700',
+        '    letterspacing: -0.02',
+        '  Body M:',
+        '    step: 0',
+        '    weight: 400',
+        '    lineheight: 1.6',
+        '  Label M:',
+        '    step: 0',
+        '    weight: 500',
+        '    muted: yes',
+        '  Label S:',
+        '    step: -1',
+        '    weight: 500',
+        '    muted: no',
+        '  Body S: -1 400',
+      ].join('\n'),
+    );
+    expect(q.styles['Display L']).toEqual({ step: 5, weight: 700 });
+    expect(q.styles['Body S']).toEqual({ step: -1, weight: 400 });
+    expect(q.overrides.letterspacing).toEqual({ 'Display L': -0.02 });
+    expect(q.overrides.lineheight).toEqual({ 'Body M': 1.6 });
+    expect(q.overrides.muted).toEqual(['Label M']);
+  });
+
+  it('rejects a style group without its step or weight', () => {
+    const run = () =>
+      parseProject('x', 'styles:\n  Body M:\n    step: 0\n    muted: yes\n');
+    expect(run).toThrow(/styles\.Body M\.weight: missing/);
+  });
+
+  it('rejects an unknown key in a style group', () => {
+    expect(() =>
+      parseProject('x', 'styles:\n  Body M:\n    step: 0\n    size: 16\n'),
+    ).toThrow(/styles\.Body M\.size: unknown key/);
+  });
+
+  it('points the old top-level overrides at styles', () => {
+    for (const key of ['lineheight', 'letterspacing', 'muted']) {
+      expect(() => parseProject('x', `${key}: {}`)).toThrow(
+        new RegExp(`${key}: now set per style, under styles`),
+      );
+    }
+  });
   it('takes yes and no as booleans too', () => {
     const q = parseProject('x', 'faces:\n  Inter:\n    static: true\n');
     expect(q.static.Inter).toBe(true);
@@ -118,9 +156,9 @@ describe('projectFiles', () => {
 describe('review fixes', () => {
   it('rejects empty numbers', () => {
     expect(() => parseProject('x', 'bold: ""')).toThrow(ProjectError);
-    expect(() => parseProject('x', 'lineheight:\n  Body M: ""\n')).toThrow(
-      ProjectError,
-    );
+    expect(() =>
+      parseProject('x', 'styles:\n  Body M:\n    step: 0\n    weight: ""\n'),
+    ).toThrow(ProjectError);
   });
 
   it('rejects a zero base or ratio', () => {

@@ -57,16 +57,23 @@ families:                         # tiers
   Label: Inter                    # max, default, min
 
 # REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
-# This template uses maximum. For default or minimum, delete every
-# line whose tiers column (on the right, under families, styles,
-# italics and the overrides) doesn't name yours. The build lists any
-# style left over or missing.
+# This template uses maximum. For default or minimum, delete each
+# family, style and italic whose tiers column (on the right) doesn't
+# name yours; a style written as a group goes with all its lines. The
+# build lists any style left over or missing.
 tier: maximum
 
 # REQUIRED. A step and a weight for every style in the tier, and no
-# others. The weights must be ones the face has.
+# others. The weights must be ones the face has. Write a style as
+# "step weight", or as a group to add any of these overrides:
+#   lineheight     Instead of the family's line height.
+#   letterspacing  Instead of 0, in em.
+#   muted          yes: uses --text-muted, not --text. Default: no.
 styles:            # step weight    tiers
-  Display L:  +7 700              # max, default
+  Display L:                      # max, default
+    step: +7
+    weight: 700
+    letterspacing: -0.02
   Display M:  +6 700              # max, default
   Display S:  +5 700              # max
   Headline L: +4 600              # max, default, min
@@ -76,11 +83,20 @@ styles:            # step weight    tiers
   Title M:    +1 500              # max
   Title S:     0 500              # max
   Body L:     +1 400              # max
-  Body M:      0 400              # max, default, min
+  Body M:                         # max, default, min
+    step: 0
+    weight: 400
+    lineheight: 1.6
   Body S:     -1 400              # max, default, min
   Label L:     0 500              # max
-  Label M:    -1 500              # max, default, min
-  Label S:    -2 500              # max, default
+  Label M:                        # max, default, min
+    step: -1
+    weight: 500
+    muted: yes
+  Label S:                        # max, default
+    step: -2
+    weight: 500
+    muted: yes
 
 # Optional. Italic variants, each based on a style whose face has a
 # real italic. The name becomes a class (.caption), so one word.
@@ -92,14 +108,8 @@ italics:                          # tiers
 # build prints it. The only answer is ok.
 minimum size: ok
 
-# Optional overrides. Each replaces one rule's result.
-lineheight:        # instead of the family's line height; tiers
-  Body M: 1.6                     # max, default, min
-letterspacing:     # instead of 0, in em; tiers
-  Display L: -0.02                # max, default
+# Optional overrides for the whole project. Each replaces one rule's
+# result; overrides for one style go under it in styles.
 numerals: tabular everywhere   # or tabular in data (the default),
                                # or proportional
-muted:             # these use --text-muted, not --text; tiers
-  - Label M                       # max, default, min
-  - Label S                       # max, default
 bold: 600                      # bold emphasis; default 700

@@ -66,8 +66,10 @@ test('reads the two scale lines from a typography project', () => {
       'scale mobile: "16px 1.25"',
       'styles:',
       '  Body M: 0 400',
-      'muted:',
-      '- Label M',
+      '  Label M:',
+      '    step: 0',
+      '    weight: 500',
+      '    muted: yes',
     ].join('\n'),
   );
   assert.deepEqual(t, {
