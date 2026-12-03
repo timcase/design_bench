@@ -2,6 +2,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { converter } from 'culori';
+import { parse } from 'yaml';
 import {
   colorAtStep,
   makeRange,
@@ -15,7 +16,8 @@ import type { Role } from './semantic.ts';
 const toOkhsl = converter('okhsl');
 
 const ROOT = new URL('../', import.meta.url);
-const PALETTE_SUFFIX = '_palette';
+const PALETTE_DIR = new URL('palette/', ROOT);
+const PALETTE_EXT = '.yaml';
 
 export interface BrandColor {
   name: string;
@@ -24,14 +26,15 @@ export interface BrandColor {
   match?: NameMatch;
 }
 
-/** Every `<name>_palette` file in the project root, by name. */
+/** Every `palette/<name>.yaml` file, by name. */
 export function paletteFiles(): { name: string; url: URL }[] {
-  return readdirSync(ROOT)
-    .filter((f) => f.endsWith(PALETTE_SUFFIX))
+  return readdirSync(PALETTE_DIR, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith(PALETTE_EXT))
+    .map((e) => e.name)
     .sort()
     .map((f) => ({
-      name: f.slice(0, -PALETTE_SUFFIX.length),
-      url: new URL(f, ROOT),
+      name: f.slice(0, -PALETTE_EXT.length),
+      url: new URL(f, PALETTE_DIR),
     }));
 }
 
@@ -56,28 +59,42 @@ const STATUS_SCALES = ['red', 'amber', 'green', 'blue'];
 /** Names of the scales the tool generates; brand colors cannot use them. */
 const SCALE_NAMES = [...STATUS.map((s) => s.name), 'neutral'];
 
-/** Reads a palette file. A word after a hex names the color
- * ("#142C48 navy"); unnamed colors get the closest unused name from
- * NAMES. The names `white` and `black` set the two ends every scale runs
- * between ("#FAFAF7 white"); they default to #ffffff and #000000.
- * A line `<role>: <scale>` gives a scale a semantic job
- * ("primary: navy"); add `fixed` to keep its fill in dark mode.
- * `categories: navy fog` sets the category colors by hand. */
+/** Reads a YAML palette file:
+ *
+ *     colors:
+ *       - navy: "#142C48"   # named
+ *       - "#355B7C"         # named automatically from NAMES
+ *     white: "#FAFAF7"      # the two ends every scale runs between;
+ *     black: "#121212"      # #ffffff and #000000 by default
+ *     roles:
+ *       primary: navy       # a semantic job; "navy fixed" keeps the
+ *                           # fill in dark mode
+ *     categories: [navy]    # category colors, set by hand
+ */
 export function readPalette(path: URL): Palette {
   return parsePalette(readFileSync(path, 'utf8'));
 }
 
+const KEYS = ['colors', 'white', 'black', 'roles', 'categories'];
+
 export function parsePalette(text: string): Palette {
-  const found = [
-    ...text.matchAll(/(#[0-9a-f]{6})\b[ \t]*([a-z][\w-]*)?/gi),
-  ].map((m) => ({ name: m[2]?.toLowerCase(), hex: m[1].toLowerCase() }));
-  const end = (name: string) => found.find((c) => c.name === name)?.hex;
-  const brand = found.filter((c) => !RESERVED.includes(c.name ?? ''));
+  const doc: unknown = parse(text) ?? {};
+  if (!isRecord(doc)) throw new Error('a palette must be a YAML mapping');
+  for (const key of Object.keys(doc)) {
+    if (!KEYS.includes(key)) throw new Error(`unknown palette key "${key}"`);
+  }
+  if (!Array.isArray(doc.colors) || doc.colors.length === 0) {
+    throw new Error('a palette needs a "colors" list');
+  }
+  const brand = doc.colors.map(readColor);
 
   const given = brand.flatMap((c) => (c.name ? [c.name] : []));
   for (const name of given) {
     if (SCALE_NAMES.includes(name)) {
       throw new Error(`"${name}" is already the name of a generated scale`);
+    }
+    if (RESERVED.includes(name)) {
+      throw new Error(`"${name}" is a palette key, not a color name`);
     }
     if (given.indexOf(name) !== given.lastIndexOf(name)) {
       throw new Error(`"${name}" names more than one palette color`);
@@ -97,42 +114,90 @@ export function parsePalette(text: string): Palette {
           match: matches[unnamed.indexOf(c)],
         },
   );
+  const scale = scaleLookup(colors);
   return {
     colors,
-    range: makeRange(end('white'), end('black')),
-    ...parseRoles(text, [...colors.map((c) => c.name), ...SCALE_NAMES]),
+    range: makeRange(
+      doc.white === undefined ? undefined : readHex(doc.white, 'white'),
+      doc.black === undefined ? undefined : readHex(doc.black, 'black'),
+    ),
+    roles: readRoles(doc.roles, scale),
+    categories: readCategories(doc.categories, scale),
   };
 }
 
-function parseRoles(
-  text: string,
-  scales: string[],
-): { roles: Role[]; categories?: string[] } {
-  const lines = [...text.matchAll(/^[ \t]*([a-z][\w-]*):(.*)$/gim)];
-  const list = lines.find((m) => m[1].toLowerCase() === 'categories');
-  let categories: string[] | undefined;
-  if (list) {
-    categories = list[2].trim().toLowerCase().split(/\s+/).filter(Boolean);
-    for (const c of categories) {
-      if (STATUS_SCALES.includes(c)) {
-        throw new Error(`"${c}" is a status color; categories cannot use it`);
-      }
-      if (!scales.includes(c)) {
-        throw new Error(`categories use unknown scale "${c}"`);
-      }
-    }
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function readHex(v: unknown, what: string): string {
+  if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) {
+    throw new Error(
+      `${what} must be a quoted hex color like "#142C48", not ${String(v)}`,
+    );
   }
-  const roles = lines.filter((m) => m !== list).map((m) => {
-    const [scale, flag, ...rest] = m[2].trim().toLowerCase().split(/\s+/);
-    if (!scale || rest.length > 0 || (flag && flag !== 'fixed')) {
-      throw new Error(`cannot read role line "${m[0].trim()}"`);
+  return v.toLowerCase();
+}
+
+/** A color entry: `"#355B7C"` or `navy: "#142C48"`. */
+function readColor(entry: unknown): { name?: string; hex: string } {
+  if (typeof entry === 'string') return { hex: readHex(entry, 'a color') };
+  if (isRecord(entry) && Object.keys(entry).length === 1) {
+    const [[name, hex]] = Object.entries(entry);
+    if (!/^[a-z][\w-]*$/i.test(name)) {
+      throw new Error(`cannot use "${name}" as a color name`);
     }
-    if (!scales.includes(scale)) {
-      throw new Error(`role "${m[1]}" uses unknown scale "${scale}"`);
+    return { name: name.toLowerCase(), hex: readHex(hex, name) };
+  }
+  throw new Error(`cannot read color entry ${JSON.stringify(entry)}`);
+}
+
+/** Finds the scale a role or category means: a scale's name, or a brand
+ * color's hex ("#142C48"), which stands for that color's scale whatever
+ * it is named. `what` describes the reference for errors. */
+type ScaleLookup = (ref: string, what: string) => string;
+
+function scaleLookup(colors: BrandColor[]): ScaleLookup {
+  const scales = [...colors.map((c) => c.name), ...SCALE_NAMES];
+  return (ref, what) => {
+    if (ref.startsWith('#')) {
+      const color = colors.find((c) => c.hex === ref);
+      if (!color) throw new Error(`${what} uses "${ref}", not a brand color`);
+      return color.name;
     }
-    return { name: m[1].toLowerCase(), scale, fixed: flag === 'fixed' };
+    if (!scales.includes(ref)) {
+      throw new Error(`${what} uses unknown scale "${ref}"`);
+    }
+    return ref;
+  };
+}
+
+function readRoles(v: unknown, lookup: ScaleLookup): Role[] {
+  if (v === undefined || v === null) return [];
+  if (!isRecord(v)) throw new Error('"roles" must be a mapping');
+  return Object.entries(v).map(([role, value]) => {
+    const [ref, flag, ...rest] = String(value ?? '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/);
+    if (!ref || rest.length > 0 || (flag && flag !== 'fixed')) {
+      throw new Error(`cannot read role "${role}: ${String(value)}"`);
+    }
+    const scale = lookup(ref, `role "${role}"`);
+    return { name: role.toLowerCase(), scale, fixed: flag === 'fixed' };
   });
-  return { roles, categories };
+}
+
+function readCategories(v: unknown, lookup: ScaleLookup): string[] | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!Array.isArray(v)) throw new Error('"categories" must be a list');
+  return v.map((c) => {
+    const scale = lookup(String(c).toLowerCase(), 'categories');
+    if (STATUS_SCALES.includes(scale)) {
+      throw new Error(`"${scale}" is a status color; categories cannot use it`);
+    }
+    return scale;
+  });
 }
 
 /** Token steps, every 5. How many steps apart reach 4.5:1 depends on the

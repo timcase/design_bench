@@ -10,7 +10,8 @@
     "view": "node scripts/build.ts && xdg-open dist/index.html"
   },
   "dependencies": {
-    "culori": "^4.0.2"
+    "culori": "^4.0.2",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",

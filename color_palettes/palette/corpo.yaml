@@ -1,0 +1,10 @@
+# Brand palette
+
+colors:
+  - "#142C48"
+  - denim: "#355B7C"
+  - "#91A9B9"
+  - "#E9F0F3"
+
+roles:
+  primary: denim

@@ -4,10 +4,13 @@
 # heritage colours for categories (avatar initials). The neutral takes
 # copper's hue: a warm graphite that frames photos without tinting them.
 
-#A74C17 copper
-#1F4D3A racing
-#3B5B78 steel
-#A8956B sand
+colors:
+  - copper: "#A74C17"
+  - racing: "#1F4D3A"
+  - steel: "#3B5B78"
+  - sand: "#A8956B"
 
-primary: copper
-categories: copper racing steel sand
+roles:
+  primary: copper
+
+categories: [copper, racing, steel, sand]

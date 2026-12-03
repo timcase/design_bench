@@ -22,41 +22,49 @@ comparison.
 
 ## Input
 
-Any file named `<name>_palette` in this folder is a palette. Every hex
-color in it is a brand color, and its name becomes its token name
-(`--color-navy-60`).
+Each `palette/<name>.yaml` file is a palette. Quote hex values: `#`
+starts a comment in YAML.
 
-A word after a hex names that color. Colors without one are named
-automatically from a list of about 75 plain names (`navy`, `coral`,
-`fog`, `fern` …) in `src/names.ts`: each takes the closest unused name
-by perceived color. Names stay the same when a color is tweaked
-slightly, and never clash with the generated scales (`red`, `green`,
-`amber`, `blue`, `purple`, `neutral`). The build prints the names it
-chose, ready to copy into the palette file to lock them, and warns when
-a name is a weak match for its color.
-
-The names `white` and `black` are reserved: they set the two ends every
-scale runs between instead of adding a brand color. Without them, white
-is `#ffffff` and black `#000000`.
-
-```
+```yaml
 # Corporate brand
-#142C48 navy
-#355B7C
-#FAFAF7 white
-#121212 black
-primary: navy
+colors:
+  - navy: "#142C48"
+  - "#355B7C"
+white: "#FAFAF7"
+black: "#121212"
+roles:
+  primary: navy
+categories: [navy, denim]
 ```
 
-A line `<role>: <scale>` gives a scale a job in the semantic tokens
+`colors` lists the brand colors, in order: the first sets the neutral's
+hue, and categories follow this order unless `categories` says
+otherwise. Each color's name becomes its token name (`--color-navy-60`).
+
+Write a color as `name: "#hex"` to name it, or as a bare `"#hex"`.
+Colors without a name are named automatically from a list of about 75
+plain names (`navy`, `coral`, `fog`, `fern` …) in `src/names.ts`: each
+takes the closest unused name by perceived color. Names stay the same
+when a color is tweaked slightly, and never clash with the generated
+scales (`red`, `green`, `amber`, `blue`, `purple`, `neutral`). The build
+prints the names it chose, ready to paste into the palette file to lock
+them, and warns when a name is a weak match for its color.
+
+`white` and `black` set the two ends every scale runs between. Without
+them, white is `#ffffff` and black `#000000`. They cannot be used as
+color names.
+
+Each entry under `roles` gives a scale a job in the semantic tokens
 (see below). The scale can be a brand color or a generated scale
-(`accent: purple`). Add `fixed` (`primary: navy fixed`) to keep the
+(`accent: purple`). A brand color can also be given by its hex
+(`primary: "#142C48"`), so a role works without naming the color;
+`categories` accept hex values too. Add `fixed` (`primary: navy fixed`) to keep the
 fill and its label the same in dark mode instead of mirroring them.
-`categories: navy fog` sets the category colors (below) by hand; it
-may not list a status scale.
+`categories` sets the category colors (below) by hand; it may not list
+a status scale.
 
 Which color does which job is a brand decision, so the tool never
-guesses it: a palette without role lines gets neutral and status
+guesses it: a palette without `roles` gets neutral and status
 tokens only.
 
 ## Output
@@ -148,7 +156,7 @@ exactly.
 for 3:1 and 4.5:1, so they move out with a softer white or black.
 
 Each role, the status roles `error`, `warning`, `success` and `info`
-plus any role lines in the palette, gets five tokens from its scale:
+plus any `roles` in the palette, gets five tokens from its scale:
 
 - `--<role>`: a fill for buttons and badges: the scale's base color
   when white or black text reaches 4.5:1 on it, else the nearest step

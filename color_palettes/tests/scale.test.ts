@@ -38,9 +38,14 @@ import {
 const toOklab = converter('oklab');
 
 // Every palette file, plus one with a soft white and black.
-const SOFT =
-  '#FF623E\n#27BEB5\n#FAFAF7 white\n#121212 black\n' +
-  'primary: purple fixed\nquiet: neutral\n';
+const SOFT = `
+colors: ["#FF623E", "#27BEB5"]
+white: "#FAFAF7"
+black: "#121212"
+roles: { primary: purple fixed, quiet: neutral }
+`;
+const NAVY = 'colors: [navy: "#142C48"]\n';
+const DENIM = 'colors: [denim: "#355B7C"]\n';
 const palettes: {
   name: string;
   palette: Palette;
@@ -334,21 +339,31 @@ describe('color names', () => {
   });
 
   it('let a name in the palette file win', () => {
-    const p = parsePalette('#142C48 ocean\n#355B7C');
+    const p = parsePalette('colors: [ocean: "#142C48", "#355B7C"]');
     expect(p.colors.map((c) => c.name)).toEqual(['ocean', 'denim']);
     expect(p.colors[0].match).toBeUndefined();
   });
 
   it('skip names already written in the palette file', () => {
-    const p = parsePalette('#142C48\n#355B7C navy');
+    const p = parsePalette('colors: ["#142C48", navy: "#355B7C"]');
     const [first, second] = p.colors.map((c) => c.name);
     expect(second).toBe('navy');
     expect(first).not.toBe('navy');
   });
 
   it('reject a written name that clashes with a generated scale', () => {
-    expect(() => parsePalette('#142C48 blue')).toThrow(/generated scale/);
-    expect(() => parsePalette('#142C48 navy\n#355B7C navy')).toThrow();
+    expect(() => parsePalette('colors: [blue: "#142C48"]')).toThrow(
+      /generated scale/,
+    );
+    expect(() =>
+      parsePalette('colors: [navy: "#142C48", navy: "#355B7C"]'),
+    ).toThrow();
+  });
+
+  it('reject white and black as color names', () => {
+    expect(() => parsePalette('colors: [white: "#FAFAF7"]')).toThrow(
+      /palette key/,
+    );
   });
 
   it('flag a poor match as weak', () => {
@@ -447,13 +462,13 @@ describe('semantic roles', () => {
   });
 
   it('rejects role lines it cannot use', () => {
-    expect(() => parsePalette('#142C48 navy\nprimary: teal')).toThrow(
+    expect(() => parsePalette(NAVY + 'roles: { primary: teal }')).toThrow(
       /unknown scale/,
     );
-    expect(() => parsePalette('#142C48 navy\nprimary: navy bold')).toThrow(
+    expect(() => parsePalette(NAVY + 'roles: { primary: navy bold }')).toThrow(
       /cannot read/,
     );
-    const p = parsePalette('#142C48 navy\ntext: navy');
+    const p = parsePalette(NAVY + 'roles: { text: navy }');
     expect(() => semanticTokens(p, primitivesOf(p).bases)).toThrow(
       /already a semantic token/,
     );
@@ -484,12 +499,14 @@ describe.each(palettes)('$name categories', ({ palette }) => {
 
 describe('category overrides', () => {
   it('uses a categories line as given', () => {
-    const p = parsePalette('#142C48 navy\n#91A9B9 fog\ncategories: fog navy');
+    const p = parsePalette(
+      'colors: [navy: "#142C48", fog: "#91A9B9"]\ncategories: [fog, navy]',
+    );
     expect(paletteCategories(p)).toEqual(['fog', 'navy']);
   });
 
   it('refuses status scales', () => {
-    expect(() => parsePalette('#142C48 navy\ncategories: navy amber')).toThrow(
+    expect(() => parsePalette(NAVY + 'categories: [navy, amber]')).toThrow(
       /status color/,
     );
   });
@@ -504,7 +521,7 @@ describe('links and disabled text', () => {
     tokens.find((x) => x.name === name)!;
 
   it('colors links like primary text when there is a primary', () => {
-    const tokens = tokensFor('#355B7C denim\nprimary: denim');
+    const tokens = tokensFor(DENIM + 'roles: { primary: denim }');
     expect(t(tokens, 'link')).toMatchObject({
       light: t(tokens, 'primary-text').light,
       dark: t(tokens, 'primary-text').dark,
@@ -513,15 +530,63 @@ describe('links and disabled text', () => {
   });
 
   it('colors links like body text without a primary', () => {
-    const tokens = tokensFor('#355B7C denim');
+    const tokens = tokensFor(DENIM);
     expect(t(tokens, 'link').light).toBe(t(tokens, 'text').light);
   });
 
   it('keeps disabled text lighter than muted text', () => {
-    const tokens = tokensFor('#355B7C denim');
+    const tokens = tokensFor(DENIM);
     const step = (ref: string) => Number(ref.split('-').at(-1));
     expect(step(t(tokens, 'text-disabled').light)).toBeLessThan(
       step(t(tokens, 'text-muted').light),
+    );
+  });
+});
+
+describe('palette files', () => {
+  it('need a colors list', () => {
+    expect(() => parsePalette('roles: { primary: navy }')).toThrow(
+      /"colors" list/,
+    );
+  });
+
+  it('reject keys they do not know', () => {
+    expect(() => parsePalette(NAVY + 'primary: navy')).toThrow(
+      /unknown palette key "primary"/,
+    );
+  });
+
+  it('reject an unquoted hex, which YAML reads as a comment', () => {
+    expect(() => parsePalette('colors:\n  - navy: #142C48')).toThrow(
+      /quoted hex/,
+    );
+  });
+
+  it('read white and black as the ends of every scale', () => {
+    const p = parsePalette(NAVY + 'white: "#FAFAF7"');
+    expect(p.range.white).toBe('#fafaf7');
+    expect(p.range.black).toBe('#000000');
+  });
+});
+
+describe('references by hex', () => {
+  it('let a role name a brand color by its hex', () => {
+    const p = parsePalette(
+      'colors: ["#C44E0A"]\nroles: { primary: "#C44E0A fixed" }',
+    );
+    expect(p.roles).toEqual([
+      { name: 'primary', scale: p.colors[0].name, fixed: true },
+    ]);
+  });
+
+  it('let categories name brand colors by hex, in any case', () => {
+    const p = parsePalette(NAVY + 'categories: ["#142c48"]');
+    expect(paletteCategories(p)).toEqual(['navy']);
+  });
+
+  it('reject a hex that is not a brand color', () => {
+    expect(() => parsePalette(NAVY + 'roles: { primary: "#000000" }')).toThrow(
+      /not a brand color/,
     );
   });
 });

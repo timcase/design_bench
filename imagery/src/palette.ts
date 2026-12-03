@@ -12,6 +12,9 @@ export interface Palette {
   resolve(token: string, mode: Mode): string;
 }
 
+/** The scale behind --primary, from its light-mode step. */
+const PRIMARY = /--primary:\s*light-dark\(var\(--color-([\w-]+?)-\d+\)/;
+
 /** Splits "a, b" at its top-level comma (inside light-dark()). */
 function sides(args: string): [string, string] {
   let depth = 0;
@@ -30,13 +33,11 @@ export function readPalette(name: string, paletteDir: URL): Palette {
   const dist = new URL(`dist/${name}/`, paletteDir);
   let tokens: string;
   let semantic: string;
-  let source: string;
   try {
     tokens = readFileSync(new URL('tokens.css', dist), 'utf8');
     semantic = readFileSync(new URL('semantic.css', dist), 'utf8');
-    source = readFileSync(new URL(`${name}_palette`, paletteDir), 'utf8');
   } catch {
-    throw new Error(`no palette ${name} (build ${name}_palette first)`);
+    throw new Error(`no palette ${name} (build it in color_palettes first)`);
   }
 
   const values = new Map<string, string>();
@@ -54,7 +55,7 @@ export function readPalette(name: string, paletteDir: URL): Palette {
     ...brandCss.matchAll(/--color-([\w]+)-base:\s*var\(--color-\1-(\d+)\)/g),
   ].map((m) => ({ name: m[1], step: Number(m[2]) }));
 
-  const primary = /^primary:\s*(\S+)/m.exec(source)?.[1] ?? brand[0]?.name;
+  const primary = PRIMARY.exec(semantic)?.[1] ?? brand[0]?.name;
 
   function resolve(token: string, mode: Mode): string {
     let v = values.get(token);

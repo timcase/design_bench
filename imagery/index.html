@@ -490,7 +490,7 @@
 
   /** Brand colour names: primary and darkest, for the comparisons. */
   async function colours(name) {
-    const src = await text(`../color_palettes/${name}_palette`);
+    const sem = await text(`../color_palettes/dist/${name}/semantic.css`);
     const css = await text(`../color_palettes/dist/${name}/tokens.css`);
     const brand = [...css.matchAll(
       /--color-(\w+)-base:\s*var\(--color-\1-(\d+)\)/g)]
@@ -498,7 +498,8 @@
     const brandOnly = brand.filter(([n]) => !['red', 'green', 'amber',
       'blue', 'purple', 'neutral'].includes(n));
     const darkest = brandOnly.reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-    const primary = /^primary:\s*(\S+)/m.exec(src)?.[1] ?? brand[0][0];
+    const primary = /--primary:\s*light-dark\(var\(--color-([\w-]+?)-\d+\)/
+      .exec(sem)?.[1] ?? brand[0][0];
     return { primary, darkest };
   }
 
