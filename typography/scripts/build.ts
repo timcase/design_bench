@@ -1,4 +1,4 @@
-// Builds dist/<name>/ for every <name>_typography file, or only the
+// Builds dist/<name>/ for every <name>.yaml file, or only the
 // names given as arguments, and writes dist/index.html.
 //
 //   npm run build
@@ -23,7 +23,7 @@ let failed = false;
 for (const name of only) {
   if (!all.some((f) => f.name === name)) {
     failed = true;
-    console.error(`no project named ${name} (no ${name}_typography file)`);
+    console.error(`no project named ${name} (no ${name}.yaml file)`);
   }
 }
 for (const file of chosen) {

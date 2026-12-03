@@ -11,7 +11,7 @@ function setup() {
   const root = mkdtempSync(join(tmpdir(), 'sizing-'));
   mkdirSync(join(root, 'typography'));
   writeFileSync(
-    join(root, 'typography', 'kids_typography'),
+    join(root, 'typography', 'kids.yaml'),
     'scale: 18px 1.5\nscale mobile: 16px 1.25\n',
   );
   return {
@@ -35,5 +35,5 @@ test('writes dist/<name>/tokens.css from the typography body size', () => {
 test('a missing typography project is a clear error', () => {
   const { opts } = setup();
   const p = parseProject('game', 'typography: nope');
-  assert.throws(() => buildProject(p, opts), /no nope_typography file/);
+  assert.throws(() => buildProject(p, opts), /no nope.yaml file/);
 });

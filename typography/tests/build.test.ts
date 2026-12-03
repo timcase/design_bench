@@ -6,18 +6,20 @@ import { describe, expect, it } from 'vitest';
 import { buildProject } from '../src/build.ts';
 import { parseProject } from '../src/project.ts';
 
-const INTER_ONLY = `face: Inter
+const INTER_ONLY = `faces:
+  Inter:
+    fallback: neo-grotesque
 monospace: none
-fallback Inter: neo-grotesque
 scale: 16px 1.2
 scale mobile: 16px 1.125
 steps: -2 +3
 tier: minimum
-style Headline L: +3 700
-style Headline M: +2 600
-style Body M: 0 400
-style Body S: -1 400
-style Label M: 0 500
+styles:
+  Headline L: +3 700
+  Headline M: +2 600
+  Body M: 0 400
+  Body S: -1 400
+  Label M: 0 500
 minimum size: ok
 `;
 

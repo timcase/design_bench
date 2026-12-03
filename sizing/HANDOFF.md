@@ -48,7 +48,7 @@ From the typography and spacing tools:
 - TypeScript run directly by Node (v26), no build step. Spacing uses
   `node --test` and has no dependencies; typography uses vitest.
 - Read values from other tools' project files (e.g. spacing reads
-  `scale:` and `scale mobile:` from `../typography/<name>_typography`)
+  `scale:` and `scale mobile:` from `../typography/<name>.yaml`)
   instead of copying them, so they can't drift apart.
 - Fluid values run from a 360px to a 1240px screen with `clamp()` in
   `vw` (the Utopia method).

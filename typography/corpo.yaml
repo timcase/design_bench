@@ -1,0 +1,37 @@
+# Corpo: project management for a financial firm's brokers
+palette: corpo
+
+faces:
+  Inter:
+    fallback: neo-grotesque
+monospace:
+  Space Mono:
+    fallback: monospace-code
+
+scale: 16px 1.2
+scale mobile: 16px 1.125
+steps: -2 +7
+
+tier: maximum
+styles:            # step weight
+  Display L:  +7 400
+  Display M:  +6 400
+  Display S:  +5 400
+  Headline L: +4 400
+  Headline M: +3 400
+  Headline S: +2 400
+  Title L:    +2 500
+  Title M:    +1 500
+  Title S:     0 500
+  Body L:     +1 400
+  Body M:      0 400
+  Body S:     -1 400
+  Label L:     0 500
+  Label M:    -1 500
+  Label S:    -2 500
+
+minimum size: ok
+
+# Overrides
+muted: [Label M, Label S]
+numerals: tabular everywhere

@@ -61,7 +61,7 @@ export class MissingDecisionError extends Error {
   missing: string[];
   constructor(project: string, missing: string[]) {
     super(
-      `${project}_typography is missing decisions:\n` +
+      `${project}.yaml is missing decisions:\n` +
         missing.map((m) => `  - ${m}`).join('\n'),
     );
     this.missing = missing;
@@ -69,6 +69,11 @@ export class MissingDecisionError extends Error {
 }
 
 const DEFAULT_BOLD = 700;
+
+/** Where a face's settings sit in the project file. */
+function faceKey(p: Project, face: string): string {
+  return `${face === p.monospace ? 'monospace' : 'faces'}.${face}`;
+}
 
 /** The weights a face can provide, as a description and a test. */
 function weightRange(f: FontFacts): {
@@ -96,8 +101,8 @@ export function resolveSystem(
     if (ok === undefined) missing.push(what);
   };
 
-  if (p.faces.length === 0) missing.push('face: (at least one)');
-  need(p.monospace, 'monospace: (a family or none)');
+  if (p.faces.length === 0) missing.push('faces: (at least one)');
+  need(p.monospace, 'monospace: (a face or none)');
   need(p.scale, 'scale: <base>px <ratio>');
   need(p.mobile, 'scale mobile: <base>px <ratio>');
   need(p.steps, 'steps: <lowest> <highest>');
@@ -107,7 +112,7 @@ export function resolveSystem(
   const allFaces = p.monospace ? [...p.faces, p.monospace] : [...p.faces];
   for (const face of allFaces) {
     if (!facts.has(face)) missing.push(`font facts for "${face}"`);
-    need(p.fallback[face], `fallback ${face}: <category>`);
+    need(p.fallback[face], `${faceKey(p, face)}.fallback: <category>`);
   }
 
   // Which face each family uses.
@@ -122,14 +127,14 @@ export function resolveSystem(
   const beforeStyles = missing.length;
   for (const [fam, face] of Object.entries(p.family)) {
     if (face !== undefined && !p.faces.includes(face)) {
-      missing.push(`family ${fam}: "${face}" is not one of the faces`);
+      missing.push(`families.${fam}: "${face}" is not one of the faces`);
     }
   }
   if (p.faces.length > 1) {
     const families = [...new Set(tierStyles.map(familyOf))];
     for (const fam of families) {
       const face = p.family[fam];
-      if (face === undefined) missing.push(`family ${fam}: <face>`);
+      if (face === undefined) missing.push(`families.${fam}: <face>`);
     }
   }
 
@@ -138,17 +143,17 @@ export function resolveSystem(
   if (p.tier) {
     for (const name of Object.keys(p.styles) as StyleName[]) {
       if (!tierStyles.includes(name)) {
-        missing.push(`style ${name}: not in the ${p.tier} tier`);
+        missing.push(`styles.${name}: not in the ${p.tier} tier`);
       }
     }
     for (const name of tierStyles) {
       const s = p.styles[name];
       if (!s) {
-        missing.push(`style ${name}: <step> <weight>`);
+        missing.push(`styles.${name}: <step> <weight>`);
         continue;
       }
       if (p.steps && (s.step < p.steps.low || s.step > p.steps.high)) {
-        missing.push(`style ${name}: step ${s.step} is outside the scale`);
+        missing.push(`styles.${name}: step ${s.step} is outside the scale`);
       }
       const face = faceOf(name);
       const f = face && facts.get(face);
@@ -156,7 +161,7 @@ export function resolveSystem(
       const range = weightRange(f);
       if (!range.has(s.weight)) {
         missing.push(
-          `style ${name}: ${face} has no weight ${s.weight} ` +
+          `styles.${name}: ${face} has no weight ${s.weight} ` +
             `(${face} weights: ${range.text})`,
         );
       }
@@ -206,7 +211,7 @@ export function resolveSystem(
     if (variable && weights.size > 0 && weights.size <= 2) {
       const answer = p.static[family];
       if (answer === undefined && stylesComplete) {
-        missing.push(`static ${family}: yes or no`);
+        missing.push(`${faceKey(p, family)}.static: yes or no`);
       }
       isStatic = answer ?? false;
     }
@@ -214,7 +219,7 @@ export function resolveSystem(
     if (!f.italic) {
       const answer = p.fakeItalic[family];
       if (answer === undefined && used.length > 0 && stylesComplete) {
-        missing.push(`fake italic ${family}: allowed or blocked`);
+        missing.push(`${faceKey(p, family)}.fake italic: allowed or blocked`);
       }
       italic = answer ?? 'allowed';
     }
@@ -266,13 +271,13 @@ export function resolveSystem(
   for (const v of variants) {
     const base = styles.find((s) => s.name === v.base);
     if (!base) {
-      missing.push(`italic ${v.name}: ${v.base} is not one of the styles`);
+      missing.push(`italics.${v.name}: ${v.base} is not one of the styles`);
       continue;
     }
     const face = faces.find((f) => f.family === base.face);
     if (face?.italic === 'blocked') {
       missing.push(
-        `italic ${v.name}: ${v.base} uses ${base.face}, which has no ` +
+        `italics.${v.name}: ${v.base} uses ${base.face}, which has no ` +
           'italic and fake italics are blocked',
       );
     }

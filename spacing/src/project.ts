@@ -107,10 +107,21 @@ export function parseProject(name: string, text: string): Project {
   return { name, typography, density, ratio, ratioMobile };
 }
 
-/** The "scale" and "scale mobile" lines of a <name>_typography file. */
+/** A typography project file with only its top-level lines: nested YAML
+ * (faces, styles …) blanked out, keeping line numbers, and quotes
+ * dropped from values. */
+function topLevel(text: string): string {
+  return text
+    .split('\n')
+    .map((l) => (/^[\s-]/.test(l) ? '' : l))
+    .map((l) => l.replace(/:\s*(["'])(.*)\1\s*$/, ': $2'))
+    .join('\n');
+}
+
+/** The "scale" and "scale mobile" lines of a typography <name>.yaml file. */
 export function parseTypeScale(text: string): TypeScale {
   const found: Partial<TypeScale> = {};
-  for (const l of lines(text)) {
+  for (const l of lines(topLevel(text))) {
     if (l.key !== 'scale' && l.key !== 'scale mobile') continue;
     const parts = l.value.split(/\s+/);
     if (parts.length !== 2) {

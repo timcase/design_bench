@@ -59,10 +59,15 @@ test('unknown keys and bad numbers are errors with line numbers', () => {
 test('reads the two scale lines from a typography project', () => {
   const t = parseTypeScale(
     [
-      'face: Inter',
+      'faces:',
+      '  Inter:',
+      '    fallback: neo-grotesque',
       'scale: 18px 1.5',
-      'scale mobile: 16px 1.25',
-      'style Body M: 0 400',
+      'scale mobile: "16px 1.25"',
+      'styles:',
+      '  Body M: 0 400',
+      'muted:',
+      '- Label M',
     ].join('\n'),
   );
   assert.deepEqual(t, {

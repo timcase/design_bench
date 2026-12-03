@@ -1,0 +1,29 @@
+# Automotive blog
+faces:
+  Roboto Slab:
+    fallback: slab-serif
+    static: yes
+    fake italic: blocked
+  Open Sans:
+    fallback: neo-grotesque
+    static: yes
+monospace: none
+
+scale: 18px 1.333
+scale mobile: 16px 1.25
+steps: -2 +5
+
+tier: minimum
+families:
+  Headline: Roboto Slab
+  Body: Open Sans
+  Label: Open Sans
+
+styles:            # step weight
+  Headline L: +5 800
+  Headline M: +2 700
+  Body M:      0 400
+  Body S:     -1 400
+  Label M:    -1 400
+
+minimum size: ok

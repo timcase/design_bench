@@ -28,62 +28,76 @@ Projects that name a palette load its CSS from
 
 ## Input
 
-Any file named `<name>_typography` in this folder is a project. Lines
-are `key: value`; `#` starts a comment.
+Each `<name>.yaml` file in this folder is a project. `#` starts a
+comment.
 
-```
+```yaml
 palette: playground
-face: Bricolage Grotesque
-face: Inter
+
+faces:
+  Bricolage Grotesque:
+    fallback: rounded-sans
+    static: yes
+    fake italic: blocked
+  Inter:
+    fallback: neo-grotesque
 monospace: none
-fallback Bricolage Grotesque: rounded-sans
-fallback Inter: neo-grotesque
+
 scale: 18px 1.5
 scale mobile: 16px 1.25
 steps: -1 +5
+
 tier: default
-family Display: Bricolage Grotesque
-family Body: Inter
-style Display L: +5 700
-style Body M: 0 400
+families:
+  Display: Bricolage Grotesque
+  Body: Inter
+styles:            # step weight
+  Display L: +5 700
+  Body M:     0 400
+italics:
+  Caption: Body M
+
 minimum size: ok
-static Bricolage Grotesque: yes
-fake italic Bricolage Grotesque: blocked
 ```
 
 The tool never guesses a project decision: if one is missing, the build
-stops and lists everything that is.
+stops and lists everything that is, by where it goes in the file
+(`styles.Label S: <step> <weight>`). Unknown keys are errors.
 
 | Key | Decision |
 |---|---|
-| `face:` | A typeface, as named on Google Fonts; one line per face |
-| `monospace:` | A monospace face for code, or `none` |
-| `fallback <face>:` | The face's Modern Font Stacks category |
+| `faces:` | The typefaces, as named on Google Fonts, in order |
+| `monospace:` | A monospace face for code, set up like a face, or `none` |
 | `scale:` | Desktop base size and ratio (at 1240px) |
 | `scale mobile:` | Mobile base size and ratio (at 360px) |
 | `steps:` | Lowest and highest step of the scale |
 | `tier:` | `minimum` (5 styles), `default` (9) or `maximum` (15) |
-| `family <Family>:` | Which face a family uses, with two or more faces |
-| `style <Style>:` | Step and weight, for every style in the tier |
-| `italic <Variant>:` | An italic variant (caption, quote) of a style |
+| `families:` | Which face each family uses, with two or more faces |
+| `styles:` | Step and weight, for every style in the tier |
+| `italics:` | Italic variants (caption, quote), each based on a style |
 | `minimum size: ok` | Confirms the smallest size the styles use |
 | `palette:` | Optional; without it pages use neutral colors |
 
-Some fonts trigger a check the file must answer:
+Under each face (and the monospace face):
 
-- `static <face>: yes|no` when a variable face uses one or two weights.
-- `fake italic <face>: allowed|blocked` when a face used by a style
-  has no italic.
+| Key | Decision |
+|---|---|
+| `fallback:` | The face's Modern Font Stacks category |
+| `static: yes\|no` | Asked when a variable face uses one or two weights |
+| `fake italic: allowed\|blocked` | Asked when a face in use has no italic |
 
 Overrides replace one rule's result:
 
 | Key | Replaces |
 |---|---|
-| `lineheight <Style>: 1.6` | The family line height |
-| `letterspacing <Style>: -0.02` | Letter spacing 0 (in em) |
+| `lineheight: { Body M: 1.6 }` | The family line height |
+| `letterspacing: { Display L: -0.02 }` | Letter spacing 0 (in em) |
 | `numerals: tabular everywhere` | Tabular figures only in tables |
-| `muted: Label M, Label S` | `--text` for every style |
+| `muted: [Label M, Label S]` | `--text` for every style |
 | `bold: 600` | Bold emphasis at 700 |
+
+Keep `scale:` and `scale mobile:` as top-level, one-line keys: sizing,
+spacing and radius read them from these files directly.
 
 `roles.md` defines the families, sizes and tiers.
 

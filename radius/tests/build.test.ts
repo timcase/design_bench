@@ -11,7 +11,7 @@ function setup() {
   const root = mkdtempSync(join(tmpdir(), 'radius-'));
   for (const d of ['typography', 'sizing']) mkdirSync(join(root, d));
   writeFileSync(
-    join(root, 'typography', 'kids_typography'),
+    join(root, 'typography', 'kids.yaml'),
     'scale: 18px 1.5\nscale mobile: 16px 1.25\n',
   );
   writeFileSync(

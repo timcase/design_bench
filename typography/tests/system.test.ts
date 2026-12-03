@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { parseProject } from '../src/project.ts';
 import { MissingDecisionError, resolveSystem } from '../src/system.ts';
-import { ECO, ECO_FACTS, facts } from './helpers.ts';
+import { ECO, ECO_FACTS, edit, facts } from './helpers.ts';
 
 const eco = (text = ECO) => parseProject('eco_critter', text);
-const without = (key: string) =>
-  ECO.split('\n')
-    .filter((l) => !l.startsWith(key))
-    .join('\n');
+/** ECO without the keys at these paths (`styles.Label S`). */
+const without = (...paths: string[]) =>
+  edit(ECO, (doc) => {
+    for (const path of paths) {
+      const keys = path.split('.');
+      const last = keys.pop()!;
+      delete keys.reduce((o, k) => o[k], doc)[last];
+    }
+  });
 
 /** The problems resolveSystem reports for a project. */
 function problems(text: string, f = ECO_FACTS): string[] {
@@ -59,31 +64,31 @@ describe('resolveSystem on Eco-Critter', () => {
 
 describe('missing decisions', () => {
   it('asks for the static check when a face uses two weights', () => {
-    expect(problems(without('static Bricolage'))).toEqual([
-      expect.stringContaining('static Bricolage Grotesque'),
+    expect(problems(without('faces.Bricolage Grotesque.static'))).toEqual([
+      expect.stringContaining('faces.Bricolage Grotesque.static'),
     ]);
   });
 
   it('asks for the fake italic check for a face without italics', () => {
-    expect(problems(without('fake italic'))).toEqual([
-      expect.stringContaining('fake italic Bricolage Grotesque'),
+    expect(problems(without('faces.Bricolage Grotesque.fake italic'))).toEqual([
+      expect.stringContaining('faces.Bricolage Grotesque.fake italic'),
     ]);
   });
 
   it('asks for every style in the tier', () => {
-    expect(problems(without('style Label S'))).toEqual([
-      expect.stringContaining('style Label S'),
+    expect(problems(without('styles.Label S'))).toEqual([
+      expect.stringContaining('styles.Label S'),
     ]);
   });
 
   it('rejects a style outside the tier', () => {
-    expect(problems(ECO + 'style Title M: 1 500\n')).toEqual([
-      expect.stringContaining('Title M'),
-    ]);
+    expect(problems(edit(ECO, (d) => (d.styles['Title M'] = '1 500')))).toEqual(
+      [expect.stringContaining('Title M')],
+    );
   });
 
   it('rejects an italic variant whose face cannot render italics', () => {
-    expect(problems(ECO + 'italic Caption: Headline S\n')).toEqual([
+    expect(problems(ECO + 'italics: { Caption: Headline S }\n')).toEqual([
       expect.stringContaining('Caption'),
     ]);
   });
@@ -95,24 +100,20 @@ describe('missing decisions', () => {
   });
 
   it('asks which face a family uses when there are two faces', () => {
-    expect(problems(without('family Body'))).toEqual([
-      expect.stringContaining('family Body'),
+    expect(problems(without('families.Body'))).toEqual([
+      expect.stringContaining('families.Body'),
     ]);
   });
 
   it('reports every missing decision at once', () => {
-    const text = without('minimum size')
-      .split('\n')
-      .filter((l) => !l.startsWith('tier'))
-      .join('\n');
+    const text = without('minimum size', 'tier');
     expect(problems(text).length).toBeGreaterThanOrEqual(2);
   });
 
   it('rejects two faces in the same fallback category', () => {
-    const text = ECO.replace(
-      'fallback Bricolage Grotesque: rounded-sans',
-      'fallback Bricolage Grotesque: neo-grotesque',
-    );
+    const text = edit(ECO, (d) => {
+      d.faces['Bricolage Grotesque'].fallback = 'neo-grotesque';
+    });
     expect(problems(text)).toEqual([
       expect.stringMatching(/Bricolage Grotesque.*Inter|Inter.*Bricolage/),
     ]);
@@ -124,7 +125,7 @@ describe('missing decisions', () => {
       'Inter',
       facts('Inter', { axes: { wght: { min: 300, max: 800 } }, italic: true }),
     );
-    const text = ECO.replace('style Body M: 0 400', 'style Body M: 0 900');
+    const text = edit(ECO, (d) => (d.styles['Body M'] = '0 900'));
     expect(problems(text, f)).toEqual([
       expect.stringMatching(/Body M.*Inter.*300.*800/),
     ]);
@@ -132,18 +133,20 @@ describe('missing decisions', () => {
 });
 
 describe('review fixes', () => {
-  const ONE_FACE = `face: Inter
+  const ONE_FACE = `faces:
+  Inter:
+    fallback: neo-grotesque
 monospace: none
-fallback Inter: neo-grotesque
 scale: 16px 1.2
 scale mobile: 16px 1.125
 steps: -2 +3
 tier: minimum
-style Headline L: +3 700
-style Headline M: +2 600
-style Body M: 0 400
-style Body S: -1 400
-style Label M: 0 500
+styles:
+  Headline L: +3 700
+  Headline M: +2 600
+  Body M: 0 400
+  Body S: -1 400
+  Label M: 0 500
 minimum size: ok
 `;
   const oneFace = (extra: string) => {
@@ -168,25 +171,22 @@ minimum size: ok
   });
 
   it('reports font checks alongside unrelated missing decisions', () => {
-    const text = without('minimum size')
-      .split('\n')
-      .filter((l) => !l.startsWith('static Bricolage'))
-      .join('\n');
+    const text = without('minimum size', 'faces.Bricolage Grotesque.static');
     expect(problems(text)).toEqual([
       expect.stringContaining('minimum size'),
-      expect.stringContaining('static Bricolage Grotesque'),
+      expect.stringContaining('faces.Bricolage Grotesque.static'),
     ]);
   });
 
   it('rejects a family line naming an unknown face with one face', () => {
-    expect(oneFace('family Body: Intr\n')).toEqual([
-      expect.stringContaining('family Body'),
+    expect(oneFace('families: { Body: Intr }\n')).toEqual([
+      expect.stringContaining('families.Body'),
     ]);
   });
 
   it('keeps the only face as the body face', () => {
-    expect(oneFace('family Body: Space Mono\n')).toEqual([
-      expect.stringContaining('family Body'),
+    expect(oneFace('families: { Body: Space Mono }\n')).toEqual([
+      expect.stringContaining('families.Body'),
     ]);
   });
 });

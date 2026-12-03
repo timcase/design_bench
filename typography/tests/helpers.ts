@@ -1,42 +1,51 @@
 // Shared test inputs.
 
+import { parse, stringify } from 'yaml';
 import type { FontFacts } from '../src/fonts.ts';
 
 export const ECO = `# Eco-Critter Chronicles
 palette: playground
 
-face: Bricolage Grotesque
-face: Inter
+faces:
+  Bricolage Grotesque:
+    fallback: rounded-sans
+    static: no
+    fake italic: blocked
+  Inter:
+    fallback: neo-grotesque
 monospace: none
-fallback Bricolage Grotesque: rounded-sans
-fallback Inter: neo-grotesque
 
 scale: 18px 1.5
 scale mobile: 16px 1.25
 steps: -1 +5
 
 tier: default
-family Display: Bricolage Grotesque
-family Headline: Bricolage Grotesque
-family Body: Inter
-family Label: Inter
+families:
+  Display: Bricolage Grotesque
+  Headline: Bricolage Grotesque
+  Body: Inter
+  Label: Inter
 
-style Display L: +5 700
-style Display M: +4 700
-style Headline L: +3 400
-style Headline M: +2 400
-style Headline S: +1 400
-style Body M: 0 400
-style Body S: -1 400
-style Label M: 0 500
-style Label S: -1 500
+styles:
+  Display L: +5 700
+  Display M: +4 700
+  Headline L: +3 400
+  Headline M: +2 400
+  Headline S: +1 400
+  Body M: 0 400
+  Body S: -1 400
+  Label M: 0 500
+  Label S: -1 500
 
 minimum size: ok
-
-# Font-triggered checks
-static Bricolage Grotesque: no
-fake italic Bricolage Grotesque: blocked
 `;
+
+/** A copy of a project file with its parsed fields changed. */
+export function edit(text: string, change: (doc: any) => void): string {
+  const doc = parse(text);
+  change(doc);
+  return stringify(doc);
+}
 
 const METRICS = {
   unitsPerEm: 2048,
@@ -85,27 +94,30 @@ export const ECO_FACTS = new Map([
 ]);
 
 export const AUTO = `# Automotive blog
-face: Roboto Slab
-face: Open Sans
+faces:
+  Roboto Slab:
+    fallback: slab-serif
+    static: yes
+    fake italic: blocked
+  Open Sans:
+    fallback: neo-grotesque
+    static: yes
 monospace: none
-fallback Roboto Slab: slab-serif
-fallback Open Sans: neo-grotesque
 scale: 18px 1.333
 scale mobile: 16px 1.25
 steps: -2 +5
 tier: minimum
-family Headline: Roboto Slab
-family Body: Open Sans
-family Label: Open Sans
-style Headline L: +5 800
-style Headline M: +2 700
-style Body M: 0 400
-style Body S: -1 400
-style Label M: -1 400
+families:
+  Headline: Roboto Slab
+  Body: Open Sans
+  Label: Open Sans
+styles:
+  Headline L: +5 800
+  Headline M: +2 700
+  Body M: 0 400
+  Body S: -1 400
+  Label M: -1 400
 minimum size: ok
-static Roboto Slab: yes
-static Open Sans: yes
-fake italic Roboto Slab: blocked
 `;
 
 export const AUTO_FACTS = new Map([

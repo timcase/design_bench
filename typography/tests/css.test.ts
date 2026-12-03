@@ -8,13 +8,12 @@ import {
 } from '../src/css.ts';
 import { parseProject } from '../src/project.ts';
 import { resolveSystem } from '../src/system.ts';
-import { ECO, ECO_FACTS } from './helpers.ts';
+import { ECO, ECO_FACTS, edit } from './helpers.ts';
 
-const text =
-  ECO.replace(
-    'static Bricolage Grotesque: no',
-    'static Bricolage Grotesque: yes',
-  ) + 'italic Caption: Body M\n';
+const text = edit(ECO, (d) => {
+  d.faces['Bricolage Grotesque'].static = 'yes';
+  d.italics = { Caption: 'Body M' };
+});
 const s = resolveSystem(parseProject('eco_critter', text), ECO_FACTS);
 const tokens = emitTokensCss(s);
 const semantic = emitSemanticCss(s);

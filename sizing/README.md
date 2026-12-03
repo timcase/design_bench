@@ -7,7 +7,7 @@ why the rest is decided for you: `sizing_decisions.md`.
 
 One `<name>_sizing` file per project:
 
-    typography: corpo     # reads ../typography/corpo_typography
+    typography: corpo     # reads ../typography/corpo.yaml
     target: small         # small, medium or large, or 24px to 80px
     page: full            # narrow, medium or full
 

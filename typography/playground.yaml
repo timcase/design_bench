@@ -1,0 +1,39 @@
+# Playground: Eco-Critter Chronicles, an exploration app for kids aged 7 to 11
+palette: playground
+
+faces:
+  Bricolage Grotesque:
+    fallback: rounded-sans
+    static: yes
+    fake italic: blocked
+  Inter:
+    fallback: neo-grotesque
+monospace: none
+
+scale: 18px 1.5
+scale mobile: 16px 1.25
+steps: -1 +5
+
+tier: default
+families:
+  Display: Bricolage Grotesque
+  Headline: Bricolage Grotesque
+  Body: Inter
+  Label: Inter
+
+styles:            # step weight
+  Display L:  +5 700
+  Display M:  +4 700
+  Headline L: +3 400
+  Headline M: +2 400
+  Headline S: +1 400
+  Body M:      0 400
+  Body S:     -1 400
+  Label M:     0 500
+  Label S:    -1 500
+
+italics:
+  Caption: Body M
+  Quote: Body M
+
+minimum size: ok

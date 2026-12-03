@@ -14,7 +14,7 @@ folder to use it (it loads fonts from `../typography/dist`).
 
 `<name>_spacing`, one `key: value` per line, `#` for comments:
 
-    typography: corpo     # reads ../typography/corpo_typography
+    typography: corpo     # reads ../typography/corpo.yaml
     density: default      # compact, default, comfortable, spacious,
                           # or a number from 0.75 to 1.5
     ratio: 1.44           # optional override at 1240px

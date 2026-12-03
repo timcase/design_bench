@@ -14,7 +14,8 @@
     "@capsizecss/metrics": "^4.5.0",
     "@capsizecss/unpack": "^4.0.1",
     "fontkit": "^3.0.0",
-    "subset-font": "^2.9.0"
+    "subset-font": "^2.9.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/fontkit": "^2.0.9",

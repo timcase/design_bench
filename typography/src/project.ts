@@ -1,7 +1,8 @@
-// Reads a <project>_typography file. Checks syntax only: whether every
+// Reads a <project>.yaml file. Checks syntax only: whether every
 // decision the project needs is present is checked by resolveSystem.
 
 import { readdirSync } from 'node:fs';
+import { parse } from 'yaml';
 import {
   FAMILIES,
   isStyleName,
@@ -37,10 +38,11 @@ export interface Project {
 }
 
 export class ProjectError extends Error {
-  line: number;
-  constructor(message: string, line: number) {
-    super(`line ${line}: ${message}`);
-    this.line = line;
+  /** Where in the file, as keys from the top (`styles.Body M`). */
+  path: string;
+  constructor(message: string, path: string) {
+    super(path ? `${path}: ${message}` : message);
+    this.path = path;
   }
 }
 
@@ -50,7 +52,55 @@ const NUMERALS = {
   'tabular in data': 'data',
   proportional: 'proportional',
 } as const;
+const KEYS = [
+  'palette',
+  'faces',
+  'monospace',
+  'scale',
+  'scale mobile',
+  'steps',
+  'tier',
+  'families',
+  'styles',
+  'italics',
+  'minimum size',
+  'lineheight',
+  'letterspacing',
+  'numerals',
+  'muted',
+  'bold',
+];
+const FACE_KEYS = ['fallback', 'static', 'fake italic'];
 
+type Fields = Record<string, unknown>;
+
+function isFields(v: unknown): v is Fields {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** Reads a <project>.yaml file:
+ *
+ *     palette: corpo                 # optional
+ *     faces:                         # in order; one or more
+ *       Inter:
+ *         fallback: neo-grotesque
+ *         static: yes                # font-triggered checks, when asked
+ *         fake italic: blocked
+ *     monospace: none                # or a face, as under faces
+ *     scale: 16px 1.2                # body size and ratio
+ *     scale mobile: 16px 1.125
+ *     steps: -2 +7
+ *     tier: maximum
+ *     families: { Body: Inter }      # with two or more faces
+ *     styles: { Body M: 0 400 }      # step and weight
+ *     italics: { Caption: Body M }
+ *     minimum size: ok
+ *     lineheight: { Body M: 1.6 }    # overrides
+ *     letterspacing: { Display L: -0.02 }
+ *     numerals: tabular everywhere
+ *     muted: [Label M, Label S]
+ *     bold: 600
+ */
 export function parseProject(name: string, text: string): Project {
   const p: Project = {
     name,
@@ -67,87 +117,133 @@ export function parseProject(name: string, text: string): Project {
     overrides: { lineheight: {}, letterspacing: {}, muted: [] },
   };
 
-  text.split('\n').forEach((raw, i) => {
-    const n = i + 1;
-    const line = raw.replace(/#.*/, '').trim();
-    if (!line) return;
-    const colon = line.indexOf(':');
-    if (colon < 0) throw new ProjectError(`expected "key: value"`, n);
-    const key = line.slice(0, colon).trim();
-    const value = line.slice(colon + 1).trim();
-    const fail = (why: string): never => {
-      throw new ProjectError(`${why} in "${line}"`, n);
-    };
-    const style = (s: string): StyleName =>
-      isStyleName(s) ? s : fail(`unknown style "${s}"`);
-    const num = (s: string): number => {
-      if (s.trim() === '') fail('missing number');
-      const v = Number(s.replace(/px$/, ''));
-      return Number.isFinite(v) ? v : fail(`"${s}" is not a number`);
-    };
-    const pair = (s: string) => {
-      const parts = s.split(/\s+/);
-      if (parts.length !== 2) fail('expected two values');
-      return parts.map(num) as [number, number];
-    };
-    const choice = <T extends string>(s: string, options: T[]): T =>
-      (options as string[]).includes(s)
-        ? (s as T)
-        : fail(`expected one of ${options.join(', ')}`);
+  let doc: unknown;
+  try {
+    doc = parse(text) ?? {};
+  } catch (e) {
+    throw new ProjectError((e as Error).message, '');
+  }
+  if (!isFields(doc)) throw new ProjectError('expected key: value lines', '');
 
-    let m: RegExpMatchArray | null;
-    if (key === 'palette') p.palette = value;
-    else if (key === 'face') p.faces.push(value);
-    else if (key === 'monospace') {
-      p.monospace = value === 'none' ? null : value;
-    } else if ((m = key.match(/^fallback (.+)$/))) p.fallback[m[1]] = value;
-    else if (key === 'scale' || key === 'scale mobile') {
-      const [base, ratio] = pair(value);
-      if (base <= 0 || ratio <= 0) fail('base and ratio must be positive');
+  const fail = (path: string, why: string): never => {
+    throw new ProjectError(why, path);
+  };
+  const text1 = (path: string, v: unknown): string =>
+    typeof v === 'string' || typeof v === 'number'
+      ? String(v).trim()
+      : fail(path, `expected a value, not ${JSON.stringify(v)}`);
+  const fields = (path: string, v: unknown): Fields =>
+    isFields(v) ? v : fail(path, 'expected a list of name: value lines');
+  const style = (path: string, s: string): StyleName =>
+    isStyleName(s) ? s : fail(path, `unknown style "${s}"`);
+  const num = (path: string, v: unknown): number => {
+    const s = text1(path, v);
+    if (s === '') fail(path, 'missing number');
+    const n = Number(s.replace(/px$/, ''));
+    return Number.isFinite(n) ? n : fail(path, `"${s}" is not a number`);
+  };
+  const pair = (path: string, v: unknown): [number, number] => {
+    const parts = text1(path, v).split(/\s+/);
+    if (parts.length !== 2) fail(path, 'expected two values');
+    return [num(path, parts[0]), num(path, parts[1])];
+  };
+  const choice = <T extends string>(path: string, v: unknown, options: T[]) => {
+    const s = text1(path, v);
+    return (options as string[]).includes(s)
+      ? (s as T)
+      : fail(path, `expected one of ${options.join(', ')}`);
+  };
+  const yesNo = (path: string, v: unknown): boolean =>
+    typeof v === 'boolean' ? v : choice(path, v, ['yes', 'no']) === 'yes';
+
+  /** One face's settings, under faces or monospace. */
+  const face = (section: string, family: string, v: unknown) => {
+    const path = `${section}.${family}`;
+    const f = v === null ? {} : fields(path, v);
+    for (const [key, value] of Object.entries(f)) {
+      const at = `${path}.${key}`;
+      if (key === 'fallback') p.fallback[family] = text1(at, value);
+      else if (key === 'static') p.static[family] = yesNo(at, value);
+      else if (key === 'fake italic') {
+        p.fakeItalic[family] = choice(at, value, ['allowed', 'blocked']);
+      } else {
+        fail(at, `unknown key; expected ${FACE_KEYS.join(', ')}`);
+      }
+    }
+  };
+
+  for (const [key, v] of Object.entries(doc)) {
+    if (!KEYS.includes(key)) fail(key, 'unknown key');
+    if (v === null || v === undefined) continue;
+    if (key === 'palette') p.palette = text1(key, v);
+    else if (key === 'faces') {
+      for (const [family, f] of Object.entries(fields(key, v))) {
+        p.faces.push(family);
+        face(key, family, f);
+      }
+    } else if (key === 'monospace') {
+      if (v === 'none') p.monospace = null;
+      else {
+        const entries = Object.entries(fields(key, v));
+        if (entries.length !== 1) fail(key, 'expected none or one face');
+        const [[family, f]] = entries;
+        p.monospace = family;
+        face(key, family, f);
+      }
+    } else if (key === 'scale' || key === 'scale mobile') {
+      const [base, ratio] = pair(key, v);
+      if (base <= 0 || ratio <= 0) fail(key, 'base and ratio must be positive');
       p[key === 'scale' ? 'scale' : 'mobile'] = { base, ratio };
     } else if (key === 'steps') {
-      const [low, high] = pair(value);
+      const [low, high] = pair(key, v);
       p.steps = { low, high };
-    } else if (key === 'tier') p.tier = choice(value, TIERS);
-    else if ((m = key.match(/^family (.+)$/))) {
-      const family = choice(m[1], FAMILIES);
-      p.family[family] = value;
-    } else if ((m = key.match(/^style (.+)$/))) {
-      const [step, weight] = pair(value);
-      p.styles[style(m[1])] = { step, weight };
-    } else if ((m = key.match(/^italic (.+)$/))) {
-      if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(m[1])) {
-        fail(`variant name "${m[1]}" must be one word (letters, digits, -)`);
+    } else if (key === 'tier') p.tier = choice(key, v, TIERS);
+    else if (key === 'families') {
+      for (const [fam, f] of Object.entries(fields(key, v))) {
+        const at = `${key}.${fam}`;
+        p.family[choice(at, fam, FAMILIES)] = text1(at, f);
       }
-      p.italic[m[1]] = style(value);
+    } else if (key === 'styles') {
+      for (const [s, f] of Object.entries(fields(key, v))) {
+        const at = `${key}.${s}`;
+        const [step, weight] = pair(at, f);
+        p.styles[style(at, s)] = { step, weight };
+      }
+    } else if (key === 'italics') {
+      for (const [variant, base] of Object.entries(fields(key, v))) {
+        const at = `${key}.${variant}`;
+        if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(variant)) {
+          fail(at, 'a variant name must be one word (letters, digits, -)');
+        }
+        p.italic[variant] = style(at, text1(at, base));
+      }
     } else if (key === 'minimum size') {
-      p.minimumOk = choice(value, ['ok']) === 'ok';
-    } else if ((m = key.match(/^static (.+)$/))) {
-      p.static[m[1]] = choice(value, ['yes', 'no']) === 'yes';
-    } else if ((m = key.match(/^fake italic (.+)$/))) {
-      p.fakeItalic[m[1]] = choice(value, ['allowed', 'blocked']);
-    } else if ((m = key.match(/^lineheight (.+)$/))) {
-      p.overrides.lineheight[style(m[1])] = num(value);
-    } else if ((m = key.match(/^letterspacing (.+)$/))) {
-      p.overrides.letterspacing[style(m[1])] = num(value);
+      p.minimumOk = choice(key, v, ['ok']) === 'ok';
+    } else if (key === 'lineheight' || key === 'letterspacing') {
+      for (const [s, n] of Object.entries(fields(key, v))) {
+        const at = `${key}.${s}`;
+        p.overrides[key][style(at, s)] = num(at, n);
+      }
     } else if (key === 'numerals') {
-      const k = choice(value, Object.keys(NUMERALS));
+      const k = choice(key, v, Object.keys(NUMERALS));
       p.overrides.numerals = NUMERALS[k as keyof typeof NUMERALS];
     } else if (key === 'muted') {
-      p.overrides.muted = value.split(',').map((s) => style(s.trim()));
-    } else if (key === 'bold') p.overrides.bold = num(value);
-    else fail(`unknown key "${key}"`);
-  });
+      if (!Array.isArray(v)) fail(key, 'expected a list: [Label M, Label S]');
+      p.overrides.muted = (v as unknown[]).map((s, i) =>
+        style(`${key}.${i + 1}`, text1(key, s)),
+      );
+    } else if (key === 'bold') p.overrides.bold = num(key, v);
+  }
   return p;
 }
 
-/** Every <name>_typography file in a folder. */
+/** Every <name>.yaml file in a folder. */
 export function projectFiles(dir: URL): { name: string; path: URL }[] {
   return readdirSync(dir)
-    .filter((f) => f.endsWith('_typography'))
+    .filter((f) => f.endsWith('.yaml'))
     .sort()
     .map((f) => ({
-      name: f.replace(/_typography$/, ''),
+      name: f.slice(0, -'.yaml'.length),
       path: new URL(f, dir),
     }));
 }

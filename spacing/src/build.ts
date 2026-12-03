@@ -15,14 +15,14 @@ export function buildProject(
   project: Project,
   opts: BuildOptions,
 ): { scale: Scale; notes: string[] } {
-  const file = new URL(`${project.typography}_typography`, opts.typographyDir);
+  const file = new URL(`${project.typography}.yaml`, opts.typographyDir);
   let text: string;
   try {
     text = readFileSync(file, 'utf8');
   } catch {
     throw new Error(
       `no typography project ${project.typography} ` +
-        `(no ${project.typography}_typography file)`,
+        `(no ${project.typography}.yaml file)`,
     );
   }
   const scale = buildScale(project, parseTypeScale(text));

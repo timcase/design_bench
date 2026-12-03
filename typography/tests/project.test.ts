@@ -28,8 +28,18 @@ describe('parseProject', () => {
     expect(p.fakeItalic['Bricolage Grotesque']).toBe('blocked');
   });
 
+  it('reads a monospace face and its settings', () => {
+    const q = parseProject(
+      'x',
+      'monospace:\n  Space Mono:\n    fallback: monospace-code\n',
+    );
+    expect(q.monospace).toBe('Space Mono');
+    expect(q.faces).toEqual([]);
+    expect(q.fallback['Space Mono']).toBe('monospace-code');
+  });
+
   it('reads italic variants', () => {
-    const q = parseProject('x', 'italic Caption: Body M\n');
+    const q = parseProject('x', 'italics:\n  Caption: Body M\n');
     expect(q.italic.Caption).toBe('Body M');
   });
 
@@ -38,9 +48,9 @@ describe('parseProject', () => {
       'x',
       [
         'numerals: tabular everywhere',
-        'muted: Label M, Label S',
-        'lineheight Body M: 1.6',
-        'letterspacing Display L: -0.02',
+        'muted: [Label M, Label S]',
+        'lineheight: { Body M: 1.6 }',
+        'letterspacing: { Display L: -0.02 }',
         'bold: 600',
       ].join('\n'),
     );
@@ -51,6 +61,11 @@ describe('parseProject', () => {
     expect(q.overrides.bold).toBe(600);
   });
 
+  it('takes yes and no as booleans too', () => {
+    const q = parseProject('x', 'faces:\n  Inter:\n    static: true\n');
+    expect(q.static.Inter).toBe(true);
+  });
+
   it('leaves unanswered decisions empty', () => {
     const q = parseProject('x', '# nothing\n\n');
     expect(q.palette).toBeNull();
@@ -59,25 +74,41 @@ describe('parseProject', () => {
     expect(q.faces).toEqual([]);
   });
 
-  it('rejects an unknown style with its line number', () => {
-    const run = () => parseProject('x', 'tier: default\nstyle Body Q: 0 400');
+  it('rejects an unknown style with where it is', () => {
+    const run = () =>
+      parseProject('x', 'tier: default\nstyles:\n  Body Q: 0 400\n');
     expect(run).toThrow(ProjectError);
     try {
       run();
     } catch (e) {
-      expect((e as ProjectError).line).toBe(2);
+      expect((e as ProjectError).path).toBe('styles.Body Q');
     }
   });
 
   it('rejects an unknown key by name', () => {
     expect(() => parseProject('x', 'colour: red')).toThrow(/colour/);
+    expect(() =>
+      parseProject('x', 'faces:\n  Inter:\n    fallbak: neo-grotesque\n'),
+    ).toThrow(/faces\.Inter\.fallbak/);
+  });
+
+  it('rejects more than one monospace face', () => {
+    expect(() =>
+      parseProject('x', 'monospace:\n  A:\n    fallback: x\n  B:\n'),
+    ).toThrow(/none or one face/);
+  });
+
+  it('reports YAML syntax errors', () => {
+    expect(() => parseProject('x', 'styles:\n  Body M: [0 400\n')).toThrow(
+      ProjectError,
+    );
   });
 });
 
 describe('projectFiles', () => {
-  it('finds *_typography files', () => {
+  it('finds *.yaml files', () => {
     const dir = mkdtempSync(join(tmpdir(), 'typo-'));
-    writeFileSync(join(dir, 'eco_critter_typography'), ECO);
+    writeFileSync(join(dir, 'eco_critter.yaml'), ECO);
     writeFileSync(join(dir, 'notes.md'), '');
     const found = projectFiles(pathToFileURL(dir + '/'));
     expect(found.map((f) => f.name)).toEqual(['eco_critter']);
@@ -86,8 +117,8 @@ describe('projectFiles', () => {
 
 describe('review fixes', () => {
   it('rejects empty numbers', () => {
-    expect(() => parseProject('x', 'bold:')).toThrow(ProjectError);
-    expect(() => parseProject('x', 'lineheight Body M:')).toThrow(
+    expect(() => parseProject('x', 'bold: ""')).toThrow(ProjectError);
+    expect(() => parseProject('x', 'lineheight:\n  Body M: ""\n')).toThrow(
       ProjectError,
     );
   });
@@ -100,7 +131,7 @@ describe('review fixes', () => {
   });
 
   it('rejects variant names that cannot be class names', () => {
-    expect(() => parseProject('x', 'italic Pull Quote: Body M')).toThrow(
+    expect(() => parseProject('x', 'italics:\n  Pull Quote: Body M\n')).toThrow(
       ProjectError,
     );
   });
