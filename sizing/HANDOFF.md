@@ -7,7 +7,7 @@ Claude session named "spacing" can answer questions about it.
 ## The bigger goal
 
 `design/` is a system for building design systems. Each area is its
-own tool in its own folder (color_palettes, typography, spacing, and
+own tool in its own folder (color, typography, spacing, and
 now sizing). Corpo and playground are sample projects chosen because
 they sit at opposite ends of the spectrum (calm/corporate vs
 playful/dramatic). Decide rules, settings and defaults for the system,

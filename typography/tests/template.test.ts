@@ -7,10 +7,8 @@ import { expect, it } from 'vitest';
 import { parseProject } from '../src/project.ts';
 import { FAMILY_LINE_HEIGHT, TIERS, familyOf } from '../src/roles.ts';
 
-const template = parseProject(
-  'template',
-  readFileSync(new URL('../template.yaml', import.meta.url), 'utf8'),
-);
+const text = readFileSync(new URL('../template.yaml', import.meta.url), 'utf8');
+const template = parseProject('template', text);
 
 it('sets every setting', () => {
   expect(template.palette).toBe('corpo');
@@ -25,8 +23,12 @@ it('sets every setting', () => {
   );
   expect(Object.keys(template.italic)).toHaveLength(2);
   expect(template.minimumOk).toBe(true);
-  expect(template.overrides.numerals).toBe('everywhere');
-  expect(template.overrides.bold).toBe(600);
+  // numerals and bold are commented out at their defaults.
+  expect(template.overrides.numerals).toBeUndefined();
+  expect(template.overrides.bold).toBeUndefined();
+  for (const key of ['numerals', 'bold']) {
+    expect(text).toMatch(new RegExp(`^# ${key}:`, 'm'));
+  }
   // Every style lists its optional settings, at their defaults.
   for (const name of TIERS.maximum) {
     expect(template.overrides.lineheight[name]).toBe(

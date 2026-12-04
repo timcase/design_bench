@@ -7,7 +7,7 @@ with context. Borders lives in `../borders` (see its README and
 ## The bigger goal
 
 `design/` is a system for building design systems. Each area is its
-own tool in its own folder (color_palettes, typography, spacing,
+own tool in its own folder (color, typography, spacing,
 sizing, radius, borders, and now elevation). Corpo and Playground are
 sample projects chosen because they sit at opposite ends of the
 spectrum (calm/corporate vs playful/dramatic). Decide rules, settings

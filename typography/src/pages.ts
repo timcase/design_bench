@@ -51,7 +51,7 @@ function head(s: System, title: string, css: string): string {
         .map(
           (f) =>
             `<link rel="stylesheet" ` +
-            `href="../../../color_palettes/dist/${palette}/${f}.css">`,
+            `href="../../../color/dist/${palette}/${f}.css">`,
         )
         .join('\n')
     : '';

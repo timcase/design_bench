@@ -379,7 +379,7 @@ page until dismissed? Overlay.
 | Thing | Owner |
 |-------|-------|
 | Depth, levels, shadows, scrim strength, sticky layers | elevation |
-| Surface and neutral colours shadows are built from | `../color_palettes` |
+| Surface and neutral colours shadows are built from | `../color` |
 | Line widths, which hard offsets follow | `../borders` |
 | Corners, which shadows follow | `../radius` |
 | Button-specific ledges and pressed looks | `../buttons` |

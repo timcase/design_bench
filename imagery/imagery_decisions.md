@@ -469,7 +469,7 @@ flourishes for a brand or a component, not system rules.
 
 The `image` and `user` icons come from the project's icon sprite
 (`../icons`) and have the same names in every icon family. Category
-colours come from `../color_palettes`.
+colours come from `../color`.
 
 ### Text over images
 
@@ -583,7 +583,7 @@ kinds and ratios, but its controls belong to a component.
 | Corner tokens; avatar and logo shapes | `../radius` |
 | Line width and colour the edge reads | `../borders` |
 | Floating level for screenshots; depth | `../elevation` |
-| Palette, black, surfaces, category colours | `../color_palettes` |
+| Palette, black, surfaces, category colours | `../color` |
 | Fade timing, reduced motion | `../motion` |
 | Icons, the `image` and `user` icons, Largest size | `../icons` |
 | Space scale for patterns | `../spacing` |

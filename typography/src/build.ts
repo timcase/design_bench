@@ -82,7 +82,7 @@ export async function buildProject(
     if (!existsSync(css)) {
       throw new Error(
         `palette "${p.palette}" is not built. Run npm run build in ` +
-          '../color_palettes first.',
+          '../color first.',
       );
     }
   }

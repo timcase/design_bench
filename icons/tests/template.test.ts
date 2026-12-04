@@ -1,18 +1,24 @@
-// template.yaml is the starter people copy, and the example of every
-// setting in use: it must parse, and each setting must differ from
-// its default so none is shown only by its absence.
+// template.yaml is the starter people copy, and shows every setting:
+// required ones set, optional ones commented out at their defaults.
+// Unedited, it must read the same as a file with only the required
+// settings, and it must still mention every setting.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseProject } from '../src/project.ts';
 
-const template = parseProject(
-  'template',
-  readFileSync(new URL('../template.yaml', import.meta.url), 'utf8'),
-);
+const text = readFileSync(new URL('../template.yaml', import.meta.url), 'utf8');
 
-test('the template sets every setting', () => {
-  assert.equal(template.family, 'phosphor');
-  assert.equal(template.domain.length, 8);
+test('the template mentions every setting', () => {
+  for (const key of ['family', 'domain']) {
+    assert.match(text, new RegExp(`^(# )?${key}:`, 'm'), key);
+  }
+});
+
+test('the template unedited holds only the required settings', () => {
+  assert.deepEqual(
+    parseProject('template', text),
+    parseProject('template', 'family: phosphor'),
+  );
 });

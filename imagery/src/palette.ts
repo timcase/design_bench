@@ -37,7 +37,7 @@ export function readPalette(name: string, paletteDir: URL): Palette {
     tokens = readFileSync(new URL('tokens.css', dist), 'utf8');
     semantic = readFileSync(new URL('semantic.css', dist), 'utf8');
   } catch {
-    throw new Error(`no palette ${name} (build it in color_palettes first)`);
+    throw new Error(`no palette ${name} (build it in ../color first)`);
   }
 
   const values = new Map<string, string>();

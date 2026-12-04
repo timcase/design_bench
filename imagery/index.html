@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
 <link rel="stylesheet" href="../typography/dist/playground/fonts.css">
 <link rel="stylesheet" href="../typography/dist/automotive_blog/fonts.css">
-<link rel="stylesheet" data-src="color_palettes/dist/%/tokens.css">
-<link rel="stylesheet" data-src="color_palettes/dist/%/semantic.css">
+<link rel="stylesheet" data-src="color/dist/%/tokens.css">
+<link rel="stylesheet" data-src="color/dist/%/semantic.css">
 <link rel="stylesheet" data-src="typography/dist/%/tokens.css">
 <link rel="stylesheet" data-src="typography/dist/%/semantic.css">
 <link rel="stylesheet" data-src="typography/dist/%/base.css">
@@ -491,8 +491,8 @@
 
   /** Brand colour names: primary and darkest, for the comparisons. */
   async function colours(name) {
-    const sem = await text(`../color_palettes/dist/${name}/semantic.css`);
-    const css = await text(`../color_palettes/dist/${name}/tokens.css`);
+    const sem = await text(`../color/dist/${name}/semantic.css`);
+    const css = await text(`../color/dist/${name}/tokens.css`);
     const brand = [...css.matchAll(
       /--color-(\w+)-base:\s*var\(--color-\1-(\d+)\)/g)]
       .slice(0, 8).map((m) => [m[1], +m[2]]);

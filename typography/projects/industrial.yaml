@@ -7,7 +7,7 @@
 # any that are missing. 12_typography_decisions.md explains each one;
 # roles.md lists the families, sizes and tiers.
 
-# Optional. A palette in ../color_palettes/palette/ for the specimen
+# Optional. A palette in ../color/palette/ for the specimen
 # pages; build it first. Default: neutral colors.
 palette: industrial
 

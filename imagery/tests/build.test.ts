@@ -14,7 +14,7 @@ const distDir = pathToFileURL(
 );
 const opts = {
   distDir,
-  paletteDir: new URL('../color_palettes/', ROOT),
+  paletteDir: new URL('../color/', ROOT),
   bordersDir: new URL('../borders/', ROOT),
   elevationDir: new URL('../elevation/', ROOT),
 };

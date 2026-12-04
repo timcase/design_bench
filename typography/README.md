@@ -24,7 +24,7 @@ that uses the network; `build` fails with the fetch command to run when
 a font isn't cached.
 
 Projects that name a palette load its CSS from
-`../color_palettes/dist/<palette>/`, so build the palette first.
+`../color/dist/<palette>/`, so build the palette first.
 
 ## Input
 

@@ -51,16 +51,16 @@ describe('pages', () => {
   it('use the palette when the project names one', () => {
     const page = renderBlog(eco);
     expect(page).toContain(
-      'href="../../../color_palettes/dist/playground/tokens.css"',
+      'href="../../../color/dist/playground/tokens.css"',
     );
     expect(page).toContain(
-      'href="../../../color_palettes/dist/playground/semantic.css"',
+      'href="../../../color/dist/playground/semantic.css"',
     );
   });
 
   it('define neutral colors without a palette', () => {
     const page = renderBlog(auto);
-    expect(page).not.toContain('color_palettes');
+    expect(page).not.toContain('color/dist');
     for (const v of ['--text:', '--text-muted:', '--background:',
       '--surface-1:']) {
       expect(page).toContain(v);

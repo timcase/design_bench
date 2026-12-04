@@ -239,7 +239,7 @@ primitives can be merged.
 ## Background
 
 The approach builds on Matt Ström-Awn's [Generating color
-palettes](https://mattstromawn.com/writing/generating-color-palettes/):
+palettes](https://mattstromawn.com/writing/generating-color/):
 OKHSL, scales computed from functions of the step number, and exponential
 contrast. The lightness search, placing brand colors exactly, and the
 status color rules are where this tool departs from it.

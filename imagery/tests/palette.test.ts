@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { darkestBrand, readPalette } from '../src/palette.ts';
 
-const DIR = new URL('../../color_palettes/', import.meta.url);
+const DIR = new URL('../../color/', import.meta.url);
 
 test('corpo brand colours in file order', () => {
   const p = readPalette('corpo', DIR);

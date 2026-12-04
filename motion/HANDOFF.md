@@ -12,7 +12,7 @@ owner rather than editing another tool's files yourself.
 
 | Session | Area | Folder |
 |---------|------|--------|
-| color | Palettes, surfaces, text and line colours | `../color_palettes` |
+| color | Palettes, surfaces, text and line colours | `../color` |
 | typography | Fonts, type scale | `../typography` |
 | spacing | Space scale, density, layout primitives | `../spacing` |
 | radius | Corner radius | `../radius` |
@@ -22,7 +22,7 @@ owner rather than editing another tool's files yourself.
 ## The bigger goal
 
 `design/` is a system for building design systems. Each area is its
-own tool in its own folder (color_palettes, typography, spacing,
+own tool in its own folder (color, typography, spacing,
 sizing, radius, borders, elevation, and now motion). Corpo and
 Playground are sample projects chosen because they sit at opposite
 ends of the spectrum (calm/corporate vs playful/dramatic). Decide

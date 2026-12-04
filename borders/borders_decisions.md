@@ -143,7 +143,7 @@ them, such as a dashed drop zone.
 | Line | Owner |
 |------|-------|
 | Width of outlines, dividers, emphasis and focus rings | borders |
-| Colour of every line | `../color_palettes` |
+| Colour of every line | `../color` |
 | How round corners are | `../radius` |
 | Shadows, and whether cards use lines or shadows | `../elevation` |
 | Icon stroke width: the outline width at a 16px icon | `../icons` |

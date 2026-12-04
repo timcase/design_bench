@@ -13,7 +13,7 @@ const ROOT = new URL('../', import.meta.url);
 const opts = {
   cacheDir: new URL('cache/', ROOT),
   distDir: new URL('dist/', ROOT),
-  paletteDir: new URL('../color_palettes/dist/', ROOT),
+  paletteDir: new URL('../color/dist/', ROOT),
 };
 
 const only = process.argv.slice(2);

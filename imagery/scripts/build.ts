@@ -11,7 +11,7 @@ import { parseProject, projectFiles } from '../src/project.ts';
 const ROOT = new URL('../', import.meta.url);
 const opts = {
   distDir: new URL('dist/', ROOT),
-  paletteDir: new URL('../color_palettes/', ROOT),
+  paletteDir: new URL('../color/', ROOT),
   bordersDir: new URL('../borders/', ROOT),
   elevationDir: new URL('../elevation/', ROOT),
 };

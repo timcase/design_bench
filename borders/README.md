@@ -38,7 +38,7 @@ directly.
 | `--focus-width` / `--focus-offset` | 2px | 2px | 2px |
 
 Fixed px on `:root`: they don't grow with the screen or follow
-density. Colours come from `../color_palettes`.
+density. Colours come from `../color`.
 
 ## Used by other tools
 

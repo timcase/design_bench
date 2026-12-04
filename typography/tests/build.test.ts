@@ -66,7 +66,7 @@ describe('buildProject', () => {
     const opts = dirs();
     const p = parseProject('x', INTER_ONLY + 'palette: missing\n');
     await expect(buildProject(p, opts)).rejects.toThrow(
-      /npm run build.*color_palettes|color_palettes.*npm run build/s,
+      /npm run build.*\.\.\/color|\.\.\/color.*npm run build/s,
     );
   });
 });

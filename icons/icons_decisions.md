@@ -257,7 +257,7 @@ shape) belongs to the button component. `../buttons` has no owner yet.
 | Family, domain list, coverage, style, size and stroke of icons | icons |
 | Control height that standalone icons follow | `../sizing` |
 | Line weight (`lines:`) that the style follows | `../borders` |
-| Icon colours (through the text colours) | `../color_palettes` |
+| Icon colours (through the text colours) | `../color` |
 | Text and cap height that inline icons follow | `../typography` |
 | Illustrations, photos, spot art | `../imagery` |
 | Icon placement inside buttons | `../buttons` (no owner yet) |
