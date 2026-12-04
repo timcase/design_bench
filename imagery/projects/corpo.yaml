@@ -5,19 +5,19 @@
 # pattern on the sign-in panel, and stock photos tinted in denim.
 
 # One section per medium the project uses: photography, illustration or
-# abstract. Each lists the moments it fills (empty, error, onboarding,
-# success, hero, opener, explainer, sign-in); moments left out use icons
+# abstract. Each lists the placements it fills (empty, error, onboarding,
+# success, hero, opener, explainer, sign-in); placements left out use icons
 # and text. See imagery_decisions.md, decision 1. The rest of a section
 # is the brief for that medium. See imagery_decisions.md, decision 4.
 abstract:
-  moments: [sign-in]
+  placements: [sign-in]
   # Which pattern: grid, dots, contour or gradient. Leave out for grid.
   # See imagery_decisions.md, decision 3.
   # Contour feels like a chart without being one.
   pattern: contour
 
 photography:
-  moments: [hero, opener]
+  placements: [hero, opener]
   # How Brand photos are coloured: natural, tinted, mono or duotone.
   # Leave out for natural. See imagery_decisions.md, decision 2.
   # Tinted pulls stock photos from many photographers into one set.

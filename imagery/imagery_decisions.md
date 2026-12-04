@@ -78,14 +78,14 @@ shows photos of cars because that's what the subject is.
 **Stock is a source, not a medium.** Stock photos are photography,
 and stock illustrations are illustration; the same rules apply.
 
-### Moments: where Brand imagery goes
+### Placements: where Brand imagery goes
 
 Brand imagery turns up in the same places in almost every product.
 This checklist is fixed; your project says which medium, if any, fills
-each one. A moment with no medium uses the right-hand column.
+each one. A placement with no medium uses the right-hand column.
 
-| Moment | Place | Without Brand imagery |
-|--------|-------|-----------------------|
+| Placement | Where | Without Brand imagery |
+|-----------|-------|-----------------------|
 | empty | An empty list, inbox, search | Large icon and text |
 | error | 404, 500, offline pages | Icon and text |
 | onboarding | First run, setup steps | Text and icons |
@@ -99,10 +99,12 @@ Marketing pages also show Content images (product screenshots,
 device mockups, testimonial portraits) and Supplied ones (a wall of
 customer logos). Those follow their kind's rules, not this list.
 
-**The answer** is a line per medium listing its moments:
+**The answer** is a section per medium listing its placements:
 
-    photography: hero, opener
-    illustration: empty, error, onboarding, success
+    photography:
+      placements: [hero, opener]
+    illustration:
+      placements: [empty, error, onboarding, success]
 
 **Rules:**
 
@@ -111,7 +113,7 @@ customer logos). Those follow their kind's rules, not this list.
 2. **Mediums mix only when each has its own job.** Photos for heroes
    and illustrations for empty states is fine; a photo hero on one
    page and an illustrated hero on the next is not. The build stops
-   when a moment is listed under two mediums.
+   when a placement is listed under two mediums.
 3. **Illustrations use the palette's colours only**, are drawn with
    the same line weight as the borders (`lines:`), and have corners
    that agree with `roundness:`. Like icons, they should look drawn
@@ -134,7 +136,7 @@ customer logos). Those follow their kind's rules, not this list.
 
 A product and its marketing site often answer differently: a plain
 app with a photographic site is common. List each medium with the
-moments it fills.
+placements it fills.
 
 **Why it matters:** the medium sets the voice of every page it
 appears on. A wrong one makes a serious tool look childish or a
@@ -236,7 +238,7 @@ photos sit beside untreated press photos.
 
 Only asked when a project uses the abstract medium.
 
-**Question:** Which pattern fills the project's abstract moments?
+**Question:** Which pattern fills the project's abstract placements?
 
 **Choices:**
 
@@ -347,15 +349,15 @@ Playground don't need it.
 ## Settings at a glance
 
     photography:                   # one section per medium used
-      moments: [hero, opener]      # the moments it fills
+      placements: [hero, opener]   # where it goes
       treatment: tinted            # natural, tinted, mono or duotone
                                    # leave out for natural
       light: natural               # the brief: <trait>: word
     illustration:
-      moments: [empty, error]
+      placements: [empty, error]
       fill: flat
     abstract:
-      moments: [sign-in]
+      placements: [sign-in]
       pattern: contour             # grid, dots, contour or gradient
                                    # leave out for grid
     grain: yes                     # leave out for no
@@ -460,7 +462,7 @@ flourishes for a brand or a component, not system rules.
 
 | Kind | What shows instead |
 |------|--------------------|
-| Brand | Nothing: the moment uses its "without" column |
+| Brand | Nothing: the placement uses its "without" column |
 | Content | Flat fill, the `image` icon and the alt text |
 | Person avatar | Initials on a category colour, or the `user` icon |
 | Organisation logo | Initials in the logo's rounded square |
@@ -557,9 +559,9 @@ framework or image service, which all do it well.
 
 **Icons** belong to `../icons`. The line between them: **an icon
 labels, an illustration depicts.** An icon is one glyph that names a
-thing, beside text or in a control. An illustration fills a moment
+thing, beside text or in a control. An illustration fills a placement
 with a scene or a character. For empty, error, onboarding and success
-moments, a project with illustration uses one; a project without uses
+placements, a project with illustration uses one; a project without uses
 a large icon, no bigger than icons' "Largest size" (four times the
 standalone size). An illustration of a bird is drawn, never the bird
 icon enlarged.
@@ -574,7 +576,7 @@ kinds and ratios, but its controls belong to a component.
 
 | Part | Owner |
 |------|-------|
-| Kinds, moments, medium, brief, treatment | imagery |
+| Kinds, placements, medium, brief, treatment | imagery |
 | Ratios, focal point, image edge, scrims over photos | imagery |
 | Loading, missing images, dark-mode image rules | imagery |
 | Abstract patterns | imagery |

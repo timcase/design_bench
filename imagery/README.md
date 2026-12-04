@@ -9,7 +9,7 @@ elevation work: `HANDOFF.md`.
 
 `index.html` shows Corpo, Playground and the automotive blog with
 their real colour, type, spacing, sizing, radius, border, elevation,
-motion and icon tokens: each project's brief, its moments and their
+motion and icon tokens: each project's brief, its placements and their
 fallbacks, the six ratios with a movable focal point, every treatment,
 frames, text over images, loading and missing images, and abstract
 patterns, in light or dark mode. Serve the `design` folder, since the
@@ -34,15 +34,15 @@ with comments on what each does and which are required.
 One `projects/<name>.yaml` file per project. Every setting is optional:
 
     photography:                   # one section per medium used
-      moments: [hero, opener]      # the moments it fills
+      placements: [hero, opener]   # where it goes
       treatment: tinted            # natural, tinted, mono or duotone
                                    # leave out for natural
       light: natural               # the brief: <trait>: word
     illustration:
-      moments: [empty, error]
+      placements: [empty, error]
       fill: flat
     abstract:
-      moments: [sign-in]
+      placements: [sign-in]
       pattern: contour             # grid, dots, contour or gradient
                                    # leave out for grid
     grain: yes                     # leave out for no
@@ -52,7 +52,7 @@ One `projects/<name>.yaml` file per project. Every setting is optional:
     avoid:                         # as many as needed
       - handshakes
 
-Moments: empty, error, onboarding, success, hero, opener, explainer,
+Placements: empty, error, onboarding, success, hero, opener, explainer,
 sign-in. Traits and their words are in `imagery_decisions.md`,
 decision 4; `framing` takes a list. `treatment` sits under photography
 and `pattern` under abstract, the only mediums they apply to. Errors

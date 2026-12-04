@@ -14,11 +14,11 @@ const base = (text: string, more: Partial<CssInput> = {}): CssInput => ({
   ...more,
 });
 
-const corpo = base('photography:\n  moments: [hero]\n  treatment: tinted', {
+const corpo = base('photography:\n  placements: [hero]\n  treatment: tinted', {
   tint: 'denim',
 });
 const playground = base(
-  'photography:\n  moments: [hero]\n  treatment: duotone',
+  'photography:\n  placements: [hero]\n  treatment: duotone',
   { edge: 'full', duotone: { dark: 'violet', light: 'coral' } },
 );
 
@@ -77,7 +77,7 @@ test('fade uses motion\'s slow entrance', () => {
 test('pattern tokens only with a pattern', () => {
   assert.doesNotMatch(tokensCss(base('')), /--pattern-mask/);
   const css = tokensCss(
-    base('abstract:\n  moments: [sign-in]', { hasPattern: true }),
+    base('abstract:\n  placements: [sign-in]', { hasPattern: true }),
   );
   assert.match(css, /--pattern-mask: url\("pattern.svg"\);/);
   assert.match(css, /--pattern-size: var\(--space-4-raw\);/);
@@ -85,7 +85,7 @@ test('pattern tokens only with a pattern', () => {
 
 test('a gradient pattern uses two brand colours', () => {
   const css = tokensCss(
-    base('abstract:\n  moments: [hero]\n  pattern: gradient', {
+    base('abstract:\n  placements: [hero]\n  pattern: gradient', {
       gradient: { a: 'copper', b: 'racing' },
     }),
   );

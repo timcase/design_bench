@@ -28,8 +28,8 @@ function failsAt(text: string, path: string, re: RegExp) {
 
 test('corpo parses', () => {
   const p = real('corpo');
-  assert.equal(p.moments.get('sign-in'), 'abstract');
-  assert.equal(p.moments.get('hero'), 'photography');
+  assert.equal(p.placements.get('sign-in'), 'abstract');
+  assert.equal(p.placements.get('hero'), 'photography');
   assert.equal(p.treatment, 'tinted');
   assert.equal(p.pattern, 'contour');
   assert.deepEqual(p.avoid.length, 3);
@@ -37,7 +37,7 @@ test('corpo parses', () => {
 
 test('playground parses', () => {
   const p = real('playground');
-  assert.equal(p.moments.get('empty'), 'illustration');
+  assert.equal(p.placements.get('empty'), 'illustration');
   assert.equal(p.treatment, 'duotone');
   assert.deepEqual(p.traits.illustration.character, ['characters']);
 });
@@ -55,7 +55,7 @@ test('automotive_blog parses', () => {
 test('defaults when left out', () => {
   const p = parse('');
   assert.deepEqual(p.mediums, []);
-  assert.equal(p.moments.size, 0);
+  assert.equal(p.placements.size, 0);
   assert.equal(p.treatment, 'natural');
   assert.deepEqual(p.treatmentColours, []);
   assert.equal(p.pattern, 'grid');
@@ -64,8 +64,8 @@ test('defaults when left out', () => {
 });
 
 test('mediums in file order', () => {
-  const p = parse('illustration:\n  moments: [empty]\n' +
-    'photography:\n  moments: [hero]');
+  const p = parse('illustration:\n  placements: [empty]\n' +
+    'photography:\n  placements: [hero]');
   assert.deepEqual(p.mediums, ['illustration', 'photography']);
 });
 
@@ -92,24 +92,29 @@ test('a medium needs its settings indented under it', () => {
   failsAt('photography: hero', 'photography', /indented/);
 });
 
-test('an unknown moment', () => {
-  failsAt('photography:\n  moments: [lobby]', 'photography.moments',
+test('the old moments key points to placements', () => {
+  failsAt('photography:\n  moments: [hero]', 'photography.moments',
+    /renamed to placements/);
+});
+
+test('an unknown placement', () => {
+  failsAt('photography:\n  placements: [lobby]', 'photography.placements',
     /lobby/);
 });
 
-test('a moment under two mediums fails on the second', () => {
-  failsAt('photography:\n  moments: [hero]\n' +
-    'illustration:\n  moments: [empty, hero]', 'illustration.moments',
+test('a placement under two mediums fails on the second', () => {
+  failsAt('photography:\n  placements: [hero]\n' +
+    'illustration:\n  placements: [empty, hero]', 'illustration.placements',
     /hero/);
 });
 
-test('a moment twice under one medium', () => {
-  failsAt('photography:\n  moments: [hero, hero]', 'photography.moments',
+test('a placement twice under one medium', () => {
+  failsAt('photography:\n  placements: [hero, hero]', 'photography.placements',
     /hero/);
 });
 
 const treatment = (t: string) =>
-  `photography:\n  moments: [hero]\n  treatment: ${t}`;
+  `photography:\n  placements: [hero]\n  treatment: ${t}`;
 
 test('duotone needs no colours or two', () => {
   failsAt(treatment('duotone violet'), 'photography.treatment', /two/);
@@ -128,7 +133,7 @@ test('an unknown treatment', () => {
 });
 
 test('treatment belongs to photography', () => {
-  failsAt('illustration:\n  moments: [empty]\n  treatment: tinted',
+  failsAt('illustration:\n  placements: [empty]\n  treatment: tinted',
     'illustration.treatment', /unknown key/);
 });
 
@@ -138,7 +143,7 @@ test('a pattern belongs to abstract', () => {
 });
 
 test('an unknown pattern', () => {
-  failsAt('abstract:\n  moments: [sign-in]\n  pattern: waves',
+  failsAt('abstract:\n  placements: [sign-in]\n  pattern: waves',
     'abstract.pattern', /waves/);
 });
 

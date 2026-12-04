@@ -5,12 +5,12 @@
 # Kids pick an illustrated avatar: no photos of children as avatars.
 
 # One section per medium the project uses: photography, illustration or
-# abstract. Each lists the moments it fills (empty, error, onboarding,
-# success, hero, opener, explainer, sign-in); moments left out use icons
+# abstract. Each lists the placements it fills (empty, error, onboarding,
+# success, hero, opener, explainer, sign-in); placements left out use icons
 # and text. See imagery_decisions.md, decision 1. The rest of a section
 # is the brief for that medium. See imagery_decisions.md, decision 4.
 illustration:
-  moments: [empty, error, onboarding, success]
+  placements: [empty, error, onboarding, success]
   geometry: organic
   fill: flat
   detail: medium
@@ -18,7 +18,7 @@ illustration:
   character: characters
 
 photography:
-  moments: [hero, opener]
+  placements: [hero, opener]
   # How Brand photos are coloured: natural, tinted, mono or duotone.
   # Leave out for natural. See imagery_decisions.md, decision 2.
   # Duotone takes violet (darkest brand colour) and coral (primary).

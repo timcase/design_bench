@@ -91,8 +91,8 @@
     gap: var(--space-2);
     grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   }
-  .grid > *, .moment { min-inline-size: 0; }
-  .moment, .widths > div { grid-template-columns: minmax(0, 1fr); }
+  .grid > *, .placement { min-inline-size: 0; }
+  .placement, .widths > div { grid-template-columns: minmax(0, 1fr); }
   .tag {
     font-size: var(--body-s-size);
     color: var(--text-muted);
@@ -135,9 +135,9 @@
   .refs .image-frame { inline-size: 9rem; aspect-ratio: 3 / 2; }
   .refs .critter { inline-size: 6rem; }
 
-  .moment { display: grid; gap: var(--space-1); }
-  .moment .image-frame, .moment .pattern, .moment .fallback,
-  .moment .critter {
+  .placement { display: grid; gap: var(--space-1); }
+  .placement .image-frame, .placement .pattern, .placement .fallback,
+  .placement .critter {
     aspect-ratio: var(--ratio-standard);
   }
   .fallback {
@@ -276,7 +276,7 @@
   <nav>
     <p class="note">Sections</p>
     <a href="#brief">Brief</a>
-    <a href="#moments">Moments</a>
+    <a href="#placements">Placements</a>
     <a href="#ratios">Ratios</a>
     <a href="#treatments">Treatments</a>
     <a href="#frames">Frames</a>
@@ -300,11 +300,11 @@
     <p><b>Avoid:</b> <span id="brief-avoid"></span></p>
   </section>
 
-  <section id="moments">
-    <h2 class="headline-m">Moments</h2>
-    <p class="muted">Each moment filled by the project's medium, or its
+  <section id="placements">
+    <h2 class="headline-m">Placements</h2>
+    <p class="muted">Each placement filled by the project's medium, or its
       fallback when no medium fills it.</p>
-    <div class="grid" id="moment-grid"></div>
+    <div class="grid" id="placement-grid"></div>
   </section>
 
   <section id="ratios" class="ratios">
@@ -442,7 +442,7 @@
   const $ = (id) => document.getElementById(id);
   const DEFAULTS = { project: 'corpo', mode: 'light', fx: '50',
     fy: '50', small: '24' };
-  const MOMENTS = ['empty', 'error', 'onboarding', 'success', 'hero',
+  const PLACEMENTS = ['empty', 'error', 'onboarding', 'success', 'hero',
     'opener', 'explainer', 'sign-in'];
   const WITHOUT = {
     empty: 'Large icon and text', error: 'Icon and text',
@@ -469,13 +469,13 @@
   async function project(name) {
     const f = parse(await text(`./projects/${name}.yaml`)) ?? {};
     const list = (v) => (v == null ? [] : [v].flat().map(String));
-    const p = { moments: {}, traits: [], refs: list(f.references),
+    const p = { placements: {}, traits: [], refs: list(f.references),
       avoid: list(f.avoid), treatment: 'natural', pattern: 'grid',
       preview: f['blur preview'] === 'yes' || f['blur preview'] === true };
     const mediums = ['photography', 'illustration', 'abstract'];
     for (const m of Object.keys(f).filter((k) => mediums.includes(k))) {
-      const { moments, treatment, pattern, ...traits } = f[m] ?? {};
-      for (const moment of list(moments)) p.moments[moment] = m;
+      const { placements, treatment, pattern, ...traits } = f[m] ?? {};
+      for (const placement of list(placements)) p.placements[placement] = m;
       if (m === 'photography' && treatment) {
         p.treatment = String(treatment).split(' ')[0];
       }
@@ -546,10 +546,10 @@
     $('brief-avoid').textContent = p.avoid.join('; ') || 'nothing listed';
   }
 
-  async function renderMoments(s, p, c) {
+  async function renderPlacements(s, p, c) {
     const cells = [];
-    for (const m of MOMENTS) {
-      const medium = p.moments[m];
+    for (const m of PLACEMENTS) {
+      const medium = p.placements[m];
       let body;
       if (medium === 'photography') {
         const name = m === 'hero' ? 'hero' : 'opener-1';
@@ -569,10 +569,10 @@
           `icons.svg#${icon}"></use></svg><span class="tag">` +
           `${WITHOUT[m]}</span></div>`;
       }
-      cells.push(`<div class="moment"><h3>${m} <span class="tag">` +
+      cells.push(`<div class="placement"><h3>${m} <span class="tag">` +
         `${medium ?? 'none'}</span></h3>${body}</div>`);
     }
-    $('moment-grid').innerHTML = cells.join('');
+    $('placement-grid').innerHTML = cells.join('');
   }
 
   function renderRatios(s) {
@@ -665,7 +665,7 @@
   }
 
   function renderPatterns(s, p, lines) {
-    const uses = Object.values(p.moments).includes('abstract');
+    const uses = Object.values(p.placements).includes('abstract');
     $('pattern-note').textContent = uses
       ? `The project uses ${p.pattern}. All four, drawn with its line:`
       : 'The project uses no abstract imagery. All four, for comparison:';
@@ -715,7 +715,7 @@
       : 'Off for this project; shown for comparison.';
     setPhotos(s);
     await renderBrief(s, p);
-    await renderMoments(s, p, c);
+    await renderPlacements(s, p, c);
     renderRatios(s);
     renderTreatments(s, p, c);
     await renderAvatars(s);

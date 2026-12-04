@@ -71,7 +71,7 @@ test('corpo: tinted in its primary, faint edge, 55% scrim', () => {
 test('a treatment colour the palette lacks names the treatment', () => {
   const p = parseProject(
     'playground',
-    'photography:\n  moments: [hero]\n  treatment: duotone teal coral',
+    'photography:\n  placements: [hero]\n  treatment: duotone teal coral',
   );
   assert.throws(
     () => buildProject(p, opts),

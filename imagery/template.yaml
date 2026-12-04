@@ -3,20 +3,20 @@
 #   cp template.yaml projects/<name>.yaml
 #
 # Every setting below is shown in use. Nothing is required: an empty
-# file means no Brand imagery, so every moment uses icons and text.
+# file means no Brand imagery, so every placement uses icons and text.
 # imagery_decisions.md explains each choice; its decision number is
 # given with each setting.
 
 # Optional. One section per medium the project uses: photography,
 # illustration or abstract (decision 1). Each section starts with the
-# moments that medium fills: empty, error, onboarding, success, hero,
-# opener, explainer or sign-in. A moment can belong to one medium only;
-# moments left out use icons and text.
+# placements that medium fills: empty, error, onboarding, success, hero,
+# opener, explainer or sign-in. A placement can belong to one medium only;
+# placements left out use icons and text.
 #
 # The rest of a section is that medium's brief (decision 4): one word
 # per trait, from the lists below. Leave out any trait you don't need.
 photography:
-  moments: [hero, opener]
+  placements: [hero, opener]
   # How Brand photos are coloured (decision 2): natural, tinted, mono
   # or duotone. Tinted can name one palette colour (default: primary);
   # duotone can name two, dark then light (default: the darkest brand
@@ -30,7 +30,7 @@ photography:
   energy: still            # still or motion
 
 illustration:
-  moments: [empty, error, onboarding, success]
+  placements: [empty, error, onboarding, success]
   geometry: organic        # geometric or organic
   fill: flat               # flat, shaded or textured
   detail: medium           # minimal, medium or detailed
@@ -38,7 +38,7 @@ illustration:
   character: characters    # objects or characters
 
 abstract:
-  moments: [sign-in, explainer]
+  placements: [sign-in, explainer]
   # Which pattern (decision 3): grid, dots, contour or gradient.
   # Default: grid.
   pattern: contour

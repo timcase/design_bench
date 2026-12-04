@@ -6,8 +6,8 @@ import { parse } from 'yaml';
 import {
   MEDIUMS,
   type Medium,
-  MOMENTS,
-  type Moment,
+  PLACEMENTS,
+  type Placement,
   PATTERNS,
   type Pattern,
   TRAITS,
@@ -17,7 +17,7 @@ import {
 
 export interface Project {
   name: string;
-  moments: Map<Moment, Medium>;
+  placements: Map<Placement, Medium>;
   /** The mediums the file uses, in file order. */
   mediums: Medium[];
   treatment: Treatment;
@@ -111,7 +111,7 @@ export function parseProject(name: string, text: string): Project {
   ]);
   const p: Project = {
     name,
-    moments: new Map(),
+    placements: new Map(),
     mediums: [],
     treatment: 'natural',
     treatmentColours: [],
@@ -134,7 +134,7 @@ export function parseProject(name: string, text: string): Project {
   return p;
 }
 
-/** One medium's settings: its moments, then what only it takes. */
+/** One medium's settings: its placements, then what only it takes. */
 function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
   p.mediums.push(medium);
   const traits = medium === 'abstract' ? {} : TRAITS[medium];
@@ -144,27 +144,30 @@ function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
       : medium === 'abstract'
         ? ['pattern']
         : [];
-  const known = ['moments', ...own, ...Object.keys(traits)];
+  const known = ['placements', ...own, ...Object.keys(traits)];
 
   for (const [key, value] of Object.entries(g)) {
     const path = `${medium}.${key}`;
+    if (key === 'moments') {
+      throw new ProjectError('renamed to placements', path);
+    }
     if (!known.includes(key)) {
       throw new ProjectError(`unknown key; expected ${or(known)}`, path);
     }
     if (value === null) continue;
-    if (key === 'moments') {
+    if (key === 'placements') {
       for (const m of words(path, value)) {
-        if (!MOMENTS.includes(m as Moment)) {
+        if (!PLACEMENTS.includes(m as Placement)) {
           throw new ProjectError(
-            `"${m}" is not a moment (${or(MOMENTS)})`,
+            `"${m}" is not a placement (${or(PLACEMENTS)})`,
             path,
           );
         }
-        const taken = p.moments.get(m as Moment);
+        const taken = p.placements.get(m as Placement);
         if (taken) {
           throw new ProjectError(`"${m}" is already filled by ${taken}`, path);
         }
-        p.moments.set(m as Moment, medium);
+        p.placements.set(m as Placement, medium);
       }
     } else if (key === 'treatment') {
       const [kind, ...colours] = word(path, value).split(/\s+/);

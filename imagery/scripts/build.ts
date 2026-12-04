@@ -33,8 +33,8 @@ for (const file of chosen) {
     const b = buildProject(p, opts);
     console.log(`\n${p.name}`);
     for (const m of p.mediums) {
-      const moments = [...p.moments].filter(([, v]) => v === m);
-      console.log(`  ${m}: ${moments.map(([k]) => k).join(', ')}`);
+      const placements = [...p.placements].filter(([, v]) => v === m);
+      console.log(`  ${m}: ${placements.map(([k]) => k).join(', ')}`);
     }
     if (!p.mediums.length) console.log('  no Brand imagery');
     const colours = b.tint ?? (b.duotone && Object.values(b.duotone));

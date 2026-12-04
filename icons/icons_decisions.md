@@ -230,8 +230,8 @@ tone at 40% of the same colour.
 where each appears. The line between them is the job, not the size:
 an icon *labels* (one glyph with text or in a control, naming a
 thing); an illustration *depicts* (a scene or character filling a
-moment such as an empty state, onboarding or success). Where a project
-has no illustration for one of those moments, imagery falls back to a
+placement such as an empty state, onboarding or success). Where a project
+has no illustration for one of those placements, imagery falls back to a
 large domain icon with text, within the size cap above. Picker options
 and badges stay icons. There are no hybrids: an illustration of a bird
 is drawn, not the bird icon enlarged. A broken or missing picture

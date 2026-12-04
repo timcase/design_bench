@@ -3,7 +3,7 @@
 export const MEDIUMS = ['photography', 'illustration', 'abstract'] as const;
 export type Medium = (typeof MEDIUMS)[number];
 
-export const MOMENTS = [
+export const PLACEMENTS = [
   'empty',
   'error',
   'onboarding',
@@ -13,7 +13,7 @@ export const MOMENTS = [
   'explainer',
   'sign-in',
 ] as const;
-export type Moment = (typeof MOMENTS)[number];
+export type Placement = (typeof PLACEMENTS)[number];
 
 export const TREATMENTS = ['natural', 'tinted', 'mono', 'duotone'] as const;
 export type Treatment = (typeof TREATMENTS)[number];
