@@ -25,11 +25,14 @@ it('sets every setting', () => {
   );
   expect(Object.keys(template.italic)).toHaveLength(2);
   expect(template.minimumOk).toBe(true);
-  expect(template.overrides).toEqual({
-    lineheight: { 'Body M': 1.6 },
-    letterspacing: { 'Display L': -0.02 },
-    numerals: 'everywhere',
-    muted: ['Label M', 'Label S'],
-    bold: 600,
-  });
+  expect(template.overrides.numerals).toBe('everywhere');
+  expect(template.overrides.bold).toBe(600);
+  // Every style shows all its settings, defaults included, and some
+  // differ from the default.
+  for (const key of ['lineheight', 'letterspacing'] as const) {
+    expect(Object.keys(template.overrides[key])).toHaveLength(15);
+  }
+  expect(template.overrides.lineheight['Body M']).toBe(1.6);
+  expect(template.overrides.letterspacing['Display L']).toBe(-0.02);
+  expect(template.overrides.muted).toEqual(['Label M', 'Label S']);
 });
