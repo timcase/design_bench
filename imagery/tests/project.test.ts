@@ -69,8 +69,22 @@ test('mediums in file order', () => {
   assert.deepEqual(p.mediums, ['illustration', 'photography']);
 });
 
+test('a medium that fills no placement changes nothing', () => {
+  const p = parse(
+    'abstract:\n  placements: []\n  pattern: dots\n' +
+      'photography:\n  treatment: mono\n  light: studio',
+  );
+  assert.deepEqual(p, parse(''));
+});
+
+test('its settings are still checked', () => {
+  failsAt('abstract:\n  pattern: waves', 'abstract.pattern', /waves/);
+});
+
 test('treatment colours', () => {
-  const p = parse('photography:\n  treatment: duotone violet coral');
+  const p = parse(
+    'photography:\n  placements: [hero]\n  treatment: duotone violet coral',
+  );
   assert.deepEqual(p.treatmentColours, ['violet', 'coral']);
 });
 

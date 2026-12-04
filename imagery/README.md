@@ -55,8 +55,9 @@ One `projects/<name>.yaml` file per project. Every setting is optional:
 Placements: empty, error, onboarding, success, hero, opener, explainer,
 sign-in. Traits and their words are in `imagery_decisions.md`,
 decision 4; `framing` takes a list. `treatment` sits under photography
-and `pattern` under abstract, the only mediums they apply to. Errors
-name the setting (`photography.treatment`).
+and `pattern` under abstract, the only mediums they apply to. A medium
+is used only when it fills a placement: a section with none is checked
+but changes nothing. Errors name the setting (`photography.treatment`).
 
 `npm run build` writes, for each project (or `npm run build -- corpo`
 for one), into `dist/<name>/`:

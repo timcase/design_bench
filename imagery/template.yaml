@@ -2,63 +2,62 @@
 #
 #   cp template.yaml projects/<name>.yaml
 #
-# Every setting below is shown in use. Nothing is required: an empty
-# file means no Brand imagery, so every placement uses icons and text.
-# imagery_decisions.md explains each choice; its decision number is
-# given with each setting.
+# Every setting below is shown at its default, or empty where it has
+# none, so a copy left unedited is the same as an empty file: no Brand
+# imagery, and every placement uses icons and text. Fill in what you
+# need. imagery_decisions.md explains each choice; its decision number
+# is given with each setting.
 
-# Optional. One section per medium the project uses: photography,
-# illustration or abstract (decision 1). Each section starts with the
-# placements that medium fills: empty, error, onboarding, success, hero,
-# opener, explainer or sign-in. A placement can belong to one medium only;
-# placements left out use icons and text.
+# One section per medium: photography, illustration or abstract
+# (decision 1). A medium is used only when it fills a placement: list
+# them under `placements` from empty, error, onboarding, success, hero,
+# opener, explainer and sign-in. A placement can belong to one medium
+# only; placements left out use icons and text.
 #
 # The rest of a section is that medium's brief (decision 4): one word
-# per trait, from the lists below. Leave out any trait you don't need.
+# per trait, from the lists beside them. Empty traits are left out of
+# the brief.
 photography:
-  placements: [hero, opener]
+  placements: []
   # How Brand photos are coloured (decision 2): natural, tinted, mono
   # or duotone. Tinted can name one palette colour (default: primary);
   # duotone can name two, dark then light (default: the darkest brand
-  # colour and primary). Default: natural.
-  treatment: duotone navy coral
-  realism: documentary     # documentary or staged
-  light: natural           # natural, studio or dramatic
-  colour: muted            # muted, natural or vivid
-  framing: [subject, scene]  # detail, subject, scene; several allowed
-  people: secondary        # none, secondary or central
-  energy: still            # still or motion
+  # colour and primary), as in "duotone navy coral".
+  treatment: natural
+  realism:                 # documentary or staged
+  light:                   # natural, studio or dramatic
+  colour:                  # muted, natural or vivid
+  framing: []              # detail, subject, scene; several allowed
+  people:                  # none, secondary or central
+  energy:                  # still or motion
 
 illustration:
-  placements: [empty, error, onboarding, success]
-  geometry: organic        # geometric or organic
-  fill: flat               # flat, shaded or textured
-  detail: medium           # minimal, medium or detailed
-  dimension: flat          # flat, isometric or 3d
-  character: characters    # objects or characters
+  placements: []
+  geometry:                # geometric or organic
+  fill:                    # flat, shaded or textured
+  detail:                  # minimal, medium or detailed
+  dimension:               # flat, isometric or 3d
+  character:               # objects or characters
 
 abstract:
-  placements: [sign-in, explainer]
+  placements: []
   # Which pattern (decision 3): grid, dots, contour or gradient.
-  # Default: grid.
-  pattern: contour
+  pattern: grid
 
-# Optional. A fine film-grain texture over treated photos and abstract
-# patterns, for retro or tactile brands: yes or no. Default: no.
-grain: yes
+# A fine film-grain texture over treated photos and abstract patterns,
+# for retro or tactile brands: yes or no.
+grain: no
 
-# Optional. Whether the publishing system makes a tiny blurred preview
-# of each image to show while it loads (decision 5): yes or no.
-# Default: no.
-blur preview: yes
+# Whether the publishing system makes a tiny blurred preview of each
+# image to show while it loads (decision 5): yes or no.
+blur preview: no
 
-# Optional. Three to five images to aim for, as paths or links.
-references:
-  - samples/corpo/hero-960.jpg
-  - samples/playground/opener-1-960.jpg
-  - samples/critters/fox.svg
+# Three to five images to aim for, as paths or links. Add them as a
+# list:
+#   references:
+#     - samples/hero.jpg
+references: []
 
-# Optional. What never to show: stock clichés your brand must avoid.
-avoid:
-  - handshakes
-  - people pointing at screens
+# What never to show: stock clichés your brand must avoid, as a list
+# like references.
+avoid: []

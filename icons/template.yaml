@@ -20,5 +20,4 @@ family: phosphor
 # the interface icons every project gets (search, close, settings…).
 # A long list can wrap onto more lines. The build stops, naming the
 # line, if the family lacks one. Default: none.
-domain: [leaf, paw-print, bird, tree, bug, sun,
-  trophy, sparkle]
+# domain: []

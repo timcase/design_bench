@@ -17,4 +17,4 @@ sizing: corpo
 #   large   Soft, friendly: consumer, wellbeing, learning apps.
 #   full    Bubbly, casual, touch-first: pill buttons, kids' apps.
 # Default: medium.
-roundness: small
+# roundness: medium

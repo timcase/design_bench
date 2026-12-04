@@ -178,6 +178,6 @@ minimum size: ok
 
 # Optional overrides for the whole project. Each replaces one rule's
 # result; overrides for one style go under it in styles.
-numerals: tabular everywhere   # or tabular in data (the default),
+# numerals: tabular everywhere   # or tabular in data (the default),
                                # or proportional
-bold: 600                      # bold emphasis; default 700
+# bold: 700                      # bold emphasis; default 700

@@ -13,9 +13,9 @@
 #   hard      A line and a solid offset shadow. Bold, graphic, playful;
 #             pair it with lines: bold in the borders project.
 # Default: outlined.
-depth: hard
+# depth: outlined
 
 # Optional, and only with depth: hard. Which way hard shadows fall:
 # down (a key with a ledge under it) or diagonal (a paper cut-out on
 # a poster). Default: down.
-hard-shadows: diagonal
+# hard-shadows: down

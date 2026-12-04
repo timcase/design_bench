@@ -134,9 +134,14 @@ export function parseProject(name: string, text: string): Project {
   return p;
 }
 
-/** One medium's settings: its placements, then what only it takes. */
+/** One medium's settings: its placements, then what only it takes.
+ * Every setting is checked, but a medium that fills no placement is
+ * unused, so its settings change nothing. */
 function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
-  p.mediums.push(medium);
+  const placements: Placement[] = [];
+  const brief: Record<string, string[]> = {};
+  let treatment: { kind: Treatment; colours: string[] } | undefined;
+  let pattern: Pattern | undefined;
   const traits = medium === 'abstract' ? {} : TRAITS[medium];
   const own =
     medium === 'photography'
@@ -163,11 +168,13 @@ function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
             path,
           );
         }
-        const taken = p.placements.get(m as Placement);
+        const taken = placements.includes(m as Placement)
+          ? medium
+          : p.placements.get(m as Placement);
         if (taken) {
           throw new ProjectError(`"${m}" is already filled by ${taken}`, path);
         }
-        p.placements.set(m as Placement, medium);
+        placements.push(m as Placement);
       }
     } else if (key === 'treatment') {
       const [kind, ...colours] = word(path, value).split(/\s+/);
@@ -186,8 +193,7 @@ function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
       if ((kind === 'natural' || kind === 'mono') && colours.length) {
         fail(`${kind} takes no colour`);
       }
-      p.treatment = kind as Treatment;
-      p.treatmentColours = colours;
+      treatment = { kind: kind as Treatment, colours };
     } else if (key === 'pattern') {
       const v = word(path, value);
       if (!PATTERNS.includes(v as Pattern)) {
@@ -196,7 +202,7 @@ function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
           path,
         );
       }
-      p.pattern = v as Pattern;
+      pattern = v as Pattern;
     } else {
       const spec = traits[key];
       if (!spec.many && Array.isArray(value)) {
@@ -211,7 +217,17 @@ function readMedium(p: Project, medium: Medium, g: Record<string, unknown>) {
           );
         }
       }
-      p.traits[medium][key] = list;
+      if (list.length) brief[key] = list;
     }
   }
+
+  if (!placements.length) return;
+  p.mediums.push(medium);
+  for (const m of placements) p.placements.set(m, medium);
+  if (treatment) {
+    p.treatment = treatment.kind;
+    p.treatmentColours = treatment.colours;
+  }
+  if (pattern) p.pattern = pattern;
+  if (medium !== 'abstract') Object.assign(p.traits[medium], brief);
 }

@@ -9,4 +9,4 @@
 # Optional. How things move: subtle (short fades and tiny slides,
 # nothing bounces) or expressive (menus spring in, buttons squash,
 # lists arrive one row after another). Default: subtle.
-motion: expressive
+# motion: subtle

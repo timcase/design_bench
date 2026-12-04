@@ -17,11 +17,11 @@ typography: corpo
 #   large   56px. Kids, older users, accessibility-first projects.
 # Or a height in px from 24px to 80px. Touch screens get at least
 # 44px either way. Default: medium.
-target: small
+# target: medium
 
 # Optional. How wide the page gets:
 #   narrow  64rem. Focused, one-thing-at-a-time apps: checkout, forms.
 #   medium  80rem. Most websites and apps.
 #   full    No limit. Tools where more width shows more data.
 # Default: medium.
-page: full
+# page: medium

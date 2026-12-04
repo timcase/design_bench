@@ -475,13 +475,15 @@
     const mediums = ['photography', 'illustration', 'abstract'];
     for (const m of Object.keys(f).filter((k) => mediums.includes(k))) {
       const { placements, treatment, pattern, ...traits } = f[m] ?? {};
+      // A medium that fills no placement is unused, as in the build.
+      if (!list(placements).length) continue;
       for (const placement of list(placements)) p.placements[placement] = m;
       if (m === 'photography' && treatment) {
         p.treatment = String(treatment).split(' ')[0];
       }
       if (m === 'abstract' && pattern) p.pattern = pattern;
       for (const [k, v] of Object.entries(traits)) {
-        p.traits.push([`${m} ${k}`, list(v).join(', ')]);
+        if (list(v).length) p.traits.push([`${m} ${k}`, list(v).join(', ')]);
       }
     }
     return p;

@@ -9,4 +9,4 @@
 # Optional. How heavy outlines are: thin (1px), bold (2px) or heavy
 # (3px), for cards, buttons and fields. Icons and hard shadows follow
 # it. Default: thin.
-lines: bold
+# lines: thin

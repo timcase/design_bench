@@ -1,0 +1,27 @@
+# Sizing project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. Only `typography` is required;
+# the rest have defaults, given in each comment. sizing_decisions.md
+# explains each choice.
+
+# REQUIRED. The typography project whose body sizes the controls
+# follow: ../typography/projects/<name>.yaml.
+typography: industrial
+
+# Optional. How big buttons and fields are, for mouse users:
+#   small   32px. Experts using the app all day: dashboards, admin
+#           tools, trading and finance apps.
+#   medium  40px. Most websites and apps.
+#   large   56px. Kids, older users, accessibility-first projects.
+# Or a height in px from 24px to 80px. Touch screens get at least
+# 44px either way. Default: medium.
+# target: medium
+
+# Optional. How wide the page gets:
+#   narrow  64rem. Focused, one-thing-at-a-time apps: checkout, forms.
+#   medium  80rem. Most websites and apps.
+#   full    No limit. Tools where more width shows more data.
+# Default: medium.
+# page: medium

@@ -1,30 +1,39 @@
-// template.yaml is the starter people copy, and the example of every
-// setting in use: it must parse, and each setting must differ from
-// its default so none is shown only by its absence.
+// template.yaml is the starter people copy, and shows every setting:
+// it must parse, and each setting must be at its default or empty, so
+// a copy left unedited is the same as an empty file.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { TRAITS } from '../src/imagery.ts';
 import { parseProject } from '../src/project.ts';
 
-const template = parseProject(
-  'template',
-  readFileSync(new URL('../template.yaml', import.meta.url), 'utf8'),
-);
+const text = readFileSync(new URL('../template.yaml', import.meta.url), 'utf8');
 
-test('the template sets every setting', () => {
-  assert.deepEqual(template.mediums, [
-    'photography',
-    'illustration',
-    'abstract',
-  ]);
-  assert.equal(template.treatment, 'duotone');
-  assert.deepEqual(template.treatmentColours, ['navy', 'coral']);
-  assert.equal(template.pattern, 'contour');
-  assert.equal(template.grain, true);
-  assert.equal(template.blurPreview, true);
-  assert.equal(Object.keys(template.traits.photography).length, 6);
-  assert.equal(Object.keys(template.traits.illustration).length, 5);
-  assert.ok(template.references.length > 0);
-  assert.ok(template.avoid.length > 0);
+test('the template shows every setting', () => {
+  for (const key of [
+    'photography:',
+    'illustration:',
+    'abstract:',
+    'treatment:',
+    'pattern:',
+    'grain:',
+    'blur preview:',
+    'references:',
+    'avoid:',
+  ]) {
+    assert.match(text, new RegExp(`^ *${key}`, 'm'), key);
+  }
+  for (const traits of Object.values(TRAITS)) {
+    for (const trait of Object.keys(traits)) {
+      assert.match(text, new RegExp(`^  ${trait}:`, 'm'), trait);
+    }
+  }
+});
+
+test('the template unedited is the same as an empty file', () => {
+  assert.deepEqual(
+    parseProject('template', text),
+    parseProject('template', ''),
+  );
 });

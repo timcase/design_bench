@@ -1,0 +1,12 @@
+# Borders project template. Copy it to start a project, then edit:
+#
+#   cp template.yaml projects/<name>.yaml
+#
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the default. borders_decisions.md explains
+# the choice.
+
+# Optional. How heavy outlines are: thin (1px), bold (2px) or heavy
+# (3px), for cards, buttons and fields. Icons and hard shadows follow
+# it. Default: thin.
+# lines: thin
