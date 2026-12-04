@@ -59,36 +59,60 @@ families:                         # tiers
 # REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
 # This template uses maximum. For default or minimum, delete each
 # family, style and italic whose tiers column (on the right) doesn't
-# name yours; a style written as a group goes with all its lines. The
-# build lists any style left over or missing.
+# name yours, with all the lines indented under it. The build lists
+# any style left over or missing.
 tier: maximum
 
-# REQUIRED. A step and a weight for every style in the tier, and no
-# others. The weights must be ones the face has. Write a style as
-# "step weight", or as a group to add any of these overrides:
-#   lineheight     Instead of the family's line height.
-#   letterspacing  Instead of 0, in em.
-#   muted          yes: uses --text-muted, not --text. Default: no.
-styles:            # step weight    tiers
+# REQUIRED. Every style in the tier, and no others, with its settings
+# indented under it:
+#   step           REQUIRED. Its step on the scale, within `steps`.
+#   weight         REQUIRED. A weight the face has.
+#   lineheight     Optional. Instead of the family's line height.
+#   letterspacing  Optional. Instead of 0, in em.
+#   muted          Optional. yes: uses --text-muted, not --text.
+#                  Default: no.
+styles:                           # tiers
   Display L:                      # max, default
     step: +7
     weight: 700
     letterspacing: -0.02
-  Display M:  +6 700              # max, default
-  Display S:  +5 700              # max
-  Headline L: +4 600              # max, default, min
-  Headline M: +3 600              # max, default, min
-  Headline S: +2 600              # max, default
-  Title L:    +2 500              # max
-  Title M:    +1 500              # max
-  Title S:     0 500              # max
-  Body L:     +1 400              # max
+  Display M:                      # max, default
+    step: +6
+    weight: 700
+  Display S:                      # max
+    step: +5
+    weight: 700
+  Headline L:                     # max, default, min
+    step: +4
+    weight: 600
+  Headline M:                     # max, default, min
+    step: +3
+    weight: 600
+  Headline S:                     # max, default
+    step: +2
+    weight: 600
+  Title L:                        # max
+    step: +2
+    weight: 500
+  Title M:                        # max
+    step: +1
+    weight: 500
+  Title S:                        # max
+    step: 0
+    weight: 500
+  Body L:                         # max
+    step: +1
+    weight: 400
   Body M:                         # max, default, min
     step: 0
     weight: 400
     lineheight: 1.6
-  Body S:     -1 400              # max, default, min
-  Label L:     0 500              # max
+  Body S:                         # max, default, min
+    step: -1
+    weight: 400
+  Label L:                        # max
+    step: 0
+    weight: 500
   Label M:                        # max, default, min
     step: -1
     weight: 500

@@ -27,15 +27,33 @@ families:
   Label: Inter
 
 styles:
-  Display L: +5 700
-  Display M: +4 700
-  Headline L: +3 400
-  Headline M: +2 400
-  Headline S: +1 400
-  Body M: 0 400
-  Body S: -1 400
-  Label M: 0 500
-  Label S: -1 500
+  Display L:
+    step: +5
+    weight: 700
+  Display M:
+    step: +4
+    weight: 700
+  Headline L:
+    step: +3
+    weight: 400
+  Headline M:
+    step: +2
+    weight: 400
+  Headline S:
+    step: +1
+    weight: 400
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label M:
+    step: 0
+    weight: 500
+  Label S:
+    step: -1
+    weight: 500
 
 minimum size: ok
 `;
@@ -112,11 +130,21 @@ families:
   Body: Open Sans
   Label: Open Sans
 styles:
-  Headline L: +5 800
-  Headline M: +2 700
-  Body M: 0 400
-  Body S: -1 400
-  Label M: -1 400
+  Headline L:
+    step: +5
+    weight: 800
+  Headline M:
+    step: +2
+    weight: 700
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label M:
+    step: -1
+    weight: 400
 minimum size: ok
 `;
 

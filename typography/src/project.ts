@@ -91,12 +91,11 @@ function isFields(v: unknown): v is Fields {
  *     steps: -2 +7
  *     tier: maximum
  *     families: { Body: Inter }      # with two or more faces
- *     styles:                        # step and weight, or a group
- *       Body S: -1 400
- *       Body M:                      # with overrides
+ *     styles:                        # every style in the tier
+ *       Body M:
  *         step: 0
  *         weight: 400
- *         lineheight: 1.6
+ *         lineheight: 1.6          # optional overrides
  *         letterspacing: -0.01
  *         muted: yes
  *     italics: { Caption: Body M }
@@ -159,12 +158,10 @@ export function parseProject(name: string, text: string): Project {
   const yesNo = (path: string, v: unknown): boolean =>
     typeof v === 'boolean' ? v : choice(path, v, ['yes', 'no']) === 'yes';
 
-  /** One style: "step weight", or a group with overrides too. */
+  /** One style's settings: step, weight and any overrides. */
   const readStyle = (path: string, name: StyleName, v: unknown) => {
-    if (typeof v === 'string') {
-      const [step, weight] = pair(path, v);
-      p.styles[name] = { step, weight };
-      return;
+    if (typeof v === 'string' || typeof v === 'number') {
+      fail(path, 'expected settings indented under the style: step:, weight:');
     }
     const f = fields(path, v);
     for (const key of Object.keys(f)) {

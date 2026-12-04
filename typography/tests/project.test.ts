@@ -49,7 +49,7 @@ describe('parseProject', () => {
     expect(q.overrides.bold).toBe(600);
   });
 
-  it('reads a style written as a group, with its overrides', () => {
+  it("reads each style's step, weight and overrides", () => {
     const q = parseProject(
       'x',
       [
@@ -70,7 +70,9 @@ describe('parseProject', () => {
         '    step: -1',
         '    weight: 500',
         '    muted: no',
-        '  Body S: -1 400',
+        '  Body S:',
+        '    step: -1',
+        '    weight: 400',
       ].join('\n'),
     );
     expect(q.styles['Display L']).toEqual({ step: 5, weight: 700 });
@@ -80,13 +82,19 @@ describe('parseProject', () => {
     expect(q.overrides.muted).toEqual(['Label M']);
   });
 
-  it('rejects a style group without its step or weight', () => {
+  it('rejects a style on one line', () => {
+    expect(() => parseProject('x', 'styles:\n  Body M: 0 400\n')).toThrow(
+      /styles\.Body M: expected settings indented under the style/,
+    );
+  });
+
+  it('rejects a style without its step or weight', () => {
     const run = () =>
       parseProject('x', 'styles:\n  Body M:\n    step: 0\n    muted: yes\n');
     expect(run).toThrow(/styles\.Body M\.weight: missing/);
   });
 
-  it('rejects an unknown key in a style group', () => {
+  it('rejects an unknown key under a style', () => {
     expect(() =>
       parseProject('x', 'styles:\n  Body M:\n    step: 0\n    size: 16\n'),
     ).toThrow(/styles\.Body M\.size: unknown key/);
@@ -114,7 +122,10 @@ describe('parseProject', () => {
 
   it('rejects an unknown style with where it is', () => {
     const run = () =>
-      parseProject('x', 'tier: default\nstyles:\n  Body Q: 0 400\n');
+      parseProject(
+        'x',
+        'tier: default\nstyles:\n  Body Q:\n    step: 0\n    weight: 400\n',
+      );
     expect(run).toThrow(ProjectError);
     try {
       run();

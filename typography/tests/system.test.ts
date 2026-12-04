@@ -82,9 +82,11 @@ describe('missing decisions', () => {
   });
 
   it('rejects a style outside the tier', () => {
-    expect(problems(edit(ECO, (d) => (d.styles['Title M'] = '1 500')))).toEqual(
-      [expect.stringContaining('Title M')],
-    );
+    expect(
+      problems(
+        edit(ECO, (d) => (d.styles['Title M'] = { step: 1, weight: 500 })),
+      ),
+    ).toEqual([expect.stringContaining('Title M')]);
   });
 
   it('rejects an italic variant whose face cannot render italics', () => {
@@ -132,7 +134,7 @@ describe('missing decisions', () => {
       'Inter',
       facts('Inter', { axes: { wght: { min: 300, max: 800 } }, italic: true }),
     );
-    const text = edit(ECO, (d) => (d.styles['Body M'] = '0 900'));
+    const text = edit(ECO, (d) => (d.styles['Body M'].weight = 900));
     expect(problems(text, f)).toEqual([
       expect.stringMatching(/Body M.*Inter.*300.*800/),
     ]);
@@ -149,11 +151,21 @@ scale mobile: 16px 1.125
 steps: -2 +3
 tier: minimum
 styles:
-  Headline L: +3 700
-  Headline M: +2 600
-  Body M: 0 400
-  Body S: -1 400
-  Label M: 0 500
+  Headline L:
+    step: +3
+    weight: 700
+  Headline M:
+    step: +2
+    weight: 600
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label M:
+    step: 0
+    weight: 500
 minimum size: ok
 `;
   const oneFace = (extra: string) => {

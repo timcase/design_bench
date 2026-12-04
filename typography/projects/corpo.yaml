@@ -13,20 +13,46 @@ scale mobile: 16px 1.125
 steps: -2 +7
 
 tier: maximum
-styles:            # step weight
-  Display L:  +7 400
-  Display M:  +6 400
-  Display S:  +5 400
-  Headline L: +4 400
-  Headline M: +3 400
-  Headline S: +2 400
-  Title L:    +2 500
-  Title M:    +1 500
-  Title S:     0 500
-  Body L:     +1 400
-  Body M:      0 400
-  Body S:     -1 400
-  Label L:     0 500
+styles:
+  Display L:
+    step: +7
+    weight: 400
+  Display M:
+    step: +6
+    weight: 400
+  Display S:
+    step: +5
+    weight: 400
+  Headline L:
+    step: +4
+    weight: 400
+  Headline M:
+    step: +3
+    weight: 400
+  Headline S:
+    step: +2
+    weight: 400
+  Title L:
+    step: +2
+    weight: 500
+  Title M:
+    step: +1
+    weight: 500
+  Title S:
+    step: 0
+    weight: 500
+  Body L:
+    step: +1
+    weight: 400
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label L:
+    step: 0
+    weight: 500
   Label M:
     step: -1
     weight: 500

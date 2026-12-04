@@ -18,11 +18,21 @@ families:
   Body: Open Sans
   Label: Open Sans
 
-styles:            # step weight
-  Headline L: +5 800
-  Headline M: +2 700
-  Body M:      0 400
-  Body S:     -1 400
-  Label M:    -1 400
+styles:
+  Headline L:
+    step: +5
+    weight: 800
+  Headline M:
+    step: +2
+    weight: 700
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label M:
+    step: -1
+    weight: 400
 
 minimum size: ok

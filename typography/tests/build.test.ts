@@ -15,11 +15,21 @@ scale mobile: 16px 1.125
 steps: -2 +3
 tier: minimum
 styles:
-  Headline L: +3 700
-  Headline M: +2 600
-  Body M: 0 400
-  Body S: -1 400
-  Label M: 0 500
+  Headline L:
+    step: +3
+    weight: 700
+  Headline M:
+    step: +2
+    weight: 600
+  Body M:
+    step: 0
+    weight: 400
+  Body S:
+    step: -1
+    weight: 400
+  Label M:
+    step: 0
+    weight: 500
 minimum size: ok
 `;
 

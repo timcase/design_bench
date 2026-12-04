@@ -98,7 +98,9 @@ test('body sizes from a typography file', () => {
     'scale: 18px 1.5',
     "scale mobile: '16px 1.25'",
     'styles:',
-    '  Body M: 0 400',
+    '  Body M:',
+    '    step: 0',
+    '    weight: 400',
   ].join('\n');
   assert.deepEqual(parseTypeScale(text), { mobile: 16, desktop: 18 });
 });

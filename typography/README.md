@@ -55,12 +55,14 @@ tier: default
 families:
   Display: Bricolage Grotesque
   Body: Inter
-styles:            # step weight
-  Display L: +5 700
-  Body M:            # a group, to add overrides
+styles:
+  Display L:
+    step: +5
+    weight: 700
+  Body M:
     step: 0
     weight: 400
-    lineheight: 1.6
+    lineheight: 1.6  # optional override
 italics:
   Caption: Body M
 
@@ -80,7 +82,7 @@ stops and lists everything that is, by where it goes in the file
 | `steps:` | Lowest and highest step of the scale |
 | `tier:` | `minimum` (5 styles), `default` (9) or `maximum` (15) |
 | `families:` | Which face each family uses, with two or more faces |
-| `styles:` | Step and weight for every style in the tier, plus overrides |
+| `styles:` | Every style in the tier: `step:`, `weight:` and overrides |
 | `italics:` | Italic variants (caption, quote), each based on a style |
 | `minimum size: ok` | Confirms the smallest size the styles use |
 | `palette:` | Optional; without it pages use neutral colors |
@@ -93,8 +95,8 @@ Under each face (and the monospace face):
 | `static: yes\|no` | Asked when a variable face uses one or two weights |
 | `fake italic: allowed\|blocked` | Asked when a face in use has no italic |
 
-Overrides replace one rule's result. A style written as a group
-(`step:`, `weight:`) can add its own:
+Overrides replace one rule's result. Under a style, after its `step:`
+and `weight:`:
 
 | Key, under a style | Replaces |
 |---|---|
