@@ -1,11 +1,11 @@
-// template.yaml is the starter people copy, and the example of every
-// setting in use: it must parse, and each setting must differ from
-// its default so none is shown only by its absence.
+// template.yaml is the starter people copy, and shows every setting:
+// it must parse, and each style must list its settings at their
+// defaults, so what you leave unedited changes nothing.
 
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseProject } from '../src/project.ts';
-import { TIERS } from '../src/roles.ts';
+import { FAMILY_LINE_HEIGHT, TIERS, familyOf } from '../src/roles.ts';
 
 const template = parseProject(
   'template',
@@ -27,12 +27,12 @@ it('sets every setting', () => {
   expect(template.minimumOk).toBe(true);
   expect(template.overrides.numerals).toBe('everywhere');
   expect(template.overrides.bold).toBe(600);
-  // Every style shows all its settings, defaults included, and some
-  // differ from the default.
-  for (const key of ['lineheight', 'letterspacing'] as const) {
-    expect(Object.keys(template.overrides[key])).toHaveLength(15);
+  // Every style lists its optional settings, at their defaults.
+  for (const name of TIERS.maximum) {
+    expect(template.overrides.lineheight[name]).toBe(
+      FAMILY_LINE_HEIGHT[familyOf(name)],
+    );
+    expect(template.overrides.letterspacing[name]).toBe(0);
   }
-  expect(template.overrides.lineheight['Body M']).toBe(1.6);
-  expect(template.overrides.letterspacing['Display L']).toBe(-0.02);
-  expect(template.overrides.muted).toEqual(['Label M', 'Label S']);
+  expect(template.overrides.muted).toEqual([]);
 });
