@@ -59,7 +59,7 @@
   .seg button[aria-pressed="true"] { background: var(--primary);
     color: var(--on-primary); }
 
-  main { max-width: min(var(--page-width), 90rem); margin-inline: auto;
+  main { max-width: var(--page-width); margin-inline: auto;
     padding: var(--space-3) var(--space-2) var(--space-5); }
 
   /* Cover */
@@ -100,17 +100,57 @@
   .ramp { display: grid; grid-template-columns: 7rem repeat(21, 1fr);
     align-items: stretch; }
   .ramp b { align-self: center; }
-  .ramp span { block-size: 2.25rem; }
-  .ramp span.base { box-shadow: inset 0 0 0 2px var(--background),
+  .ramp button { block-size: 2.25rem; border: 0; padding: 0;
+    cursor: pointer; }
+  /* Step 0 is white and 100 black: outline them against the page. */
+  .ramp button:first-of-type, .ramp button:last-of-type {
+    box-shadow: inset 0 0 0 1px var(--border); }
+  .ramp button.base { box-shadow: inset 0 0 0 2px var(--background),
     inset 0 0 0 4px var(--text); }
   .ramp-steps { display: grid; grid-template-columns: 7rem
     repeat(21, 1fr); }
   .ramp-steps span { text-align: center; }
-  .swatch { border-radius: var(--radius-control); overflow: clip;
+  .swatch { display: block; inline-size: 100%; padding: 0;
+    text-align: start; cursor: pointer; background: var(--background);
+    border-radius: var(--radius-control); overflow: clip;
     border: var(--border-width-divider) solid var(--border); }
   .swatch .fill { block-size: 3.5rem; display: grid;
     place-items: center; }
-  .swatch .name { padding: var(--space-000) var(--space-00); }
+  .swatch .name { display: block; padding: var(--space-000)
+    var(--space-00); }
+  [data-color][aria-pressed="true"] { position: relative; z-index: 1;
+    outline: var(--focus-width) solid var(--text);
+    outline-offset: var(--focus-offset); }
+
+  #roles { display: grid; gap: var(--space-2) var(--space-3);
+    align-items: start; grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 50rem), 1fr)); }
+  .role-group { display: grid; gap: var(--space-00); }
+  .role-row { display: grid; grid-template-columns: 7rem 1fr;
+    gap: var(--space-0); align-items: center; }
+  .role-swatches { display: grid; gap: var(--space-00);
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+
+  /* The inspector: one colour in every notation */
+  .inspector { position: sticky; top: calc(var(--bar-h, 3rem) +
+    var(--space-00)); z-index: 2; display: grid;
+    grid-template-columns: 7rem 1fr; gap: var(--space-1);
+    padding: var(--space-1); border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--floating-border);
+    background: var(--floating-surface);
+    box-shadow: var(--floating-shadow); }
+  .inspector .big { border-radius: var(--radius-control);
+    border: var(--border-width-divider) solid var(--border);
+    min-block-size: 7rem; }
+  .formats { display: grid; grid-template-columns: 4rem 1fr auto;
+    gap: 0 var(--space-0); align-items: center; margin: 0; }
+  .formats dt { color: var(--text-muted); }
+  .formats dd { margin: 0; font-family: var(--font-monospace-code,
+    monospace); overflow-wrap: anywhere; }
+  .copy { border: 0; background: none; color: var(--link);
+    cursor: pointer; padding: var(--space-000) var(--space-00);
+    border-radius: var(--radius-detail); }
+  .copy:hover { background: var(--surface-2); }
 
   /* Typography */
   .type-row { display: grid; grid-template-columns: 9rem 1fr 13rem;
@@ -288,10 +328,20 @@
       <p class="muted">Brand colors become tonal scales; components
         use the semantic roles, which follow light and dark mode.</p>
     </div>
-    <div class="sub"><h3 class="title-m">Roles</h3>
-      <div class="grid" id="roles" style="--min: 9rem"></div></div>
+    <div class="inspector" id="inspector">
+      <div class="big" id="ins-swatch"></div>
+      <div class="sub" style="gap: var(--space-00)">
+        <div><p class="title-m" id="ins-name"></p>
+          <p class="body-s muted" id="ins-chain"></p></div>
+        <dl class="formats body-s" id="ins-formats"></dl>
+      </div>
+    </div>
     <div class="sub"><h3 class="title-m">Scales</h3>
+      <p class="body-s muted">Click any color, here or in the roles
+        below, to see it in every notation.</p>
       <div id="ramps" class="sub"></div></div>
+    <div class="sub"><h3 class="title-m">Roles</h3>
+      <div id="roles"></div></div>
   </section>
 
   <section id="type">
@@ -398,7 +448,10 @@
 </dialog>
 
 <script type="module">
-  import { parse } from '../imagery/node_modules/yaml/browser/index.js';
+  import { parse as parseYaml }
+    from '../imagery/node_modules/yaml/browser/index.js';
+  import { converter, formatHex, parse }
+    from '../color/node_modules/culori/bundled/culori.mjs';
 
   const PROJECTS = ['corpo', 'playground', 'industrial', 'automotive_blog'];
   const $ = (id) => document.getElementById(id);
@@ -413,7 +466,7 @@
     const r = await fetch(url);
     return r.ok ? r[kind]() : '';
   };
-  const yaml = async (url) => parse(await get(url)) ?? {};
+  const yaml = async (url) => parseYaml(await get(url)) ?? {};
 
   // Load this project's CSS.
   const loaded = [...document.querySelectorAll('link[data-src]')]
@@ -494,30 +547,136 @@
     `<dt>${k}</dt><dd>${v}</dd>`).join('');
 
   // ---- Color
-  const ROLES = [
-    ['background', 'text'], ['surface-1', 'text'], ['surface-2', 'text'],
-    ['text', 'background'], ['text-muted', 'background'],
-    ['border', 'text'], ['border-strong', 'background'],
-    ['primary', 'on-primary'], ['primary-surface', 'primary-text'],
-    ['link', 'background'], ['focus', 'background'],
-    ...['info', 'success', 'warning', 'error'].flatMap((r) =>
-      [[r, `on-${r}`], [`${r}-surface`, `${r}-text`]]),
-    ...[1, 2, 3, 4].map((n) => [`category-${n}`, `on-category-${n}`]),
-  ];
-  $('roles').innerHTML = ROLES.map(([bg, fg]) => `<div class="swatch">
-    <div class="fill label-l" style="background:var(--${bg});
-      color:var(--${fg})">Aa</div>
-    <div class="name label-s">${bg}</div></div>`).join('');
+  // Roles in the color tool's own groups (its /* comments */), one row
+  // per family: error, on-error, error-text ... share a row.
+  const sem = await get(`../color/dist/${P}/semantic.css`);
+  const groups = [];
+  const seen = new Set();
+  for (const [, note, role] of sem.matchAll(
+    /\/\*\s*(\w[\w ]*?)\s*\*\/\s*$|^\s*--([\w-]+):/gm)) {
+    if (note) groups.push({ name: note, rows: new Map() });
+    else if (groups.length && !seen.has(role)) {
+      seen.add(role);
+      const base = role.replace(/^on-/, '');
+      const family = base.startsWith('category') ? base
+        : base === 'background' ? 'surface'
+          : base.replace(new RegExp('-(text|surface|border|hover|muted'
+            + '|disabled|strong|\\d+)$'), '');
+      const rows = groups.at(-1).rows;
+      rows.set(family, [...(rows.get(family) ?? []), role]);
+    }
+  }
+  /** The color to write "Aa" in, so each swatch reads. */
+  const ink = (r) => {
+    if (r.startsWith('on-')) return r.slice(3);
+    if (seen.has(`on-${r}`)) return `on-${r}`;
+    const fam = r.replace(/-(surface|border)$/, '');
+    if (r !== fam && seen.has(`${fam}-text`)) return `${fam}-text`;
+    return /^(background|surface|border$)/.test(r) ? 'text' : 'background';
+  };
+  $('roles').innerHTML = groups.filter((g) => g.rows.size).map((g) =>
+    `<div class="role-group"><h4 class="label-l">${pretty(g.name)}</h4>
+    ${[...g.rows].map(([fam, roles]) => `<div class="role-row">
+      <span class="label-m muted">${fam}</span><div class="role-swatches">${roles.map((r) => `<button
+        class="swatch" data-color="--${r}" aria-pressed="false"><span
+        class="fill label-l" style="background:var(--${r});
+        color:var(--${ink(r)})">Aa</span><span class="name label-s">${r}
+        </span></button>`).join('')}</div></div>`).join('')}</div>`)
+    .join('');
   const ctoks = await get(`../color/dist/${P}/tokens.css`);
   const scales = [...ctoks.matchAll(
     /--color-([\w-]+)-base:\s*var\(--color-\1-(\d+)\)/g)];
   const STEPS = Array.from({ length: 21 }, (_, i) => i * 5);
   $('ramps').innerHTML = scales.map(([, n, base]) => `<div class="ramp">
-    <b class="label-m">${n}</b>${STEPS.map((s) => `<span title=
-      "--color-${n}-${s}" class="${+base === s ? 'base' : ''}"
-      style="background:var(--color-${n}-${s})"></span>`).join('')}
+    <b class="label-m">${n}</b>${STEPS.map((s) => `<button
+      data-color="--color-${n}-${s}" aria-pressed="false"
+      aria-label="--color-${n}-${s}" title="--color-${n}-${s}"
+      class="${+base === s ? 'base' : ''}"
+      style="background:var(--color-${n}-${s})"></button>`).join('')}
     </div>`).join('') + `<div class="ramp-steps label-s muted"><span>
     </span>${STEPS.map((s) => `<span>${s}</span>`).join('')}</div>`;
+
+  // The inspector. Primitives are hex in tokens.css; roles are
+  // light-dark() pairs of primitives in semantic.css. culori is the
+  // library the color tool builds with, so the numbers match it.
+  const hexOf = Object.fromEntries([...ctoks.matchAll(
+    /(--color-[\w-]+):\s*(#[0-9a-f]{3,8})\b/gi)].map((m) => m.slice(1)));
+  const aliasOf = Object.fromEntries([...ctoks.matchAll(
+    /(--color-[\w-]+):\s*var\((--color-[\w-]+)\)/g)].map((m) =>
+    m.slice(1)));
+  const v = String.raw`var\((--color-[\w-]+)\)`;
+  const pair = new RegExp(
+    String.raw`(--[\w-]+):\s*light-dark\(\s*${v},\s*${v}\s*\)`, 'g');
+  const roleOf = Object.fromEntries([...sem.matchAll(pair)]
+    .map(([, r, l, d]) => [r, { light: l, dark: d }]));
+  const dark = () => (document.documentElement.dataset.theme
+    ?? (matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light')) === 'dark';
+  const toOklch = converter('oklch');
+  const toOkhsl = converter('okhsl');
+  const n = (v, d) => (Number.isFinite(v) ? +v.toFixed(d) : 'none');
+  const pct = (v, d = 1) => (Number.isFinite(v) ? `${n(v * 100, d)}%`
+    : 'none');
+
+  function inspect(token) {
+    let prim = token;
+    let chain = '';
+    const role = roleOf[token];
+    if (role) {
+      prim = dark() ? role.dark : role.light;
+      chain = `${dark() ? 'Dark' : 'Light'} mode: ${prim}. ` +
+        `Light ${role.light} · dark ${role.dark}.`;
+    }
+    while (aliasOf[prim]) {
+      chain ||= `Points to ${aliasOf[prim]}.`;
+      prim = aliasOf[prim];
+    }
+    // Anything else: ask the browser what it resolved to.
+    let hex = hexOf[prim];
+    if (!hex) {
+      probe.style.color = `var(${token})`;
+      hex = formatHex(parse(getComputedStyle(probe).color));
+      chain ||= 'Resolved by the browser.';
+    }
+    const c = parse(hex);
+    const lch = toOklch(c);
+    const hsl = toOkhsl(c);
+    const rgb = ['r', 'g', 'b'].map((k) => Math.round(c[k] * 255));
+    const rows = [
+      ['token', `var(${token})`],
+      ['hex', hex],
+      ['rgb', `rgb(${rgb.join(' ')})`],
+      ['oklch', `oklch(${pct(lch.l, 2)} ${n(lch.c, 4)} ${n(lch.h, 2)})`],
+      ['okhsl', `okhsl(${n(hsl.h, 2)} ${pct(hsl.s)} ${pct(hsl.l)})`],
+    ];
+    $('ins-swatch').style.background = hex;
+    $('ins-name').textContent = token;
+    $('ins-chain').textContent = chain ||
+      'A primitive: the same in light and dark mode.';
+    $('ins-formats').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt>
+      <dd>${v}</dd><button class="copy label-m" data-copy="${v}">Copy
+      </button>`).join('');
+    for (const b of document.querySelectorAll('[data-color]')) {
+      b.setAttribute('aria-pressed', b.dataset.color === token);
+    }
+  }
+  let current = '--primary';
+  $('color').addEventListener('click', async (e) => {
+    const pick = e.target.closest('[data-color]');
+    if (pick) inspect(current = pick.dataset.color);
+    const copy = e.target.closest('[data-copy]');
+    if (copy) {
+      await navigator.clipboard.writeText(copy.dataset.copy);
+      copy.textContent = 'Copied';
+      setTimeout(() => (copy.textContent = 'Copy'), 1200);
+    }
+  });
+  matchMedia('(prefers-color-scheme: dark)')
+    .addEventListener('change', () => inspect(current));
+  const sizeBar = () => document.documentElement.style.setProperty(
+    '--bar-h', `${document.querySelector('.bar').offsetHeight}px`);
+  sizeBar();
+  addEventListener('resize', sizeBar);
 
   // ---- Typography
   const STYLES = ['display', 'headline', 'title', 'body', 'label']
@@ -570,7 +729,7 @@
     .join('') + `<div class="box demo-focus"
       style="border-radius:var(--radius-container)"><code class="label-m">
       --focus-width</code><span class="body-s muted">focus ring, offset
-      <span data-px="--focus-offset"></span>px</span><span class="readout"
+      <span data-px="--focus-offset"></span></span><span class="readout"
       data-px="--focus-width"></span></div>`;
 
   // ---- Elevation
@@ -698,7 +857,8 @@
       el.textContent = `${px(`var(${el.dataset.px})`)}px`;
     }
     for (const el of document.querySelectorAll('[data-raw]')) {
-      el.textContent = raw(el.dataset.raw);
+      const v = raw(el.dataset.raw);
+      el.textContent = v === 'none' ? 'none (full width)' : v;
     }
     for (const el of document.querySelectorAll('[data-style]')) {
       const c = getComputedStyle(el.previousElementSibling);
@@ -709,6 +869,10 @@
   }
   await Promise.all(loaded);
   await document.fonts.ready;
+  inspect(current);
+  // The page was built after the browser jumped to #section.
+  if (location.hash) document.querySelector(location.hash)
+    ?.scrollIntoView();
   requestAnimationFrame(readouts);
   addEventListener('resize', readouts);
 </script>
