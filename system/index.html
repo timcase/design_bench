@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system</title>
+<!-- One page per project: every tool's built CSS, nothing copied.
+     Serve the repo root: python3 -m http.server 8765, then open
+     http://127.0.0.1:8765/system/?project=corpo -->
+<link rel="stylesheet" data-src="typography/dist/%/fonts.css">
+<link rel="stylesheet" data-src="color/dist/%/tokens.css">
+<link rel="stylesheet" data-src="color/dist/%/semantic.css">
+<link rel="stylesheet" data-src="typography/dist/%/tokens.css">
+<link rel="stylesheet" data-src="typography/dist/%/semantic.css">
+<link rel="stylesheet" data-src="typography/dist/%/base.css">
+<link rel="stylesheet" data-src="spacing/dist/%/tokens.css">
+<link rel="stylesheet" data-src="sizing/dist/%/tokens.css">
+<link rel="stylesheet" data-src="radius/dist/%/tokens.css">
+<link rel="stylesheet" data-src="borders/dist/%/tokens.css">
+<link rel="stylesheet" data-src="elevation/dist/%/tokens.css">
+<link rel="stylesheet" data-src="motion/dist/%/tokens.css">
+<link rel="stylesheet" data-src="icons/dist/%/tokens.css">
+<link rel="stylesheet" data-src="icons/dist/%/icons.css">
+<link rel="stylesheet" data-src="imagery/dist/%/tokens.css">
+<link rel="stylesheet" data-src="imagery/dist/%/imagery.css">
+<style>
+  /* Page chrome. Everything here uses the project's own tokens, so
+   * the page wears the system it documents. */
+  * { box-sizing: border-box; }
+  html { background: var(--background); scroll-padding-top: 5rem; }
+  body { margin: 0; }
+  h1, h2, h3, p, figure { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+  .muted { color: var(--text-muted); }
+  code, .mono { font-family: var(--font-monospace-code, monospace); }
+
+  /* Top bar */
+  .bar {
+    position: sticky; top: 0; z-index: var(--layer-sticky);
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-00) var(--space-2);
+    background: var(--raised-surface);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-000)
+    var(--space-0); margin-inline-start: auto; }
+  .bar nav a { color: var(--text-muted); text-decoration: none; }
+  .bar nav a:hover { color: var(--link-hover); }
+  .seg { display: inline-flex; border: var(--border-width) solid
+    var(--border-strong); border-radius: var(--radius-control);
+    overflow: clip; }
+  .seg button { border: 0; background: none; padding: 0 var(--space-0);
+    min-height: var(--control-height-min); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary);
+    color: var(--on-primary); }
+
+  main { max-width: min(var(--page-width), 90rem); margin-inline: auto;
+    padding: var(--space-3) var(--space-2) var(--space-5); }
+
+  /* Cover */
+  .cover { position: relative; isolation: isolate; overflow: clip;
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--resting-border);
+    background: var(--surface-1); display: grid; gap: var(--space-1); }
+  .cover.pattern::before { opacity: 1; }
+  .recipe { display: grid; gap: var(--space-000) var(--space-2);
+    grid-template-columns: max-content 1fr; margin-top: var(--space-2);
+    max-width: 60rem; }
+  .recipe dt { color: var(--text-muted); }
+  .recipe dd { margin: 0; }
+  .chip { display: inline-block; padding: 0 var(--space-00);
+    border-radius: var(--radius-detail);
+    background: var(--primary-surface); color: var(--primary-text);
+    border: var(--border-width-divider) solid var(--primary-border);
+    margin: 0 var(--space-000) var(--space-000) 0; }
+  .chip.default { background: none; color: var(--text-muted);
+    border-color: var(--border); }
+
+  /* Sections */
+  section { padding-top: var(--space-4); display: grid;
+    gap: var(--space-2); }
+  .head { display: grid; gap: var(--space-00);
+    border-top: var(--border-width-emphasis) solid var(--text);
+    padding-top: var(--space-1); }
+  .head .num { color: var(--primary-text); }
+  .sub { display: grid; gap: var(--space-1); }
+  .grid { display: grid; gap: var(--space-1);
+    grid-template-columns: repeat(auto-fill, minmax(var(--min, 14rem),
+    1fr)); }
+  .readout { font-family: var(--font-monospace-code, monospace);
+    color: var(--text-muted); font-size: var(--label-s-size); }
+
+  /* Colour */
+  .ramp { display: grid; grid-template-columns: 7rem repeat(21, 1fr);
+    align-items: stretch; }
+  .ramp b { align-self: center; }
+  .ramp span { block-size: 2.25rem; }
+  .ramp span.base { box-shadow: inset 0 0 0 2px var(--background),
+    inset 0 0 0 4px var(--text); }
+  .ramp-steps { display: grid; grid-template-columns: 7rem
+    repeat(21, 1fr); }
+  .ramp-steps span { text-align: center; }
+  .swatch { border-radius: var(--radius-control); overflow: clip;
+    border: var(--border-width-divider) solid var(--border); }
+  .swatch .fill { block-size: 3.5rem; display: grid;
+    place-items: center; }
+  .swatch .name { padding: var(--space-000) var(--space-00); }
+
+  /* Typography */
+  .type-row { display: grid; grid-template-columns: 9rem 1fr 13rem;
+    gap: var(--space-1); align-items: baseline;
+    padding-block: var(--space-0);
+    border-bottom: var(--border-width-divider) solid var(--border); }
+  .type-row .sample { overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+
+  /* Spacing */
+  .bar-row { display: grid; grid-template-columns: 9rem 1fr 6rem;
+    gap: var(--space-1); align-items: center; }
+  .bar-row i { display: block; block-size: 1rem;
+    background: var(--primary); border-radius: 1px; }
+
+  /* Boxes for radius, borders, elevation */
+  .box { min-block-size: 7rem; padding: var(--space-1);
+    display: grid; align-content: end; gap: var(--space-000);
+    background: var(--resting-surface);
+    border: var(--border-width) solid var(--resting-border); }
+  .demo-focus { outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset); }
+  .depth { border-radius: var(--radius-container); }
+  .depth.resting { background: var(--resting-surface);
+    border-color: var(--resting-border); box-shadow: var(--resting-shadow); }
+  .depth.raised { background: var(--raised-surface);
+    box-shadow: var(--raised-shadow); translate: var(--raised-shift); }
+  .depth.pressed { background: var(--pressed-surface);
+    box-shadow: var(--pressed-shadow); translate: var(--pressed-shift); }
+  .depth.floating { background: var(--floating-surface);
+    border-color: var(--floating-border);
+    box-shadow: var(--floating-shadow); }
+  .depth.overlay { background: var(--overlay-surface);
+    border-color: var(--overlay-border);
+    box-shadow: var(--overlay-shadow); }
+  .depth.scrim { background: var(--scrim); color: var(--color-white);
+    border-color: transparent; }
+
+  /* Motion */
+  .track { position: relative; block-size: 2rem;
+    border-radius: var(--radius-round);
+    background: var(--surface-2); }
+  .track i { position: absolute; inset-block: 0.25rem; inset-inline-start:
+    0.25rem; aspect-ratio: 1; border-radius: 50%;
+    background: var(--primary); transition-property: translate; }
+  .track.go i { translate: calc(var(--w) - 2rem) 0; }
+  .stagger li { list-style: none; padding: var(--space-00) var(--space-0);
+    border: var(--border-width) solid var(--resting-border);
+    border-radius: var(--radius-control);
+    background: var(--resting-surface); }
+  .stagger { display: grid; gap: var(--space-000); padding: 0; margin: 0; }
+  .stagger.in li { animation: enter var(--duration-mid) var(--ease-enter)
+    both; animation-delay: calc(var(--i) * var(--stagger)); }
+  @keyframes enter {
+    from { opacity: 0; translate: 0 var(--motion-distance);
+      scale: var(--motion-scale); }
+  }
+
+  /* Icons */
+  .icons { --min: 6.5rem; }
+  .icons figure { display: grid; justify-items: center;
+    gap: var(--space-000); padding: var(--space-0);
+    border-radius: var(--radius-control); }
+  .icons figure.domain { background: var(--primary-surface);
+    color: var(--primary-text); }
+  .icons svg { fill: currentColor; }
+
+  /* Imagery */
+  .ratios { --min: 10rem; align-items: start; }
+  .ratios .image-frame { inline-size: 100%; }
+  .missing { display: grid; place-items: center; color: var(--text-muted);
+    border: var(--border-width-divider) dashed var(--border-strong); }
+
+  /* Together: components from tokens only */
+  .btn { display: inline-flex; align-items: center; gap: var(--space-00);
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--background); color: var(--text); cursor: pointer;
+    font-family: var(--label-l-family); font-size: var(--label-l-size);
+    font-weight: var(--label-l-weight);
+    transition: scale var(--duration-fast) var(--ease-pop),
+      background var(--duration-fast) var(--ease-move); }
+  .btn:active { scale: var(--motion-press-scale); }
+  .btn.primary { background: var(--primary); color: var(--on-primary);
+    border-color: var(--primary); }
+  .btn.primary:hover { background: color-mix(in oklab, var(--primary),
+    var(--text) 15%); }
+  .btn.ghost { border-color: transparent; background: none; }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn.danger { background: var(--error); color: var(--on-error);
+    border-color: var(--error); }
+  .btn .icon { fill: currentColor; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-0);
+    align-items: center; }
+  .field { display: grid; gap: var(--space-000); max-inline-size: 22rem; }
+  .field input { min-block-size: var(--control-height);
+    padding-inline: var(--space-0);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--background); }
+  .field.bad input { border-color: var(--error-border);
+    border-width: var(--border-width-emphasis); }
+  .field.bad .hint { color: var(--error-text); }
+  .alert { display: flex; gap: var(--space-00); align-items: baseline;
+    padding: var(--space-0) var(--space-1);
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--b);
+    background: var(--s); color: var(--t); }
+  .alert .icon { fill: currentColor; }
+  .card { border-radius: var(--radius-container); overflow: clip;
+    border: var(--border-width) solid var(--resting-border);
+    background: var(--resting-surface); box-shadow: var(--resting-shadow);
+    transition: box-shadow var(--duration-fast) var(--ease-move),
+      translate var(--duration-fast) var(--ease-move); }
+  .card:hover { background: var(--raised-surface);
+    box-shadow: var(--raised-shadow); translate: var(--raised-shift); }
+  .card .body { padding: var(--space-1); display: grid;
+    gap: var(--space-00); }
+  .tag { display: inline-block; padding: 0 var(--space-00);
+    border-radius: var(--radius-detail); background: var(--c);
+    color: var(--on); }
+  .menu { display: grid; padding: var(--space-000); min-inline-size: 13rem;
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--floating-border);
+    background: var(--floating-surface);
+    box-shadow: var(--floating-shadow); }
+  .menu button { all: unset; display: flex; align-items: center;
+    gap: var(--space-00); padding: var(--space-00) var(--space-0);
+    border-radius: var(--radius-detail); cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu .icon { fill: currentColor; }
+  dialog { border-radius: var(--radius-container); padding: var(--space-2);
+    border: var(--border-width) solid var(--overlay-border);
+    background: var(--overlay-surface); color: var(--text);
+    box-shadow: var(--overlay-shadow); max-inline-size: 28rem; }
+  dialog[open] { animation: enter var(--duration-mid) var(--ease-pop); }
+  dialog::backdrop { background: var(--scrim); }
+  dialog .row { justify-content: end; margin-top: var(--space-1); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <b class="title-s" id="bar-name">Design system</b>
+  <div class="seg" id="projects" role="group" aria-label="Project"></div>
+  <div class="seg" id="modes" role="group" aria-label="Mode">
+    <button data-mode="system">System</button>
+    <button data-mode="light">Light</button>
+    <button data-mode="dark">Dark</button>
+  </div>
+  <nav class="label-m" aria-label="Sections">
+    <a href="#color">Color</a><a href="#type">Type</a>
+    <a href="#space">Space</a><a href="#size">Size</a>
+    <a href="#radius">Radius</a><a href="#borders">Borders</a>
+    <a href="#elevation">Elevation</a><a href="#motion">Motion</a>
+    <a href="#icons">Icons</a><a href="#imagery">Imagery</a>
+    <a href="#together">Together</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="cover pattern">
+    <p class="label-m muted">Design system</p>
+    <h1 class="display-l" id="name"></h1>
+    <p class="body-l muted">Every value on this page comes from the
+      tools' built CSS for this project. The settings below are the
+      whole input; everything else is derived.</p>
+    <dl class="recipe body-s" id="recipe"></dl>
+  </div>
+
+  <section id="color">
+    <div class="head"><p class="label-m num">01</p>
+      <h2 class="headline-m">Color</h2>
+      <p class="muted">Brand colors become tonal scales; components
+        use the semantic roles, which follow light and dark mode.</p>
+    </div>
+    <div class="sub"><h3 class="title-m">Roles</h3>
+      <div class="grid" id="roles" style="--min: 9rem"></div></div>
+    <div class="sub"><h3 class="title-m">Scales</h3>
+      <div id="ramps" class="sub"></div></div>
+  </section>
+
+  <section id="type">
+    <div class="head"><p class="label-m num">02</p>
+      <h2 class="headline-m">Typography</h2>
+      <p class="muted" id="type-note"></p></div>
+    <div id="styles"></div>
+  </section>
+
+  <section id="space">
+    <div class="head"><p class="label-m num">03</p>
+      <h2 class="headline-m">Spacing</h2>
+      <p class="muted">A scale grown from the body size and type ratio,
+        fluid from 360px to 1240px screens. Resize to watch it.</p></div>
+    <div class="sub" id="spaces"></div>
+  </section>
+
+  <section id="size">
+    <div class="head"><p class="label-m num">04</p>
+      <h2 class="headline-m">Sizing</h2>
+      <p class="muted">How big controls are, and how wide the page gets.
+      </p></div>
+    <div class="row" id="sizes"></div>
+  </section>
+
+  <section id="radius">
+    <div class="head"><p class="label-m num">05</p>
+      <h2 class="headline-m">Radius</h2>
+      <p class="muted">Four corners, each for a kind of thing.</p></div>
+    <div class="grid" id="radii"></div>
+  </section>
+
+  <section id="borders">
+    <div class="head"><p class="label-m num">06</p>
+      <h2 class="headline-m">Borders</h2>
+      <p class="muted">Line weights for outlines, dividers and emphasis,
+        and the focus ring.</p></div>
+    <div class="grid" id="lines"></div>
+  </section>
+
+  <section id="elevation">
+    <div class="head"><p class="label-m num">07</p>
+      <h2 class="headline-m">Elevation</h2>
+      <p class="muted">Levels by job, from cards at rest to dialogs.
+      </p></div>
+    <div class="grid" id="depths"></div>
+  </section>
+
+  <section id="motion">
+    <div class="head"><p class="label-m num">08</p>
+      <h2 class="headline-m">Motion</h2>
+      <p class="muted">Durations by distance, easing by direction.
+        Reduced motion keeps fades and drops travel.</p></div>
+    <div class="row"><button class="btn primary" id="play">Play</button>
+    </div>
+    <div class="sub" id="moves"></div>
+    <ol class="stagger" id="stagger"></ol>
+  </section>
+
+  <section id="icons">
+    <div class="head"><p class="label-m num">09</p>
+      <h2 class="headline-m">Icons</h2>
+      <p class="muted">One family, its weight following the line weight.
+        Highlighted: this project's own nouns.</p></div>
+    <p class="body-l with-icon" id="inline-icon"></p>
+    <div class="grid icons" id="icon-grid"></div>
+  </section>
+
+  <section id="imagery">
+    <div class="head"><p class="label-m num">10</p>
+      <h2 class="headline-m">Imagery</h2>
+      <p class="muted" id="imagery-note"></p></div>
+    <div class="grid" id="placements" style="--min: 16rem"></div>
+    <div class="sub"><h3 class="title-m">Ratios</h3>
+      <div class="grid ratios" id="ratios"></div></div>
+  </section>
+
+  <section id="together">
+    <div class="head"><p class="label-m num">11</p>
+      <h2 class="headline-m">Together</h2>
+      <p class="muted">Components built from the tokens above and
+        nothing else. Try hover, press, Tab and the dialog.</p></div>
+    <div class="row" id="buttons"></div>
+    <div class="row" style="align-items: start">
+      <label class="field"><span class="label-l">Name</span>
+        <input value="Quarterly report"></label>
+      <label class="field bad"><span class="label-l">Email</span>
+        <input value="not-an-address">
+        <span class="hint body-s">Enter an email address.</span></label>
+    </div>
+    <div class="grid" id="alerts" style="--min: 18rem"></div>
+    <div class="grid" id="cards"></div>
+    <div class="row" style="align-items: start"><div class="menu"
+      id="menu" role="menu"></div></div>
+  </section>
+</main>
+
+<dialog id="dialog">
+  <h2 class="title-l">Delete this report?</h2>
+  <p class="muted" style="margin-top: var(--space-00)">It goes to the
+    trash for 30 days, then it is gone.</p>
+  <div class="row"><button class="btn" data-close>Cancel</button>
+    <button class="btn danger" data-close>Delete</button></div>
+</dialog>
+
+<script type="module">
+  import { parse } from '../imagery/node_modules/yaml/browser/index.js';
+
+  const PROJECTS = ['corpo', 'playground', 'industrial', 'automotive_blog'];
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const P = PROJECTS.includes(q.get('project')) ? q.get('project')
+    : 'corpo';
+  const MODE = q.get('mode') ?? 'system';
+  const pretty = (s) => s.replace(/_/g, ' ')
+    .replace(/^./, (c) => c.toUpperCase());
+
+  const get = async (url, kind = 'text') => {
+    const r = await fetch(url);
+    return r.ok ? r[kind]() : '';
+  };
+  const yaml = async (url) => parse(await get(url)) ?? {};
+
+  // Load this project's CSS.
+  const loaded = [...document.querySelectorAll('link[data-src]')]
+    .map((l) => new Promise((done) => {
+      l.onload = l.onerror = done;
+      l.href = '../' + l.dataset.src.replace('%', P);
+    }));
+  if (MODE !== 'system') document.documentElement.dataset.theme = MODE;
+  document.title = `${pretty(P)} · Design system`;
+  $('name').textContent = $('bar-name').textContent = pretty(P);
+
+  // Switchers keep the place on the page.
+  const go = (k, v) => { q.set(k, v); location.search = q; };
+  $('projects').innerHTML = PROJECTS.map((p) =>
+    `<button data-p="${p}" aria-pressed="${p === P}">${pretty(p)}</button>`)
+    .join('');
+  $('projects').onclick = (e) => e.target.dataset.p &&
+    go('project', e.target.dataset.p);
+  for (const b of $('modes').children) {
+    b.setAttribute('aria-pressed', b.dataset.mode === MODE);
+    b.onclick = () => go('mode', b.dataset.mode);
+  }
+
+  /** A length token in px now, measured, since clamp() isn't
+   * resolved in getPropertyValue. */
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:0';
+  document.body.append(probe);
+  const px = (v) => {
+    probe.style.width = v;
+    return Math.round(probe.getBoundingClientRect().width * 10) / 10;
+  };
+  const raw = (name) => getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+  const icon = (id, cls = '') => `<svg class="icon ${cls}" aria-hidden=
+    "true"><use href="../icons/dist/${P}/icons.svg#${id}"/></svg>`;
+
+  // ---- The settings: each tool's project file, defaults shown.
+  const files = Object.fromEntries(await Promise.all([
+    'typography', 'spacing', 'sizing', 'radius', 'borders', 'elevation',
+    'motion', 'icons', 'imagery'].map(async (t) =>
+    [t, await yaml(`../${t}/projects/${P}.yaml`)])));
+  const palette = await yaml(`../color/palette/${P}.yaml`);
+  const chip = (k, v, def) => v == null
+    ? `<span class="chip default">${k}: ${def}</span>`
+    : `<span class="chip">${k}: ${v}</span>`;
+  const colors = (palette.colors ?? []).map((c) => typeof c === 'string'
+    ? c : Object.entries(c).map(([n, h]) => `${n} ${h}`)[0]);
+  const t = files.typography;
+  const faces = Object.keys(t.faces ?? {});
+  const mono = Object.keys(t.monospace ?? {});
+  const im = files.imagery;
+  const mediums = ['photography', 'illustration', 'abstract']
+    .filter((m) => im[m]?.placements?.length)
+    .map((m) => `${m}: ${[im[m].placements].flat().join(', ')}`);
+  const e = files.elevation;
+  const recipe = [
+    ['Color', colors.map((c) => `<span class="chip">${c}</span>`).join('')
+      + Object.entries(palette.roles ?? {}).map(([r, v]) =>
+        chip(r, v)).join('')],
+    ['Typography', chip('faces', [...faces, ...mono].join(' + '))
+      + chip('scale', t.scale) + chip('mobile', t['scale mobile'])
+      + chip('tier', t.tier, 'standard')],
+    ['Spacing', chip('density', files.spacing.density, 'default')],
+    ['Sizing', chip('target', files.sizing.target, 'medium')
+      + chip('page', files.sizing.page, 'medium')],
+    ['Radius', chip('roundness', files.radius.roundness, 'medium')],
+    ['Borders', chip('lines', files.borders.lines, 'thin')],
+    ['Elevation', chip('depth', e.depth, 'outlined')
+      + (e.depth === 'hard'
+        ? chip('hard-shadows', e['hard-shadows'], 'down') : '')],
+    ['Motion', chip('motion', files.motion.motion, 'subtle')],
+    ['Icons', chip('family', files.icons.family)],
+    ['Imagery', mediums.map((m) => `<span class="chip">${m}</span>`)
+      .join('') || '<span class="chip default">none</span>'],
+  ];
+  $('recipe').innerHTML = recipe.map(([k, v]) =>
+    `<dt>${k}</dt><dd>${v}</dd>`).join('');
+
+  // ---- Color
+  const ROLES = [
+    ['background', 'text'], ['surface-1', 'text'], ['surface-2', 'text'],
+    ['text', 'background'], ['text-muted', 'background'],
+    ['border', 'text'], ['border-strong', 'background'],
+    ['primary', 'on-primary'], ['primary-surface', 'primary-text'],
+    ['link', 'background'], ['focus', 'background'],
+    ...['info', 'success', 'warning', 'error'].flatMap((r) =>
+      [[r, `on-${r}`], [`${r}-surface`, `${r}-text`]]),
+    ...[1, 2, 3, 4].map((n) => [`category-${n}`, `on-category-${n}`]),
+  ];
+  $('roles').innerHTML = ROLES.map(([bg, fg]) => `<div class="swatch">
+    <div class="fill label-l" style="background:var(--${bg});
+      color:var(--${fg})">Aa</div>
+    <div class="name label-s">${bg}</div></div>`).join('');
+  const ctoks = await get(`../color/dist/${P}/tokens.css`);
+  const scales = [...ctoks.matchAll(
+    /--color-([\w-]+)-base:\s*var\(--color-\1-(\d+)\)/g)];
+  const STEPS = Array.from({ length: 21 }, (_, i) => i * 5);
+  $('ramps').innerHTML = scales.map(([, n, base]) => `<div class="ramp">
+    <b class="label-m">${n}</b>${STEPS.map((s) => `<span title=
+      "--color-${n}-${s}" class="${+base === s ? 'base' : ''}"
+      style="background:var(--color-${n}-${s})"></span>`).join('')}
+    </div>`).join('') + `<div class="ramp-steps label-s muted"><span>
+    </span>${STEPS.map((s) => `<span>${s}</span>`).join('')}</div>`;
+
+  // ---- Typography
+  const STYLES = ['display', 'headline', 'title', 'body', 'label']
+    .flatMap((r) => ['l', 'm', 's'].map((s) => `${r}-${s}`));
+  $('type-note').textContent = `${[...faces, ...mono].join(' and ')}, on a
+    ${t.scale} scale (${t['scale mobile'] ?? 'same'} on small screens).
+    Fifteen styles by job; sizes are fluid.`;
+  $('styles').innerHTML = STYLES.map((s) => `<div class="type-row">
+    <span class="label-m muted">.${s}</span>
+    <span class="${s} sample">The quick brown fox jumps over the lazy
+      dog 0123456789</span><span class="readout" data-style="${s}">
+    </span></div>`).join('');
+
+  // ---- Spacing
+  const SPACE = ['000', '00', '0', '1', '2', '3', '4', '5']
+    .map((s) => `space-${s}`)
+    .concat(['space-detail-1', 'space-detail-2', 'space-detail-3']);
+  $('spaces').innerHTML = SPACE.map((s) => `<div class="bar-row">
+    <code class="label-m">--${s}</code><span><i style="width:var(--${s})">
+    </i></span><span class="readout" data-px="--${s}"></span></div>`)
+    .join('');
+
+  // ---- Sizing
+  $('sizes').innerHTML = `
+    <button class="btn">Control height</button>
+    <span class="readout" data-px="--control-height"></span>
+    <button class="btn" style="min-block-size:var(--control-height-min);
+      padding-inline:var(--space-0)">Minimum</button>
+    <span class="readout" data-px="--control-height-min"></span>
+    <span class="readout">page width: <span data-raw="--page-width">
+    </span></span>`;
+
+  // ---- Radius
+  $('radii').innerHTML = [['detail', 'tags, menu rows'],
+    ['control', 'buttons, fields'], ['container', 'cards, dialogs'],
+    ['round', 'pills, avatars']].map(([r, use]) => `<div class="box"
+      style="border-radius:var(--radius-${r})"><code class="label-m">
+      --radius-${r}</code><span class="body-s muted">${use}</span>
+      <span class="readout" data-px="--radius-${r}"></span></div>`)
+    .join('');
+
+  // ---- Borders
+  $('lines').innerHTML = [['border-width', 'outlines'],
+    ['border-width-divider', 'dividers'],
+    ['border-width-emphasis', 'emphasis, errors']].map(([b, use]) =>
+    `<div class="box" style="border-width:var(--${b});
+      border-color:var(--text);border-radius:var(--radius-container)">
+      <code class="label-m">--${b}</code><span class="body-s muted">
+      ${use}</span><span class="readout" data-px="--${b}"></span></div>`)
+    .join('') + `<div class="box demo-focus"
+      style="border-radius:var(--radius-container)"><code class="label-m">
+      --focus-width</code><span class="body-s muted">focus ring, offset
+      <span data-px="--focus-offset"></span>px</span><span class="readout"
+      data-px="--focus-width"></span></div>`;
+
+  // ---- Elevation
+  $('depths').innerHTML = [['resting', 'cards, panels'],
+    ['raised', 'hovered cards, scrolled headers'],
+    ['pressed', 'a card held down'],
+    ['floating', 'menus, popovers, toasts'],
+    ['overlay', 'dialogs, sheets'], ['scrim', 'behind dialogs']]
+    .map(([d, use]) => `<div class="box depth ${d}"><b class="title-s">
+      ${d}</b><span class="body-s">${use}</span></div>`).join('');
+
+  // ---- Motion
+  const MOVES = ['fast', 'mid', 'slow'].flatMap((d) => [
+    [`--duration-${d}`, '--ease-enter', `${d} enter`],
+    [`--duration-${d}-move`, '--ease-move', `${d} move`],
+    [`--duration-${d}-exit`, '--ease-exit', `${d} exit`]]);
+  $('moves').innerHTML = MOVES.map(([dur, ease, name]) =>
+    `<div class="bar-row"><span class="label-m">${name}</span>
+      <div class="track"><i style="transition-duration:var(${dur});
+        transition-timing-function:var(${ease})"></i></div>
+      <span class="readout" data-raw="${dur}"></span></div>`).join('');
+  $('stagger').innerHTML = ['Inbox', 'Reports', 'Invoices', 'Clients',
+    'Settings'].map((n, i) => `<li style="--i:${i}">${n}</li>`).join('');
+  $('play').onclick = () => {
+    for (const tr of document.querySelectorAll('.track')) {
+      tr.style.setProperty('--w', tr.clientWidth + 'px');
+      tr.classList.toggle('go');
+    }
+    const s = $('stagger');
+    s.classList.remove('in');
+    void s.offsetWidth;
+    s.classList.add('in');
+  };
+
+  // ---- Icons
+  const sprite = await get(`../icons/dist/${P}/icons.svg`);
+  const ids = [...sprite.matchAll(/symbol id="([^"]+)"/g)].map((m) => m[1]);
+  const domain = new Set([files.icons.domain ?? []].flat());
+  $('inline-icon').innerHTML = `${icon('calendar')}Next to text, an icon
+    is one capital letter tall and sits on the baseline.`;
+  $('icon-grid').innerHTML = ids.map((id) => `<figure
+    class="${domain.has(id) ? 'domain' : ''}">${icon(id, 'standalone')}
+    <figcaption class="label-s">${id}</figcaption></figure>`).join('');
+
+  // ---- Imagery
+  const used = Object.fromEntries(['photography', 'illustration',
+    'abstract'].flatMap((m) => [im[m]?.placements ?? []].flat()
+    .map((p) => [p, m])));
+  const has = async (u) => (await fetch(u, { method: 'HEAD' })).ok;
+  const sample = (n) => `../imagery/samples/${P}/${n}-960.webp`;
+  $('imagery-note').textContent = Object.keys(used).length
+    ? `Where images go, and what kind. ${im.photography?.treatment
+      ? `Brand photos are ${im.photography.treatment}.` : ''}`
+    : 'This project uses no images; placements fall back to type.';
+  const cells = [];
+  for (const [place, medium] of Object.entries(used)) {
+    let body;
+    const n = place === 'opener' ? 'opener-1' : place;
+    if (medium === 'abstract') {
+      body = `<div class="pattern" style="aspect-ratio:var(--ratio-photo);
+        display:grid;place-items:center;border-radius:var(--image-radius);
+        background:var(--surface-1)"><b class="title-m">Welcome back</b>
+        </div>`;
+    } else if (await has(sample(n))) {
+      body = `<div class="over-image" style="border-radius:
+        var(--image-radius)"><figure class="image-frame brand-photo"
+        style="aspect-ratio:var(--ratio-photo)"><img alt="" src=
+        "${sample(n)}"></figure><b class="title-m" style="position:absolute;
+        inset:auto var(--space-1) var(--space-1)">${pretty(place)}</b>
+        </div>`;
+    } else {
+      body = `<div class="image-frame missing" style="aspect-ratio:
+        var(--ratio-photo)">${icon('image', 'standalone')}</div>`;
+    }
+    cells.push(`<figure class="sub">${body}<figcaption class="label-m">
+      ${place} <span class="muted">· ${medium}</span></figcaption>
+      </figure>`);
+  }
+  $('placements').innerHTML = cells.join('');
+  $('ratios').innerHTML = ['square', 'portrait', 'standard', 'photo',
+    'wide', 'cinema'].map((r) => `<figure class="sub"><div
+    class="image-frame" style="aspect-ratio:var(--ratio-${r})"></div>
+    <figcaption class="label-m">${r} <span class="readout" data-raw=
+    "--ratio-${r}"></span></figcaption></figure>`).join('');
+
+  // ---- Together
+  $('buttons').innerHTML = `
+    <button class="btn primary with-icon">${icon('plus')}New report
+    </button><button class="btn with-icon">${icon('download')}Export
+    </button><button class="btn ghost with-icon">${icon('filter')}Filter
+    </button><button class="btn danger" id="open">Delete…</button>`;
+  $('open').onclick = () => $('dialog').showModal();
+  for (const b of document.querySelectorAll('[data-close]')) {
+    b.onclick = () => $('dialog').close();
+  }
+  $('alerts').innerHTML = [['info', 'bell', 'Your export is ready.'],
+    ['success', 'check', 'Report saved.'],
+    ['warning', 'calendar', 'Your trial ends in 3 days.'],
+    ['error', 'close', 'Couldn’t reach the server.']].map(([r, i, m]) =>
+    `<div class="alert body-m" style="--s:var(--${r}-surface);
+      --t:var(--${r}-text);--b:var(--${r}-border)">${icon(i)}${m}</div>`)
+    .join('');
+  const pic = [...Object.keys(used)].find((p) => used[p] !== 'abstract');
+  const pn = pic === 'opener' ? 'opener-1' : pic;
+  const cardImg = pic && await has(sample(pn)) ? `<figure
+    class="image-frame brand-photo" style="aspect-ratio:var(--ratio-wide);
+    border-radius:0"><img alt="" src="${sample(pn)}"></figure>` : '';
+  $('cards').innerHTML = [['Q3 revenue', 1, 'Finance'],
+    ['Hiring plan', 2, 'People'], ['Vendor review', 3, 'Ops'],
+    ['Roadmap', 4, 'Product']].map(([title, c, tag], i) =>
+    `<article class="card">${i === 0 ? cardImg : ''}<div class="body">
+      <span><span class="tag label-s" style="--c:var(--category-${c});
+        --on:var(--on-category-${c})">${tag}</span></span>
+      <h3 class="title-m">${title}</h3>
+      <p class="body-s muted">Updated 2 hours ago</p></div></article>`)
+    .join('');
+  $('menu').innerHTML = [['edit', 'Rename'], ['download', 'Download'],
+    ['star', 'Favourite'], ['trash', 'Delete']].map(([i, l]) =>
+    `<button role="menuitem" class="body-m with-icon">${icon(i)}${l}
+    </button>`).join('');
+
+  // ---- Live readouts, refreshed on resize since sizes are fluid.
+  function readouts() {
+    for (const el of document.querySelectorAll('[data-px]')) {
+      el.textContent = `${px(`var(${el.dataset.px})`)}px`;
+    }
+    for (const el of document.querySelectorAll('[data-raw]')) {
+      el.textContent = raw(el.dataset.raw);
+    }
+    for (const el of document.querySelectorAll('[data-style]')) {
+      const c = getComputedStyle(el.previousElementSibling);
+      el.textContent = `${parseFloat(c.fontSize).toFixed(1)}px / ` +
+        `${(parseFloat(c.lineHeight) / parseFloat(c.fontSize)).toFixed(2)}`
+        + ` · ${c.fontWeight}`;
+    }
+  }
+  await Promise.all(loaded);
+  await document.fonts.ready;
+  requestAnimationFrame(readouts);
+  addEventListener('resize', readouts);
+</script>
+</body>
+</html>
