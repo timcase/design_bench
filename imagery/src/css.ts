@@ -147,8 +147,9 @@ export function imageryCss(): string {
  * treated and dimmed.
 ${NOTICE}
 
-/* A box that holds one image. Set aspect-ratio on it, or give the
-   image width and height, so space is kept before it loads. */
+/* A box that holds one image. Pair it with a frame-* class from
+   ../layout (frame-wide), or give the image width and height, so
+   space is kept before it loads. */
 .image-frame {
   position: relative;
   overflow: clip;
