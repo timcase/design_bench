@@ -149,31 +149,13 @@ or spacious sees no change anyway.
 
 **To change it:** mark the section with a different density.
 
-## Not a project decision
+## Layout sizes
 
-These are sizes a project file doesn't set, because the right value
-depends on the content of one screen, not on the kind of project.
-
-### Layout sizes
-
-**What they are:** the sizes inside the layout building blocks (the
-Every Layout primitives).
-
-| Value | What it controls | Default |
-|-------|------------------|---------|
-| Sidebar width | How wide a sidebar wants to be | 16rem |
-| Sidebar switch point | Below this share of the space, the main area stops shrinking and the sidebar drops underneath | 55% |
-| Switcher threshold | Items sit side by side until the container is narrower than this, then stack | 40rem |
-| Grid minimum column | The narrowest a grid item gets before the grid drops a column | 15rem |
-
-**Why they aren't project settings:** one project needs different
-values on different screens. A sidebar of icons is narrow and a
-sidebar of filters is wide; a grid of stat cards has narrow columns
-and a grid of photos has wide ones. No single project-wide value is
-right.
-
-**How to change them:** each layout keeps its default, and each use
-overrides it where its content needs, as Every Layout does.
+The sizes inside the layout building blocks (the Every Layout
+primitives): sidebar width, when a sidebar stacks, the switcher
+threshold and the grid minimum column. They belong to the layout
+tool, with its defaults and optional project settings:
+`../layout/docs/2026-12-08-layout-design.md`.
 
 ## Who owns which sizes
 
