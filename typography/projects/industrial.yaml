@@ -86,7 +86,7 @@ styles:                           # tiers
   Headline L:                     # max, default, min
     step: +3
     weight: 600
-    lineheight: -0.01
+    lineheight: 1.15
     letterspacing: -0.015
     muted: no
   Headline M:                     # max, default, min
