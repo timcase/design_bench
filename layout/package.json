@@ -1,0 +1,13 @@
+{
+  "name": "layout",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

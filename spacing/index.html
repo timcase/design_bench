@@ -10,6 +10,8 @@
      sizes are still computed below so they follow the preview width. -->
 <link rel="stylesheet" id="type-tokens"
   href="../typography/dist/corpo/tokens.css">
+<!-- Layout's classes; the same file for every project. -->
+<link rel="stylesheet" href="../layout/dist/corpo/layout.css">
 <style>
   /* ---------- bench chrome (not part of the system) ---------- */
   * { box-sizing: border-box; }
@@ -130,49 +132,10 @@
   [data-density="comfortable"] { --density: 1.2; }
   [data-density="spacious"] { --density: 1.4; }
 
-  /* ---------- Every Layout primitives ---------- */
-  .stack { display: flex; flex-direction: column; }
-  .stack > * { margin-block: 0; }
-  .stack > * + * { margin-block-start: var(--space, var(--space-1)); }
-  .cluster {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space, var(--space-1));
-    align-items: center;
-  }
-  .box { padding: var(--padding, var(--space-1)); }
-  .center {
-    box-sizing: content-box;
-    max-inline-size: var(--max, var(--measure));
-    margin-inline: auto;
-    padding-inline: var(--gutter, var(--space-1));
-  }
-  .sidebar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space, var(--space-1));
-  }
-  .sidebar > :first-child {
-    flex-grow: 999;
-    flex-basis: 0;
-    min-inline-size: 55%;
-  }
-  .sidebar > :last-child { flex-grow: 1; flex-basis: 16rem; }
-  .switcher {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space, var(--space-1));
-  }
-  .switcher > * {
-    flex-grow: 1;
-    flex-basis: calc((var(--threshold, 40rem) - 100%) * 999);
-  }
-  .grid {
-    display: grid;
-    gap: var(--space, var(--space-1));
-    grid-template-columns:
-      repeat(auto-fit, minmax(min(var(--min, 15rem), 100%), 1fr));
-  }
+/* ---------- one-offs on layout's primitives ---------- */
+.w48 { max-inline-size: 48rem; }
+.w72 { max-inline-size: 72rem; }
+.footer-cols { --switcher-threshold: 40rem; }
 
   /* ---------- demo content styling ---------- */
   .frame h1, .frame h2, .frame h3 {
@@ -187,8 +150,8 @@
   .muted { color: var(--muted); }
   .small { font-size: var(--fs-00); }
   .site-head {
+    padding: var(--space-0) var(--space-1);
     border-bottom: 1px solid var(--line);
-    justify-content: space-between;
   }
   .logo { font-family: var(--head-font); font-weight: 700; }
   .nav a { color: inherit; text-decoration: none; }
@@ -363,27 +326,23 @@
     <p class="stage-label" id="stage-label"></p>
     <div class="frame annotate" id="frame" data-project="corpo">
 
-      <header class="box cluster site-head"
-        data-sp="box space-0 · cluster space-1"
-        style="--padding: var(--space-0) var(--space-1);
-          --space: var(--space-1)">
+      <header class="cluster-between-1 site-head"
+        data-sp="box space-0 · cluster space-1">
         <span class="logo">Northwind</span>
-        <nav class="cluster nav small" data-sp="cluster space-0"
-          style="--space: var(--space-0)">
+        <nav class="cluster-0 nav small" data-sp="cluster space-0">
           <a href="#">Product</a><a href="#">Pricing</a>
           <a href="#">Docs</a><a href="#">Company</a>
         </nav>
       </header>
 
       <section class="section" data-sp="section space-4">
-        <div class="center stack" data-sp="center · stack space-1"
-          style="--max: 48rem; --space: var(--space-1)">
+        <div class="center-measure-1 w48 stack-1"
+          data-sp="center · stack space-1">
           <h1>Plan the work, then let the work plan itself</h1>
           <p class="muted">A calm place to track projects across teams.
             Fewer meetings, clearer handoffs, and a single source of
             truth for what ships next.</p>
-          <div class="cluster" data-sp="cluster space-00"
-            style="--space: var(--space-00)">
+          <div class="cluster-00" data-sp="cluster space-00">
             <a class="btn" href="#">Start free</a>
             <a class="btn ghost" href="#">Book a demo</a>
           </div>
@@ -391,35 +350,30 @@
       </section>
 
       <section class="section tint" data-sp="section space-4">
-        <div class="center stack" data-sp="stack space-2" data-sp-left
-          style="--max: 72rem; --space: var(--space-2)">
-          <div class="stack" data-sp="stack space-00"
-            style="--space: var(--space-00)">
+        <div class="center-measure-1 w72 stack-2" data-sp="stack space-2"
+          data-sp-left>
+          <div class="stack-00" data-sp="stack space-00">
             <h2>Everything in one place</h2>
             <p class="muted">Cards in an auto-fit grid. Inner spacing
               should read clearly smaller than the gaps between cards.</p>
           </div>
-          <div class="grid" data-sp="grid gap space-2" data-sp-left
-            style="--space: var(--space-2)">
-            <article class="card box stack"
-              data-sp="box space-1 · stack space-00"
-              style="--padding: var(--space-1); --space: var(--space-00)">
+          <div class="grid-2" data-sp="grid gap space-2" data-sp-left>
+            <article class="card box-1 stack-00"
+              data-sp="box space-1 · stack space-00">
               <span class="tag">Roadmaps</span>
               <h3>See the quarter at a glance</h3>
               <p class="muted small">Drag initiatives across lanes and
                 watch dependencies update.</p>
             </article>
-            <article class="card box stack"
-              data-sp="box space-1 · stack space-00"
-              style="--padding: var(--space-1); --space: var(--space-00)">
+            <article class="card box-1 stack-00"
+              data-sp="box space-1 · stack space-00">
               <span class="tag">Intake</span>
               <h3>One door for requests</h3>
               <p class="muted small">Forms route work to the right team
                 with context attached.</p>
             </article>
-            <article class="card box stack"
-              data-sp="box space-1 · stack space-00"
-              style="--padding: var(--space-1); --space: var(--space-00)">
+            <article class="card box-1 stack-00"
+              data-sp="box space-1 · stack space-00">
               <span class="tag">Reports</span>
               <h3>Status without the chasing</h3>
               <p class="muted small">Weekly digests write themselves from
@@ -431,10 +385,9 @@
 
       <section class="section" id="table-section" data-density="compact"
         data-sp="section space-3" style="padding-block: var(--space-3)">
-        <div class="center stack" data-sp="stack space-0" data-sp-left
-          style="--max: 72rem; --space: var(--space-0)">
-          <div class="cluster" data-sp="cluster space-00"
-            style="--space: var(--space-00); justify-content: space-between">
+        <div class="center-measure-1 w72 stack-0" data-sp="stack space-0"
+          data-sp-left>
+          <div class="cluster-between-00" data-sp="cluster space-00">
             <h3>Recent requests</h3>
             <a class="btn ghost" href="#">Export</a>
           </div>
@@ -464,11 +417,11 @@
       </section>
 
       <section class="section" data-sp="section space-4">
-        <div class="center" style="--max: 72rem">
-          <div class="sidebar" data-sp="sidebar gap space-3" data-sp-left
-            style="--space: var(--space-3)">
-            <article class="stack article" data-sp="stack space-0 · h2 space-3"
-              style="--space: var(--space-0)">
+        <div class="center-measure-1 w72">
+          <div class="sidebar-end-3" data-sp="sidebar gap space-3"
+            data-sp-left>
+            <article class="stack-0 article"
+              data-sp="stack space-0 · h2 space-3">
               <h2>How handoffs work</h2>
               <p>When a task moves between teams, the context moves with
                 it. Notes, files and decisions travel together, so nobody
@@ -481,8 +434,8 @@
                 short and let teams add structure only where it pays for
                 itself.</p>
             </article>
-            <form class="card box stack" data-sp="box space-1 · stack space-0"
-              style="--padding: var(--space-1); --space: var(--space-0)">
+            <form class="card box-1 stack-0"
+              data-sp="box space-1 · stack space-0">
               <h3>Request access</h3>
               <div class="field" data-sp="field space-detail-2">
                 <label for="f-name">Name</label>
@@ -504,18 +457,17 @@
 
       <footer class="footer section" data-sp="section space-3"
         style="padding-block: var(--space-3)">
-        <div class="center switcher" data-sp="switcher space-2"
-          style="--max: 72rem; --space: var(--space-2); --threshold: 40rem">
-          <div class="stack small" data-sp="stack space-000"
-            style="--space: var(--space-000)">
+        <div class="center-measure-1 w72 switcher-2 footer-cols"
+          data-sp="switcher space-2">
+          <div class="stack-000 small" data-sp="stack space-000">
             <strong>Product</strong><span class="muted">Roadmaps</span>
             <span class="muted">Intake</span><span class="muted">Reports</span>
           </div>
-          <div class="stack small" style="--space: var(--space-000)">
+          <div class="stack-000 small">
             <strong>Company</strong><span class="muted">About</span>
             <span class="muted">Careers</span><span class="muted">Press</span>
           </div>
-          <div class="stack small" style="--space: var(--space-000)">
+          <div class="stack-000 small">
             <strong>Help</strong><span class="muted">Docs</span>
             <span class="muted">Status</span><span class="muted">Contact</span>
           </div>
