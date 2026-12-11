@@ -8,12 +8,11 @@ after spacing's steps: `stack-2`, `cluster-between-0`,
 
 ## A project
 
-To start one, copy `template.yaml`: every setting is optional and
-shown commented out, with what it does.
+`template.yaml` is `config/layout.yaml`; `npx design-bench init`
+writes it. Every setting is optional and shown commented out, with
+what it does.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project. Most projects set
+One `config/layout.yaml` file per project. Most projects set
 nothing:
 
     sidebar width: 16rem        # default: the sidebar's content width
@@ -30,8 +29,9 @@ error.
     npm run build -- corpo    # one project
     npm test
 
-`npm run build` writes `dist/<name>/layout.css`, the classes (the
-same for every project), and `dist/<name>/tokens.css`, the sizes the
+`npm run build` writes, in each example project,
+`site/stylesheets/layout/layout.css`, the classes (the same for every
+project), and `site/stylesheets/layout/tokens.css`, the sizes the
 project file sets. Load both after the color, typography, spacing,
 sizing and imagery tokens.
 

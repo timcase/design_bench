@@ -1,14 +1,11 @@
-// Reads a projects/<name>.yaml file. See radius_decisions.md for what
+// Reads a config/radius.yaml file. See radius_decisions.md for what
 // each choice means.
 
-import { readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { ROUNDNESS, type Roundness } from './radius.ts';
 
 export interface Project {
   name: string;
-  /** The sizing project whose control height the radii follow. */
-  sizing: string;
   roundness: Roundness;
 }
 
@@ -20,6 +17,10 @@ export class ProjectError extends Error {
     this.path = path;
   }
 }
+
+/** Keys other tools' files used to be named in; now read from the
+ * project folder instead. */
+const REMOVED = ['sizing'];
 
 /** The file's top-level keys, checked against `known`. An empty key
  * counts as left out. */
@@ -35,6 +36,13 @@ function readFields(text: string, known: string[]): Record<string, unknown> {
   }
   const fields: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(doc)) {
+    if (REMOVED.includes(key)) {
+      throw new ProjectError(
+        'is no longer used; each project folder has one ' +
+          `${key === 'palette' ? 'color' : key}.yaml, read automatically`,
+        key,
+      );
+    }
     if (!known.includes(key)) {
       throw new ProjectError(`unknown key; expected ${known.join(', ')}`, key);
     }
@@ -49,21 +57,8 @@ function word(path: string, v: unknown): string {
   throw new ProjectError(`expected a value, not ${JSON.stringify(v)}`, path);
 }
 
-/** Every <name>.yaml file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .sort()
-    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
-}
-
 export function parseProject(name: string, text: string): Project {
-  const f = readFields(text, ['sizing', 'roundness']);
-  if (f.sizing === undefined) {
-    throw new ProjectError('missing "sizing: <project>"', '');
-  }
-  const sizing = word('sizing', f.sizing);
-  if (!sizing) throw new ProjectError('missing project name', 'sizing');
+  const f = readFields(text, ['roundness']);
 
   let roundness: Roundness = 'medium';
   if (f.roundness !== undefined) {
@@ -76,5 +71,5 @@ export function parseProject(name: string, text: string): Project {
     }
     roundness = v as Roundness;
   }
-  return { name, sizing, roundness };
+  return { name, roundness };
 }

@@ -15,7 +15,7 @@ export function tokensCss(project: Project, scale: Scale): string {
 
   out.push(
     `/* Spacing tokens for ${project.name}.`,
-    ` * Layout scale from the ${project.typography} typography: base ` +
+    ` * Layout scale from the project's typography: base ` +
       `${range(type.mobile.base, type.desktop.base)}px,`,
     ` * type ratio ${range(type.mobile.ratio, type.desktop.ratio)}, ` +
       `spacing ratio ${range(ratio.mobile.value, ratio.desktop.value)}.`,

@@ -11,7 +11,6 @@ const text = readFileSync(new URL('../template.yaml', import.meta.url), 'utf8');
 const template = parseProject('template', text);
 
 it('sets every setting', () => {
-  expect(template.palette).toBe('corpo');
   expect(template.faces).toHaveLength(2);
   expect(template.monospace).toBe('Space Mono');
   expect(Object.keys(template.static)).toHaveLength(1);

@@ -1,35 +1,34 @@
-// Builds dist/<name>/ for every projects/<name>.yaml file, or only the
-// names given as arguments, and writes dist/index.html.
+// Also writes typography/dist/index.html linking each example's pages. Builds
+// site/stylesheets/typography/ and .preview/typography/ in every example
+// project, or only the examples named as arguments. Fonts come from the shared
+// cache, and are downloaded into it when missing.
 //
 //   npm run build
 //   npm run build -- corpo
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import {
+  type ProjectDirs, REPO_ROOT, cacheDir, exampleProjects, readConfig,
+} from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
 import { preloadFile, renderIndex } from '../src/pages.ts';
-import { parseProject, projectFiles } from '../src/project.ts';
+import { parseProject } from '../src/project.ts';
 
-const ROOT = new URL('../', import.meta.url);
-const opts = {
-  cacheDir: new URL('cache/', ROOT),
-  distDir: new URL('dist/', ROOT),
-  paletteDir: new URL('../color/dist/', ROOT),
-};
-
-const only = process.argv.slice(2);
-const all = projectFiles(new URL('projects/', ROOT));
-const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
 let failed = false;
-for (const name of only) {
-  if (!all.some((f) => f.name === name)) {
-    failed = true;
-    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
-  }
+let dirs: ProjectDirs[];
+try {
+  dirs = exampleProjects(REPO_ROOT, process.argv.slice(2));
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
 }
-for (const file of chosen) {
+
+for (const dir of dirs) {
   try {
-    const p = parseProject(file.name, readFileSync(file.path, 'utf8'));
-    const { system: s, warnings } = await buildProject(p, opts);
+    const p = parseProject(dir.name, readConfig(dir.configDir, 'typography'));
+    const { system: s, warnings } = await buildProject(p, dir, {
+      cacheDir: cacheDir('fonts'),
+    });
     console.log(`\n${p.name}`);
     console.log(
       `  smallest text: ${s.smallest.mobile.toFixed(2)}px at 360px, ` +
@@ -54,12 +53,13 @@ for (const file of chosen) {
     }
   } catch (e) {
     failed = true;
-    console.error(`\n${file.name}: ${(e as Error).message}`);
+    console.error(`\n${dir.name}: ${(e as Error).message}`);
   }
 }
-mkdirSync(opts.distDir, { recursive: true });
+const dist = new URL('../dist/', import.meta.url);
+mkdirSync(dist, { recursive: true });
 writeFileSync(
-  new URL('index.html', opts.distDir),
-  renderIndex(all.map((f) => f.name)),
+  new URL('index.html', dist),
+  renderIndex(exampleProjects(REPO_ROOT, []).map((d) => d.name)),
 );
 if (failed) process.exit(1);

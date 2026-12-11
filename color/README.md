@@ -10,24 +10,23 @@ Requires Node 24 or newer, which runs the TypeScript sources directly.
 
 ```sh
 npm install
-npm run view    # build every palette and open dist/index.html
+npm run view    # build every example and open dist/index.html
 npm run build   # rebuild; refresh the browser to see changes
 npm test        # run the checks
 npm run typecheck
 ```
 
-`npm run build -- corpo` builds one palette. `STATUS_MINIMUMS=off npm run
+`npm run build -- corpo` builds one example. `STATUS_MINIMUMS=off npm run
 build` builds without the status colors' minimum saturation, for
 comparison.
 
 ## Input
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what each
+does and which are required. It is the starter `config/color.yaml`;
+`npx design-bench init` writes it into a new project.
 
-    cp template.yaml palette/<name>.yaml
-
-Each `palette/<name>.yaml` file is a palette. Quote hex values: `#`
+A project's `config/color.yaml` is its palette. Quote hex values: `#`
 starts a comment in YAML.
 
 ```yaml
@@ -75,7 +74,7 @@ tokens only.
 
 ## Output
 
-For each palette, `dist/<name>/` holds:
+For each project, `site/stylesheets/color/` holds:
 
 - `tokens.css`: primitive custom properties such as `--color-navy-60`.
   They are static: one value each, the same in light and dark mode, for
@@ -85,6 +84,10 @@ For each palette, `dist/<name>/` holds:
   scale is built around.
 - `semantic.css`: semantic tokens such as `--text` and `--primary`,
   built from the primitives with `light-dark()`. Components use these.
+
+Preview pages go to `.preview/color/`, outside `site/`; they link to
+the CSS in `site/stylesheets/color/`:
+
 - `swatches.html`: every scale with hex values, contrast against the
   page, reports on near-duplicate scales and status color choices, and
   sample UI drawn with the semantic tokens in both modes.
@@ -92,7 +95,7 @@ For each palette, `dist/<name>/` holds:
   `templates/dashboard.html`, that uses only `semantic.css`. Its
   `--gap-*` block holds stand-ins for jobs the tokens do not cover yet.
 
-`dist/index.html` links to every palette.
+`color/dist/index.html` (repo only) links to every example's swatches.
 
 ## What you get
 
@@ -250,10 +253,11 @@ status color rules are where this tool departs from it.
   placing brand colors on steps.
 - `src/status.ts`: status color hue and saturation choices.
 - `src/brand.ts`: reads palette files and lists every scale.
+- `src/build.ts`: `buildColor`, which builds one project.
 - `src/names.ts`: the name list and automatic naming.
 - `src/semantic.ts`: semantic roles, their steps and promised pairs.
 - `src/compare.ts`: near-duplicate detection.
 - `src/interpolate.ts`: monotone curves for scales built from several
   colors.
-- `scripts/build.ts`: writes `dist/`.
-- `tests/scale.test.ts`: the checks, run against every palette.
+- `scripts/build.ts`: builds every example.
+- `tests/scale.test.ts`: the checks, run against every example palette.

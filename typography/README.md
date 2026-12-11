@@ -12,32 +12,30 @@ Requires Node 24 or newer, which runs the TypeScript sources directly.
 
 ```sh
 npm install
-npm run fetch -- Inter "Space Mono"   # download fonts into cache/ once
-npm run view    # build every project and open dist/index.html
+npm run fetch -- Inter "Space Mono"   # download fonts into the shared cache
 npm run build   # rebuild; refresh the browser to see changes
 npm test
 npm run typecheck
 ```
 
-`npm run build -- corpo` builds one project. `fetch` is the only command
-that uses the network; `build` fails with the fetch command to run when
-a font isn't cached.
+`npm run build -- corpo` builds one example project. Fonts live in the
+shared cache, `~/.cache/design-bench/fonts/`. Only fetching uses the
+network: when a font isn't cached, `build` fetches it, and if that
+fails it says to run `npx design-bench fetch "<Family>"`.
 
-Projects that name a palette load its CSS from
-`../color/dist/<palette>/`, so build the palette first.
+Pages use the project's color when `site/stylesheets/color/semantic.css`
+exists, so build color first.
 
 ## Input
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does and which are required. It is `config/typography.yaml`;
+`npx design-bench init` writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-Each `projects/<name>.yaml` file is a project. `#` starts a comment.
+Each project's `config/typography.yaml` is its typography. `#` starts
+a comment.
 
 ```yaml
-palette: playground
-
 faces:
   Bricolage Grotesque:
     fallback: rounded-sans
@@ -85,7 +83,6 @@ stops and lists everything that is, by where it goes in the file
 | `styles:` | Every style in the tier: `step:`, `weight:` and overrides |
 | `italics:` | Italic variants (caption, quote), each based on a style |
 | `minimum size: ok` | Confirms the smallest size the styles use |
-| `palette:` | Optional; without it pages use neutral colors |
 
 Under each face (and the monospace face):
 
@@ -111,15 +108,16 @@ Two apply to the whole project:
 | `numerals: tabular everywhere` | Tabular figures only in tables |
 | `bold: 600` | Bold emphasis at 700 |
 
-Sizing, spacing and radius read `scale:` and `scale mobile:` with this
-tool's `parseProject` (`src/project.ts`), so they can't disagree with
-it. Keep that export stable, or update those tools when it changes.
+Sizing, spacing and radius read `scale:` and `scale mobile:` from
+`config/typography.yaml` with this tool's `parseProject`
+(`src/project.ts`), so they can't disagree with it. Keep that export
+stable, or update those tools when it changes.
 
 `roles.md` defines the families, sizes and tiers.
 
 ## Output
 
-`dist/<name>/` holds:
+`site/stylesheets/typography/` in the project folder holds:
 
 - `fonts.css`: `@font-face` rules for the self-hosted fonts in
   `fonts/` (Latin subset, woff2) and for fallback fonts scaled to match
@@ -130,7 +128,10 @@ it. Keep that export stable, or update those tools when it changes.
 - `semantic.css`: four tokens per style (`--headline-m-size`, `-weight`,
   `-lineheight`, `-family`). Components use these.
 - `base.css`: element rules and one class per style (`.headline-m`).
-- `reference.html`, `blog.html`, `dashboard.html`: specimen pages.
+- `fonts/`: the font files.
+
+The specimen pages `reference.html`, `blog.html` and `dashboard.html`
+are written to `.preview/typography/`.
 
 The build prints the smallest text size at both ends, each face's
 weights, fallback fonts it had no metrics for, and the preload tags to

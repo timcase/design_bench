@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"
+  role="img" aria-label="A round bird">
+<style>* { vector-effect: non-scaling-stroke; }</style>
+<g style="stroke: var(--text); stroke-width: var(--border-width, 2px)"
+  vector-effect="non-scaling-stroke" stroke-linecap="round"
+  stroke-linejoin="round">
+  <path d="M28 70 C28 42 48 28 66 30 C86 32 96 50 92 70
+    C88 92 66 100 50 96 C36 92 28 84 28 70 Z"
+    style="fill: var(--category-1)"/>
+  <path d="M46 66 C56 58 70 62 72 74 C62 80 52 78 46 66 Z"
+    style="fill: var(--category-2)"/>
+  <path d="M92 48 L108 52 L92 58 Z" style="fill: var(--category-2)"/>
+  <path d="M40 96 L36 110 M56 98 L56 110"/>
+  <path d="M30 58 C18 54 12 62 14 70" fill="none"/>
+</g>
+<circle cx="80" cy="46" r="7" style="fill: var(--background);
+  stroke: var(--text); stroke-width: var(--border-width, 2px)"/>
+<circle cx="82" cy="46" r="3" style="fill: var(--text)"/>
+</svg>

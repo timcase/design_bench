@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { cacheDir, projectDirs } from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
 import { FAMILIES, FILL } from '../src/families.ts';
 import { parseProject, ProjectError } from '../src/project.ts';
-import { Sources } from '../src/sources.ts';
+import { defaultDirs, Sources } from '../src/sources.ts';
 
 const LINE = '<g fill="none" stroke="currentColor" stroke-width="2">' +
   '<path d="M4 4h16"/></g>';
@@ -32,21 +33,21 @@ function setup(lines: string, sets: Record<string, object>) {
   for (const [prefix, data] of Object.entries(sets)) {
     writeFileSync(join(cache, `${prefix}.json`), JSON.stringify(data));
   }
-  mkdirSync(join(root, 'projects'));
-  writeFileSync(join(root, 'projects', 'game.yaml'), lines);
+  mkdirSync(join(root, 'config'));
+  writeFileSync(join(root, 'config', 'borders.yaml'), lines);
   return {
     root,
     opts: {
-      distDir: pathToFileURL(join(root, 'dist') + '/'),
-      bordersDir: pathToFileURL(root + '/'),
+      dirs: projectDirs(pathToFileURL(root + '/')),
       sources: new Sources({ cache, fontAwesome: join(root, 'no-fa'),
         streamline: join(root, 'no-sl') }),
     },
   };
 }
 
-const build = (text: string, opts: Parameters<typeof buildProject>[1]) =>
-  buildProject(parseProject('game', text), opts);
+type Opts = ReturnType<typeof setup>['opts'];
+const build = (text: string, o: Opts) =>
+  buildProject(parseProject('game', text), o.dirs, o.sources);
 
 test('writes the sprite and both stylesheets', async () => {
   const { root, opts } = setup('', { lucide: fakeSet('lucide', LINE,
@@ -54,7 +55,7 @@ test('writes the sprite and both stylesheets', async () => {
   const out = await build('family: lucide\ndomain: [bird]', opts);
   assert.equal(out.lines, 'thin');
   assert.equal(out.count, 22);
-  const dir = join(root, 'dist', 'game');
+  const dir = join(root, 'site', 'stylesheets', 'icons');
   const svg = readFileSync(join(dir, 'icons.svg'), 'utf8');
   assert.match(svg, /<symbol id="search" /);
   assert.match(svg, /<symbol id="bird" /);
@@ -68,7 +69,8 @@ test('boxes are trimmed by the style\'s measured fill', async () => {
   const { root, opts } = setup('', { lucide: fakeSet('lucide', LINE) });
   await build('family: lucide', opts);
   const side = 24 * FILL.lucide.outline;
-  const svg = readFileSync(join(root, 'dist', 'game', 'icons.svg'), 'utf8');
+  const svg = readFileSync(
+    join(root, 'site', 'stylesheets', 'icons', 'icons.svg'), 'utf8');
   const vb = svg.match(/<symbol id="home" viewBox="([^"]+)"/)![1];
   assert.equal(Number(vb.split(' ')[2]), Math.round(side * 1000) / 1000);
 });
@@ -80,7 +82,8 @@ test('a line family is redrawn with the project\'s pen', async () => {
   assert.equal(out.redraw, true);
   const side = Math.round(24 * FILL.lucide.outline * 1000) / 1000;
   const width = Math.round(2 * side / 16 * 1000) / 1000;
-  const svg = readFileSync(join(root, 'dist', 'game', 'icons.svg'), 'utf8');
+  const svg = readFileSync(
+    join(root, 'site', 'stylesheets', 'icons', 'icons.svg'), 'utf8');
   assert.match(svg, new RegExp(`<g stroke-width="${width}">`));
   assert.doesNotMatch(svg, /stroke-width="2"/);
 });
@@ -133,13 +136,22 @@ test('CC BY and licensed families say so', async () => {
   assert.match(out.warnings.join(), /CC BY/);
 });
 
-test('a missing borders file is an error naming it', async () => {
+test('a missing borders config is an error naming it', async () => {
   const { opts } = setup('', { lucide: fakeSet('lucide', LINE) });
+  const empty = mkdtempSync(join(tmpdir(), 'icons-'));
+  mkdirSync(join(empty, 'config'));
   const p = parseProject('other', 'family: lucide');
-  await assert.rejects(buildProject(p, opts), /no projects\/other.yaml file/);
+  await assert.rejects(
+    buildProject(p, projectDirs(pathToFileURL(empty + '/')), opts.sources),
+    /no config\/borders.yaml/);
 });
 
 test('a Pro family without its files says where to point', async () => {
   const { opts } = setup('', {});
   await assert.rejects(build('family: fa-sharp', opts), /FA_PRO_DIR/);
+});
+
+test('the icon cache is the shared cache', () => {
+  assert.equal(pathToFileURL(defaultDirs().cache + '/').href,
+    cacheDir('icons').href);
 });

@@ -5,24 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imagery bench</title>
 <!-- Serve the design folder: cd .. && python3 -m http.server 8765 -->
-<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
-<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
-<link rel="stylesheet" href="../typography/dist/automotive_blog/fonts.css">
-<link rel="stylesheet" data-src="color/dist/%/tokens.css">
-<link rel="stylesheet" data-src="color/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/tokens.css">
-<link rel="stylesheet" data-src="typography/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/base.css">
-<link rel="stylesheet" data-src="spacing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="sizing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="radius/dist/%/tokens.css">
-<link rel="stylesheet" data-src="borders/dist/%/tokens.css">
-<link rel="stylesheet" data-src="elevation/dist/%/tokens.css">
-<link rel="stylesheet" data-src="motion/dist/%/tokens.css">
-<link rel="stylesheet" data-src="icons/dist/%/tokens.css">
-<link rel="stylesheet" data-src="icons/dist/%/icons.css">
-<link rel="stylesheet" data-src="imagery/dist/%/tokens.css">
-<link rel="stylesheet" data-src="imagery/dist/%/imagery.css">
+<link rel="stylesheet"
+  href="../examples/corpo/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../examples/playground/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../examples/automotive_blog/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/color/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/color/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/base.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/spacing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/sizing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/radius/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/borders/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/elevation/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/motion/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/icons/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/icons/icons.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/imagery/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/imagery/imagery.css">
 <style>
   /* ---------- bench chrome (not part of the system) ---------- */
   * { box-sizing: border-box; }
@@ -241,7 +253,7 @@
 <form class="panel" id="controls">
   <h1>Imagery bench</h1>
   <p class="note">Each project with its real tokens. Photos from
-    Unsplash (samples/CREDITS.md).</p>
+    Unsplash (each example's imagery/CREDITS.md).</p>
   <fieldset>
     <legend>Project</legend>
     <div class="opts">
@@ -435,7 +447,7 @@
 </div>
 
 <script type="module">
-  import { parse } from './node_modules/yaml/browser/index.js';
+  import { parse } from '../node_modules/yaml/browser/index.js';
   const form = document.getElementById('controls');
   const scene = document.getElementById('scene');
   const links = [...document.querySelectorAll('link[data-src]')];
@@ -467,7 +479,8 @@
   /** The project file, in the shape the bench draws from. The build
    * checks the file; the bench only reads it. */
   async function project(name) {
-    const f = parse(await text(`./projects/${name}.yaml`)) ?? {};
+    const yaml = `../examples/${name}/config/imagery.yaml`;
+    const f = parse(await text(yaml)) ?? {};
     const list = (v) => (v == null ? [] : [v].flat().map(String));
     const p = { placements: {}, traits: [], refs: list(f.references),
       avoid: list(f.avoid), treatment: 'natural', pattern: 'grid',
@@ -491,8 +504,10 @@
 
   /** Brand colour names: primary and darkest, for the comparisons. */
   async function colours(name) {
-    const sem = await text(`../color/dist/${name}/semantic.css`);
-    const css = await text(`../color/dist/${name}/tokens.css`);
+    const sem = await text(
+      `../examples/${name}/site/stylesheets/color/semantic.css`);
+    const css = await text(
+      `../examples/${name}/site/stylesheets/color/tokens.css`);
     const brand = [...css.matchAll(
       /--color-(\w+)-base:\s*var\(--color-\1-(\d+)\)/g)]
       .slice(0, 8).map((m) => [m[1], +m[2]]);
@@ -505,7 +520,7 @@
   }
 
   const photo = (s, name, w = 960) =>
-    `samples/${s.project}/${name}-${w}.webp`;
+    `../examples/${s.project}/imagery/${name}-${w}.webp`;
 
   function setPhotos(s) {
     for (const img of scene.querySelectorAll('img[data-photo]')) {
@@ -540,9 +555,10 @@
       }).join('') || '<p class="muted">No Brand imagery to brief.</p>';
     const refs = [];
     for (const r of p.refs) {
+      // References are relative to the project folder.
+      const url = `../examples/${s.project}/${r}`;
       refs.push(r.endsWith('.svg')
-        ? await critter(r.split('/').pop().replace('.svg', ''))
-        : frame(r));
+        ? `<div class="critter">${await text(url)}</div>` : frame(url));
     }
     $('brief-refs').innerHTML = refs.join('');
     $('brief-avoid').textContent = p.avoid.join('; ') || 'nothing listed';
@@ -567,7 +583,8 @@
       } else {
         const icon = m === 'error' ? 'image' : 'user';
         body = `<div class="fallback"><svg class="icon big standalone"
-          aria-hidden="true"><use href="../icons/dist/${s.project}/` +
+          aria-hidden="true"><use href="` +
+          `../examples/${s.project}/site/stylesheets/icons/` +
           `icons.svg#${icon}"></use></svg><span class="tag">` +
           `${WITHOUT[m]}</span></div>`;
       }
@@ -628,7 +645,7 @@
       return fox
         ? `<div class="image-frame ${cls}" style="inline-size: ${px}px;
             background: var(--category-3)">${fox}</div>`
-        : frame(`samples/${s.project}/portrait-1-480.webp`, cls,
+        : frame(`../examples/${s.project}/imagery/portrait-1-480.webp`, cls,
           `inline-size: ${px}px`);
     }).join('') +
       '<span class="tag">faint at or below ' + s.small + 'px</span>';
@@ -638,7 +655,8 @@
   }
 
   async function renderScrim(s) {
-    const css = await text(`dist/${s.project}/tokens.css`);
+    const css = await text(
+      `../examples/${s.project}/site/stylesheets/imagery/tokens.css`);
     const pct = /--image-scrim:[^;]*?(\d+)%/.exec(css)?.[1] ?? '?';
     $('scrim-note').textContent = `Scrim under text: ${pct}% black, so ` +
       'white text reaches 4.5:1 even over a pure white pixel. Text is ' +
@@ -658,7 +676,7 @@
     pimg.setAttribute('data-loading', '');
     pimg.removeAttribute('src');
     pv.style.setProperty('--image-preview',
-      `url(${new URL(`samples/${s.project}/hero-preview.jpg`,
+      `url(${new URL(`../examples/${s.project}/imagery/hero-preview.jpg`,
         location.href)})`);
     setTimeout(() => {
       pimg.onload = () => pimg.removeAttribute('data-loading');
@@ -694,7 +712,8 @@
     scene.style.setProperty('--image-focus-y', s.fy + '%');
     for (const u of scene.querySelectorAll('use[data-icon]')) {
       u.setAttribute('href',
-        `../icons/dist/${s.project}/icons.svg#${u.dataset.icon}`);
+        `../examples/${s.project}/site/stylesheets/icons/` +
+        `icons.svg#${u.dataset.icon}`);
     }
     for (const [k, v] of Object.entries(s)) {
       const input = form.querySelector(`[name=${k}][value="${v}"]`);
@@ -705,7 +724,7 @@
 
     const p = await project(s.project);
     const c = await colours(s.project);
-    const b = await text(`../borders/projects/${s.project}.yaml`);
+    const b = await text(`../examples/${s.project}/config/borders.yaml`);
     const lines = parse(b)?.lines ?? 'thin';
     $('title').textContent = {
       corpo: 'Corpo', playground: 'Playground',

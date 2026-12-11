@@ -4,36 +4,34 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { projectDirs } from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
 import { parseProject } from '../src/project.ts';
 
-function setup() {
+function setup(withTypography: boolean) {
   const root = mkdtempSync(join(tmpdir(), 'sizing-'));
-  mkdirSync(join(root, 'typography', 'projects'), { recursive: true });
-  writeFileSync(
-    join(root, 'typography', 'projects', 'kids.yaml'),
-    'scale: 18px 1.5\nscale mobile: 16px 1.25\n',
-  );
-  return {
-    root,
-    opts: {
-      typographyDir: pathToFileURL(join(root, 'typography') + '/'),
-      distDir: pathToFileURL(join(root, 'dist') + '/'),
-    },
-  };
+  mkdirSync(join(root, 'config'));
+  if (withTypography) {
+    writeFileSync(
+      join(root, 'config', 'typography.yaml'),
+      'scale: 18px 1.5\nscale mobile: 16px 1.25\n',
+    );
+  }
+  return { root, dirs: projectDirs(pathToFileURL(root + '/')) };
 }
 
-test('writes dist/<name>/tokens.css from the typography body size', () => {
-  const { root, opts } = setup();
-  const p = parseProject('game', 'typography: kids\ntarget: large');
-  const { control } = buildProject(p, opts);
+test('writes sizing/tokens.css from the typography body size', () => {
+  const { root, dirs } = setup(true);
+  const p = parseProject('game', 'target: large');
+  const { control } = buildProject(p, dirs);
   assert.equal(control.desktop, 63);
-  const css = readFileSync(join(root, 'dist', 'game', 'tokens.css'), 'utf8');
+  const css = readFileSync(
+    join(root, 'site', 'stylesheets', 'sizing', 'tokens.css'), 'utf8');
   assert.match(css, /Sizing tokens for game/);
 });
 
-test('a missing typography project is a clear error', () => {
-  const { opts } = setup();
-  const p = parseProject('game', 'typography: nope');
-  assert.throws(() => buildProject(p, opts), /no projects\/nope.yaml file/);
+test('a missing typography config is a clear error', () => {
+  const { dirs } = setup(false);
+  const p = parseProject('game', '');
+  assert.throws(() => buildProject(p, dirs), /no config\/typography.yaml/);
 });

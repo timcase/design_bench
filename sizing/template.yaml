@@ -1,14 +1,10 @@
-# Sizing project template. Copy it to start a project, then edit:
+# Sizing template. This is config/sizing.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
 #
-#   cp template.yaml projects/<name>.yaml
-#
-# Every setting below is shown in use. Only `typography` is required;
-# the rest have defaults, given in each comment. sizing_decisions.md
-# explains each choice.
-
-# REQUIRED. The typography project whose body sizes the controls
-# follow: ../typography/projects/<name>.yaml.
-typography: corpo
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the defaults, given in each comment. The
+# body sizes the controls follow come from config/typography.yaml.
+# sizing_decisions.md explains each choice.
 
 # Optional. How big buttons and fields are, for mouse users:
 #   small   32px. Experts using the app all day: dashboards, admin

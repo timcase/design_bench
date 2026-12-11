@@ -1,8 +1,12 @@
-// Builds one project into dist/<name>/: CSS, specimen pages and the
-// self-hosted font files, subset to Latin and converted to woff2.
+// Builds one project: CSS and the self-hosted font files, subset to
+// Latin and converted to woff2, into site/stylesheets/typography/, and specimen
+// pages into .preview/typography/.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import subsetFont from 'subset-font';
+import {
+  type ProjectDirs, previewOut, toolOut,
+} from '../../core/src/project.ts';
 import {
   emitBaseCss,
   emitFontsCss,
@@ -11,15 +15,17 @@ import {
   fontFileName,
   italicWeights,
 } from './css.ts';
-import { readFacts, type FontFacts } from './fonts.ts';
+import { fetchFamily as downloadFamily } from './fetch.ts';
+import { FontNotCachedError, readFacts, type FontFacts } from './fonts.ts';
 import { renderBlog, renderDashboard, renderReference } from './pages.ts';
 import type { Project } from './project.ts';
 import { resolveSystem, type FaceSystem, type System } from './system.ts';
 
-export interface BuildOptions {
+export interface BuildExtras {
+  /** The shared fonts cache. */
   cacheDir: URL;
-  distDir: URL;
-  paletteDir: URL;
+  /** Downloads a family into the cache; tests stub it. */
+  fetchFamily?: (family: string, cacheDir: URL) => Promise<void>;
 }
 
 /** Latin, general punctuation, the euro and the trademark sign. */
@@ -66,43 +72,65 @@ async function writeFonts(face: FaceSystem, dir: URL): Promise<void> {
   }
 }
 
+/** The facts of a cached family; fetches it first if it isn't there. */
+async function factsFor(
+  family: string,
+  extras: BuildExtras,
+): Promise<FontFacts> {
+  const { cacheDir, fetchFamily = downloadFamily } = extras;
+  try {
+    return await readFacts(family, cacheDir);
+  } catch (e) {
+    if (!(e instanceof FontNotCachedError)) throw e;
+    try {
+      await fetchFamily(family, cacheDir);
+    } catch (f) {
+      throw new Error(
+        `could not fetch "${family}" (${(f as Error).message}). ` +
+          `Run: npx design-bench fetch "${family}"`,
+      );
+    }
+    return readFacts(family, cacheDir);
+  }
+}
+
 export async function buildProject(
   p: Project,
-  opts: BuildOptions,
+  dirs: ProjectDirs,
+  extras: BuildExtras,
 ): Promise<{ system: System; warnings: string[] }> {
   const families = p.monospace ? [...p.faces, p.monospace] : p.faces;
   const facts = new Map<string, FontFacts>();
   for (const family of families) {
-    facts.set(family, await readFacts(family, opts.cacheDir));
+    facts.set(family, await factsFor(family, extras));
   }
   const system = resolveSystem(p, facts);
 
-  if (p.palette) {
-    const css = new URL(`${p.palette}/semantic.css`, opts.paletteDir);
-    if (!existsSync(css)) {
-      throw new Error(
-        `palette "${p.palette}" is not built. Run npm run build in ` +
-          '../color first.',
-      );
-    }
-  }
+  // The project's color, when it has been built, colors the pages.
+  const color = existsSync(new URL('color/semantic.css', dirs.stylesheetsDir));
 
-  const out = new URL(`${p.name}/`, opts.distDir);
+  const out = toolOut(dirs, 'typography');
   const fonts = new URL('fonts/', out);
   mkdirSync(fonts, { recursive: true });
   for (const face of system.faces) await writeFonts(face, fonts);
 
-  const files: Record<string, string> = {
+  const css: Record<string, string> = {
     'fonts.css': emitFontsCss(system),
     'tokens.css': emitTokensCss(system),
     'semantic.css': emitSemanticCss(system),
     'base.css': emitBaseCss(system),
-    'reference.html': renderReference(system),
-    'blog.html': renderBlog(system),
-    'dashboard.html': renderDashboard(system),
   };
-  for (const [name, text] of Object.entries(files)) {
+  for (const [name, text] of Object.entries(css)) {
     writeFileSync(new URL(name, out), text);
+  }
+  const preview = previewOut(dirs, 'typography');
+  const pages: Record<string, string> = {
+    'reference.html': renderReference(system, color),
+    'blog.html': renderBlog(system, color),
+    'dashboard.html': renderDashboard(system, color),
+  };
+  for (const [name, text] of Object.entries(pages)) {
+    writeFileSync(new URL(name, preview), text);
   }
   return { system, warnings: system.warnings };
 }

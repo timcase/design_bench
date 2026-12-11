@@ -1,7 +1,6 @@
-// Reads a projects/<name>.yaml file. See motion_decisions.md for what
+// Reads a config/motion.yaml file. See motion_decisions.md for what
 // each choice means.
 
-import { readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import { MOTIONS, type Motion } from './motion.ts';
 
@@ -45,14 +44,6 @@ function readFields(text: string, known: string[]): Record<string, unknown> {
 function word(path: string, v: unknown): string {
   if (typeof v === 'string' || typeof v === 'number') return String(v).trim();
   throw new ProjectError(`expected a value, not ${JSON.stringify(v)}`, path);
-}
-
-/** Every <name>.yaml file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .sort()
-    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
 }
 
 export function parseProject(name: string, text: string): Project {

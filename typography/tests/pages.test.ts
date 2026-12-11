@@ -42,25 +42,32 @@ describe('pages', () => {
   it('link the four CSS files and preload one file per used face', () => {
     for (const page of [renderReference(eco), renderBlog(eco)]) {
       for (const f of ['fonts', 'tokens', 'semantic', 'base']) {
-        expect(page).toContain(`href="${f}.css"`);
+        expect(page).toContain(
+          `href="../../site/stylesheets/typography/${f}.css"`);
       }
       expect(page.match(/rel="preload"/g)).toHaveLength(2);
     }
   });
 
-  it('use the palette when the project names one', () => {
-    const page = renderBlog(eco);
-    expect(page).toContain(
-      'href="../../../color/dist/playground/tokens.css"',
-    );
-    expect(page).toContain(
-      'href="../../../color/dist/playground/semantic.css"',
-    );
+  it('link the project\'s color files when they are built', () => {
+    const page = renderBlog(eco, true);
+    expect(page).toContain('href="../../site/stylesheets/color/tokens.css"');
+    expect(page).toContain('href="../../site/stylesheets/color/semantic.css"');
+    expect(page).not.toContain('--text-muted: #5f5f5f');
   });
 
-  it('define neutral colors without a palette', () => {
+  it('link the CSS files in the project\'s dist', () => {
+    const page = renderBlog(eco);
+    for (const f of ['fonts', 'tokens', 'semantic', 'base']) {
+      expect(page).toContain(
+          `href="../../site/stylesheets/typography/${f}.css"`);
+    }
+    expect(page).toContain('href="../../site/stylesheets/typography/fonts/');
+  });
+
+  it('define neutral colors without built color', () => {
     const page = renderBlog(auto);
-    expect(page).not.toContain('color/dist');
+    expect(page).not.toContain('site/stylesheets/color');
     for (const v of ['--text:', '--text-muted:', '--background:',
       '--surface-1:']) {
       expect(page).toContain(v);
@@ -85,15 +92,22 @@ describe('pages', () => {
     // Must outrank `.dash td { text-align: left }`.
     expect(page).toMatch(/\.dash \.num\s*\{[^}]*text-align: right/);
   });
+});
 
-  it('index links every project', () => {
-    const page = renderIndex(['corpo', 'eco_critter']);
-    expect(page).toContain('href="corpo/reference.html"');
-    expect(page).toContain('href="eco_critter/blog.html"');
+describe('renderIndex', () => {
+  it('links every example page from typography/dist', () => {
+    const page = renderIndex(['corpo', 'playground']);
+    for (const n of ['corpo', 'playground']) {
+      for (const f of ['reference', 'blog', 'dashboard']) {
+        expect(page).toContain(
+          `href="../../examples/${n}/.preview/typography/${f}.html"`,
+        );
+      }
+    }
   });
 });
 
-describe('palette colors', () => {
+describe('role colors', () => {
   it('color the blog kicker, photo and quote', () => {
     const page = renderBlog(eco);
     expect(page).toMatch(/\.kicker\s*\{[^}]*color: var\(--primary-text\)/);
@@ -120,7 +134,7 @@ describe('palette colors', () => {
     expect(page).toContain('Service due');
   });
 
-  it('give pages without a palette fallback role colors', () => {
+  it('give pages without color fallback role colors', () => {
     const page = renderDashboard(auto);
     for (const v of ['--primary:', '--primary-text:', '--primary-surface:',
       '--primary-border:', '--success-text:', '--warning-surface:']) {

@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spacing test bench</title>
-<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
-<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
+<link rel="stylesheet"
+  href="../examples/corpo/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../examples/playground/site/stylesheets/typography/fonts.css">
 <!-- The current project's typography tokens, for --measure. Type
      sizes are still computed below so they follow the preview width. -->
 <link rel="stylesheet" id="type-tokens"
-  href="../typography/dist/corpo/tokens.css">
+  href="../examples/corpo/site/stylesheets/typography/tokens.css">
 <!-- Layout's classes; the same file for every project. -->
-<link rel="stylesheet" href="../layout/dist/corpo/layout.css">
+<link rel="stylesheet"
+  href="../examples/corpo/site/stylesheets/layout/layout.css">
 <style>
   /* ---------- bench chrome (not part of the system) ---------- */
   * { box-sizing: border-box; }
@@ -576,7 +579,7 @@
     const rows = [];
 
     frame.dataset.project = name;
-    const tokens = `../typography/dist/${name}/tokens.css`;
+    const tokens = `../examples/${name}/site/stylesheets/typography/tokens.css`;
     if ($("type-tokens").getAttribute("href") !== tokens) {
       $("type-tokens").setAttribute("href", tokens);
     }

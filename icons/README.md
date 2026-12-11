@@ -6,26 +6,25 @@ What each choice means and why the rest is decided for you:
 
 ## Project files
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does and which are required. It is `config/icons.yaml`;
+`npx design-bench init` writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project:
+One `config/icons.yaml` file per project:
 
     family: phosphor      # required: there is no default
     domain: [leaf, paw-print, bird, tree, bug, sun, trophy, sparkle]
 
 `domain` lists the project's own nouns in the family's names; a long
 list can wrap onto more lines. Everything else is worked out: the style
-from `lines:` in `../borders/projects/<name>.yaml`, the sizes from the
+from `lines:` in `config/borders.yaml`, the sizes from the
 text and from sizing's `--control-height`.
 
 ## Build and test
 
     npm install               # once
-    npm run build             # every project
-    npm run build -- corpo    # one project
+    npm run build             # every example project
+    npm run build -- corpo    # one example project
     npm test
 
 The build stops, naming them, when the family lacks an interface icon
@@ -35,7 +34,7 @@ follow the lines, and when the family is licensed (don't publish that
 parser; Node runs the TypeScript directly. Families' files come from
 the same places as the bench's, below.
 
-`dist/<name>/` holds:
+`site/stylesheets/icons/` in each project holds:
 
 - `icons.svg`: a sprite with one `<symbol>` per icon, its box trimmed
   to the drawing. Interface icons keep the system's names (`search`,
@@ -65,11 +64,15 @@ text.
 `index.html` shows candidate icon families with Corpo's and
 Playground's real colour, type, spacing, sizing, radius and line
 tokens. Compare every family on one screen, or open one to see all its
-styles, its sizes, and a page of each project drawn with it. Serve the
-`design` folder, since the page loads the other tools' `dist`:
+styles, its sizes, and a page of each project drawn with it.
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/icons/?project=playground
+From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
+
+    npm run dev
+    # http://localhost:5173/icons/?project=playground
+
+`npm run system -- <name>` shows one example's whole system instead.
 
 The bench reads `bench/icons.json`. Build it with:
 
@@ -79,7 +82,7 @@ That prints how many of the 32 concepts each family and style covers,
 and which are missing.
 
 - Open families come from the `@iconify-json` packages, downloaded
-  once into `cache/` from jsDelivr.
+  once into `~/.cache/design-bench/icons/` from jsDelivr.
 - Font Awesome Pro and your Streamline download are read from the NAS.
   Set `FA_PRO_DIR` (the `svgs` folder) or `STREAMLINE_DIR` (the folder
   of zips) if they move. Without them, those families are skipped.

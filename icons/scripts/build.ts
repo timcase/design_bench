@@ -1,43 +1,37 @@
-// Builds dist/<name>/ for every projects/<name>.yaml file, or only the names
-// given as arguments.
+// Builds site/stylesheets/icons/ in every example project, or only the examples
+// named as arguments.
 //
 //   npm run build
 //   npm run build -- corpo
 
-import { readFileSync } from 'node:fs';
+import {
+  type ProjectDirs, REPO_ROOT, exampleProjects, readConfig,
+} from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
-import { parseProject, projectFiles } from '../src/project.ts';
+import { parseProject } from '../src/project.ts';
 import { defaultDirs, Sources } from '../src/sources.ts';
 
-const ROOT = new URL('../', import.meta.url);
-const opts = {
-  distDir: new URL('dist/', ROOT),
-  bordersDir: new URL('../borders/', ROOT),
-  sources: new Sources(defaultDirs(ROOT.pathname)),
-};
-
-const only = process.argv.slice(2);
-const all = projectFiles(new URL('projects/', ROOT));
-const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
+const sources = new Sources(defaultDirs());
 let failed = false;
-for (const name of only) {
-  if (!all.some((f) => f.name === name)) {
-    failed = true;
-    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
-  }
+let dirs: ProjectDirs[];
+try {
+  dirs = exampleProjects(REPO_ROOT, process.argv.slice(2));
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
 }
 
-for (const file of chosen) {
+for (const dir of dirs) {
   try {
-    const p = parseProject(file.name, readFileSync(file.path, 'utf8'));
-    const out = await buildProject(p, opts);
-    console.log(`${file.name}: ${out.family.name}, ${out.style.label} ` +
+    const p = parseProject(dir.name, readConfig(dir.configDir, 'icons'));
+    const out = await buildProject(p, dir, sources);
+    console.log(`${dir.name}: ${out.family.name}, ${out.style.label} ` +
       `(lines: ${out.lines}), ${out.count} icons` +
       (out.redraw ? ', strokes redrawn' : ''));
     for (const w of out.warnings) console.warn(`  warning: ${w}`);
   } catch (e) {
     failed = true;
-    console.error(`projects/${file.name}.yaml: ${(e as Error).message}`);
+    console.error(`${dir.name}: ${(e as Error).message}`);
   }
 }
 if (failed) process.exitCode = 1;

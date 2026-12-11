@@ -48,7 +48,7 @@ export function tokensCss(project: Project, h: ControlHeight): string {
     ` * Roundness: ${project.roundness}. Each radius is a share of`,
     ' * --control-height from the sizing tokens, so it follows the',
     ' * target, screen size and density. Load after sizing.',
-    ` * At ${project.sizing}'s ${heightText(h)} controls:`,
+    ` * At ${project.name}'s ${heightText(h)} controls:`,
     ` *   ${at}.`,
     GENERATED,
     ' */',

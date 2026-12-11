@@ -1,38 +1,31 @@
-// Builds dist/<name>/tokens.css for every projects/<name>.yaml file, or only
-// the names given as arguments.
+// Builds site/stylesheets/radius/tokens.css in every example project, or only
+// the examples named as arguments.
 //
 //   npm run build
 //   npm run build -- corpo
 
-import { readFileSync } from 'node:fs';
+import {
+  type ProjectDirs, REPO_ROOT, exampleProjects, readConfig,
+} from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
-import { parseProject, projectFiles } from '../src/project.ts';
+import { parseProject } from '../src/project.ts';
 import { ROLES, ROUNDNESS, radiusPx } from '../src/radius.ts';
 
-const ROOT = new URL('../', import.meta.url);
-const opts = {
-  distDir: new URL('dist/', ROOT),
-  sizingDir: new URL('../sizing/', ROOT),
-  typographyDir: new URL('../typography/', ROOT),
-};
-
-const only = process.argv.slice(2);
-const all = projectFiles(new URL('projects/', ROOT));
-const chosen = all.filter((f) => only.length === 0 || only.includes(f.name));
 let failed = false;
-for (const name of only) {
-  if (!all.some((f) => f.name === name)) {
-    failed = true;
-    console.error(`no project named ${name} (no projects/${name}.yaml file)`);
-  }
+let dirs: ProjectDirs[];
+try {
+  dirs = exampleProjects(REPO_ROOT, process.argv.slice(2));
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
 }
 
 const show = (v: number | 'pill') => (v === 'pill' ? 'pill' : `${v}px`);
 
-for (const file of chosen) {
+for (const dir of dirs) {
   try {
-    const p = parseProject(file.name, readFileSync(file.path, 'utf8'));
-    const { height } = buildProject(p, opts);
+    const p = parseProject(dir.name, readConfig(dir.configDir, 'radius'));
+    const { height } = buildProject(p, dir);
     console.log(`\n${p.name}`);
     console.log(`  roundness: ${p.roundness}`);
     for (const [label, h] of [
@@ -46,7 +39,7 @@ for (const file of chosen) {
     }
   } catch (e) {
     failed = true;
-    console.error(`\n${file.name}: ${(e as Error).message}`);
+    console.error(`\n${dir.name}: ${(e as Error).message}`);
   }
 }
 if (failed) process.exit(1);

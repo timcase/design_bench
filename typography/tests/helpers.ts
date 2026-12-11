@@ -4,7 +4,6 @@ import { parse, stringify } from 'yaml';
 import type { FontFacts } from '../src/fonts.ts';
 
 export const ECO = `# Eco-Critter Chronicles
-palette: playground
 
 faces:
   Bricolage Grotesque:

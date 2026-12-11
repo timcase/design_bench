@@ -6,19 +6,28 @@
 <title>Elevation test bench</title>
 <!-- The current project's tokens from the other tools. The script
      swaps the hrefs when the project changes. -->
-<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
-<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
-<link rel="stylesheet" data-src="color/dist/%/tokens.css">
-<link rel="stylesheet" data-src="color/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/tokens.css">
-<link rel="stylesheet" data-src="typography/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/base.css">
-<link rel="stylesheet" data-src="spacing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="sizing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="radius/dist/%/tokens.css">
-<link rel="stylesheet" data-src="borders/dist/%/tokens.css">
-<link rel="stylesheet" data-src="elevation/dist/%/tokens.css">
-<link rel="stylesheet" data-src="motion/dist/%/tokens.css">
+<link rel="stylesheet"
+  href="../examples/corpo/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../examples/playground/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/color/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/color/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/base.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/spacing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/sizing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/radius/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/borders/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/elevation/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/motion/tokens.css">
 <style>
   /* ---------- bench chrome (not part of the system) ---------- */
   * { box-sizing: border-box; }
@@ -101,10 +110,10 @@
   }
 
   /* ---------- elevation: the rule under test ----------
-     The project's own depth comes from ./dist (its projects/ file).
+     The project's own depth comes from ./site/stylesheets (its config file).
      Each data-depth below sets the same tokens the way the tool would
      for that depth, to try the other choices on the same project.
-     Shadow colours, --shadow-ink and --scrim come from ./dist. */
+     Shadow colours, --shadow-ink and --scrim come from ./site/stylesheets. */
   .scene {
     --soft-1: 0 0 1px var(--shadow-ambient), 0 1px 3px var(--shadow-key);
     --soft-2: 0 0 2px var(--shadow-ambient), 0 3px 6px var(--shadow-key);
@@ -569,7 +578,7 @@
           hard</label>
       </div>
       <p class="note"><em>project's</em> is the <code>depth:</code> in
-        its <code>projects/</code> file, built to <code>dist</code>.
+        its <code>config/</code> file, built to <code>site/stylesheets</code>.
         Keys <kbd>0</kbd>–<kbd>4</kbd>.</p>
     </fieldset>
 
@@ -931,7 +940,7 @@
   const compare = document.getElementById('compare');
   const links = [...document.querySelectorAll('link[data-src]')];
   const DEPTHS = ['project', 'outlined', 'filled', 'soft', 'hard'];
-  // Each project's own choice, read from the dist header.
+  // Each project's own choice, read from the generated header.
   const chosen = {};
   const FEEL = {
     outlined: 'flat · a line · clean, precise, quiet',
@@ -974,10 +983,11 @@
   }
 
   // Reads "Depth: x" from the project's generated tokens, so the
-  // bench always labels what the projects/ file says.
+  // bench always labels what the config file says.
   async function markChosen(project) {
     if (!chosen[project]) {
-      const r = await fetch(`../elevation/dist/${project}/tokens.css`);
+      const r = await fetch(
+        `../examples/${project}/site/stylesheets/elevation/tokens.css`);
       const m = (await r.text()).match(/Depth: (\w+)/);
       chosen[project] = m ? m[1] : '?';
     }
@@ -996,7 +1006,7 @@
     }
     buildCompare(s.project);
     stage.dataset.view = s.view;
-    // project's: no override, so the dist tokens apply.
+    // project's: no override, so the generated tokens apply.
     if (s.depth === 'project') delete scene.dataset.depth;
     else scene.dataset.depth = s.depth;
     markChosen(s.project);

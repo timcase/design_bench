@@ -1,5 +1,5 @@
 // Reads icons from where each family lives: the @iconify-json packages
-// (downloaded once into a cache folder), a Font Awesome Pro download,
+// (downloaded once into the shared cache folder), a Font Awesome Pro download,
 // or the Streamline download's zips. Shared by the bench and the build.
 
 import { execFileSync } from 'node:child_process';
@@ -8,6 +8,8 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { cacheDir } from '../../core/src/project.ts';
 import type { Family, Style } from './families.ts';
 
 // [width, height, body]: the body goes inside
@@ -23,9 +25,9 @@ export interface SourceDirs {
 const ASSETS = join(homedir(), 'nas/varied/assets');
 
 /** Where the icons live. FA_PRO_DIR and STREAMLINE_DIR override. */
-export function defaultDirs(root: string): SourceDirs {
+export function defaultDirs(): SourceDirs {
   return {
-    cache: join(root, 'cache'),
+    cache: fileURLToPath(cacheDir('icons')),
     fontAwesome: process.env.FA_PRO_DIR ??
       join(ASSETS, 'fontawesome/fontawesome-pro-6.5.1-web/svgs'),
     streamline: process.env.STREAMLINE_DIR ??

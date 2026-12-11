@@ -1,0 +1,16 @@
+/* Styles for this page, built only from the system's tokens, so a
+   config save restyles them. */
+
+.button {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--primary);
+  color: var(--on-primary);
+  text-decoration: none;
+}
+
+.card {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-container);
+}

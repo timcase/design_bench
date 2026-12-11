@@ -5,22 +5,21 @@ import { ProjectError, parseProject } from '../src/project.ts';
 const parse = (text: string) => parseProject('demo', text);
 
 test('medium roundness when left out', () => {
-  assert.deepEqual(parse('sizing: corpo\n'), {
+  assert.deepEqual(parse(''), {
     name: 'demo',
-    sizing: 'corpo',
     roundness: 'medium',
   });
 });
 
 test('each roundness name', () => {
   for (const r of ['none', 'small', 'medium', 'large', 'full']) {
-    assert.equal(parse(`sizing: x\nroundness: ${r}`).roundness, r);
+    assert.equal(parse(`roundness: ${r}`).roundness, r);
   }
 });
 
 test('an unknown roundness is an error naming its key', () => {
   assert.throws(
-    () => parse('sizing: x\n\nroundness: 8px'),
+    () => parse('roundness: 8px'),
     (e: unknown) =>
       e instanceof ProjectError &&
       e.path === 'roundness' &&
@@ -29,18 +28,24 @@ test('an unknown roundness is an error naming its key', () => {
 });
 
 test('comments and blank lines are ignored', () => {
-  const p = parse('# hi\n\nsizing: x # the sizes\nroundness: full\n');
-  assert.equal(p.sizing, 'x');
+  const p = parse('# hi\n\nroundness: full # round\n');
   assert.equal(p.roundness, 'full');
 });
 
-test('sizing is required', () => {
-  assert.throws(() => parse('roundness: small'), /sizing/);
+test('sizing: is a removed field', () => {
+  assert.throws(() => parse('sizing: corpo'), /is no longer used/);
+  assert.throws(
+    () => parse('sizing: corpo'),
+    new Error(
+      'sizing: is no longer used; each project folder has one ' +
+        'sizing.yaml, read automatically',
+    ),
+  );
 });
 
 test('an unknown key is an error naming its key', () => {
   assert.throws(
-    () => parse('sizing: x\ncorner: squircle'),
+    () => parse('corner: squircle'),
     (e: unknown) =>
       e instanceof ProjectError &&
       e.path === 'corner' &&
@@ -49,5 +54,5 @@ test('an unknown key is an error naming its key', () => {
 });
 
 test('a line without a colon is an error', () => {
-  assert.throws(() => parse('sizing x'), /key: value/);
+  assert.throws(() => parse('roundness x'), /key: value/);
 });

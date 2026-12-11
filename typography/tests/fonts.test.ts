@@ -32,6 +32,8 @@ describe('readFacts', () => {
   it('tells the user how to fetch a missing family', async () => {
     const run = readFacts('Nonexistent Sans', FIXTURES);
     await expect(run).rejects.toBeInstanceOf(MissingFontError);
-    await expect(run).rejects.toThrow('npm run fetch -- "Nonexistent Sans"');
+    await expect(run).rejects.toThrow(
+      'npx design-bench fetch "Nonexistent Sans"',
+    );
   });
 });

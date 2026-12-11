@@ -1,21 +1,23 @@
-// Prepares the bench's sample photos. Not part of any project's output:
-// a real project's framework or image service does this work.
+// Prepares the example projects' sample photos. Not part of any
+// project's output: a real project's framework or image service does
+// this work.
 //
-// Put originals in samples/<project>/orig/<name>.jpg (the list below
-// says what each should show; credits go in samples/CREDITS.md), then:
+// Put originals in examples/<project>/imagery/orig/<name>.jpg (the list
+// below says what each should show; credits go in that folder's
+// CREDITS.md), then:
 //
 //   npm run samples                 # sizes and previews
 //   npm run samples -- --stand-ins  # first make stand-ins for
 //                                   # any original that is missing
 //
-// Writes samples/<project>/<name>-<width>.webp and .jpg at 480, 960
-// and 1600px wide, and <name>-preview.jpg: a 24px blurred preview.
+// Writes the sizes beside the originals; see src/samples.ts.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { makeSamples } from '../src/samples.ts';
 
-const ROOT = new URL('../samples/', import.meta.url);
-const WIDTHS = [480, 960, 1600];
+const EXAMPLES = new URL('../../examples/', import.meta.url);
 
 /** What each sample shows, so stand-ins can be swapped for photos. */
 export const SAMPLES: Record<string, [name: string, shows: string][]> = {
@@ -57,27 +59,19 @@ function standIn(file: string, label: string, seed: number) {
 const standIns = process.argv.includes('--stand-ins');
 let seed = 1;
 for (const [project, samples] of Object.entries(SAMPLES)) {
-  const dir = new URL(`${project}/`, ROOT);
-  const orig = new URL('orig/', dir);
+  const root = new URL(`${project}/`, EXAMPLES);
+  const orig = new URL('imagery/orig/', root);
   mkdirSync(orig, { recursive: true });
   for (const [name, shows] of samples) {
-    const src = new URL(`${name}.jpg`, orig).pathname;
+    const src = fileURLToPath(new URL(`${name}.jpg`, orig));
     seed++;
     if (!existsSync(src)) {
       if (!standIns) {
-        console.warn(`missing ${project}/orig/${name}.jpg: ${shows}`);
+        console.warn(`missing ${project}/imagery/orig/${name}.jpg: ${shows}`);
         continue;
       }
       standIn(src, name, seed);
     }
-    for (const w of WIDTHS) {
-      for (const ext of ['webp', 'jpg']) {
-        magick(src, '-resize', `${w}x`, '-strip', '-quality', '80',
-          new URL(`${name}-${w}.${ext}`, dir).pathname);
-      }
-    }
-    magick(src, '-resize', '24x', '-blur', '0x1', '-strip',
-      '-quality', '60', new URL(`${name}-preview.jpg`, dir).pathname);
-    console.log(`${project}/${name}`);
   }
+  for (const name of makeSamples(root)) console.log(`${project}/${name}`);
 }

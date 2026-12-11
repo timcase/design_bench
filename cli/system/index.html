@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%TITLE%</title>
+<meta name="design-bench-project" content="%NAME%">
+%PATHS%
+%LINKS%
+<style>
+  /* Page chrome. Everything here uses the project's own tokens, so
+   * the page wears the system it documents. */
+  * { box-sizing: border-box; }
+  html { background: var(--background); scroll-padding-top: 5rem; }
+  body { margin: 0; }
+  h1, h2, h3, p, figure { margin: 0; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+  .muted { color: var(--text-muted); }
+  code, .mono { font-family: var(--font-monospace-code, monospace); }
+
+  /* Top bar */
+  .bar {
+    position: sticky; top: 0; z-index: var(--layer-sticky);
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-00) var(--space-2);
+    background: var(--raised-surface);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-000)
+    var(--space-0); margin-inline-start: auto; }
+  .bar nav a { color: var(--text-muted); text-decoration: none; }
+  .bar nav a:hover { color: var(--link-hover); }
+  .seg { display: inline-flex; border: var(--border-width) solid
+    var(--border-strong); border-radius: var(--radius-control);
+    overflow: clip; }
+  .seg button { border: 0; background: none; padding: 0 var(--space-0);
+    min-height: var(--control-height-min); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--primary);
+    color: var(--on-primary); }
+
+  main { padding-block: var(--space-3) var(--space-5); }
+
+  /* Cover */
+  .cover { position: relative; isolation: isolate; overflow: clip;
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--resting-border);
+    background: var(--surface-1); display: grid; gap: var(--space-1); }
+  .cover.pattern::before { opacity: 1; }
+  .recipe { display: grid; gap: var(--space-000) var(--space-2);
+    grid-template-columns: max-content 1fr; margin-top: var(--space-2);
+    max-width: 60rem; }
+  .recipe dt { color: var(--text-muted); }
+  .recipe dd { margin: 0; }
+  .chip { display: inline-block; padding: 0 var(--space-00);
+    border-radius: var(--radius-detail);
+    background: var(--primary-surface); color: var(--primary-text);
+    border: var(--border-width-divider) solid var(--primary-border);
+    margin: 0 var(--space-000) var(--space-000) 0; }
+  .chip.default { background: none; color: var(--text-muted);
+    border-color: var(--border); }
+
+  /* Sections */
+  section { padding-top: var(--space-4); }
+  .head {
+    border-top: var(--border-width-emphasis) solid var(--text);
+    padding-top: var(--space-1); }
+  .head .num { color: var(--primary-text); }
+  .readout { font-family: var(--font-monospace-code, monospace);
+    color: var(--text-muted); font-size: var(--label-s-size); }
+
+  /* Colour */
+  .ramp { display: grid; grid-template-columns: 7rem repeat(21, 1fr);
+    align-items: stretch; }
+  .ramp b { align-self: center; }
+  .ramp button { block-size: 2.25rem; border: 0; padding: 0;
+    cursor: pointer; }
+  /* Step 0 is white and 100 black: outline them against the page. */
+  .ramp button:first-of-type, .ramp button:last-of-type {
+    box-shadow: inset 0 0 0 1px var(--border); }
+  .ramp button.base { box-shadow: inset 0 0 0 2px var(--background),
+    inset 0 0 0 4px var(--text); }
+  .ramp-steps { display: grid; grid-template-columns: 7rem
+    repeat(21, 1fr); }
+  .ramp-steps span { text-align: center; }
+  .swatch { display: block; inline-size: 100%; padding: 0;
+    text-align: start; cursor: pointer; background: var(--background);
+    border-radius: var(--radius-control); overflow: clip;
+    border: var(--border-width-divider) solid var(--border); }
+  .swatch .fill { block-size: 3.5rem; display: grid;
+    place-items: center; }
+  .swatch .name { display: block; padding: var(--space-000)
+    var(--space-00); }
+  [data-color][aria-pressed="true"] { position: relative; z-index: 1;
+    outline: var(--focus-width) solid var(--text);
+    outline-offset: var(--focus-offset); }
+
+  #roles { display: grid; gap: var(--space-2) var(--space-3);
+    align-items: start; grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 50rem), 1fr)); }
+  .role-group { display: grid; gap: var(--space-00); }
+  .role-row { display: grid; grid-template-columns: 7rem 1fr;
+    gap: var(--space-0); align-items: center; }
+  .role-swatches { display: grid; gap: var(--space-00);
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+
+  /* The inspector: one colour in every notation */
+  .inspector { position: sticky; top: calc(var(--bar-h, 3rem) +
+    var(--space-00)); z-index: 2; display: grid;
+    grid-template-columns: 7rem 1fr; gap: var(--space-1);
+    padding: var(--space-1); border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--floating-border);
+    background: var(--floating-surface);
+    box-shadow: var(--floating-shadow); }
+  .inspector .big { border-radius: var(--radius-control);
+    border: var(--border-width-divider) solid var(--border);
+    min-block-size: 7rem; }
+  .formats { display: grid; grid-template-columns: 4rem 1fr auto;
+    gap: 0 var(--space-0); align-items: center; margin: 0; }
+  .formats dt { color: var(--text-muted); }
+  .formats dd { margin: 0; font-family: var(--font-monospace-code,
+    monospace); overflow-wrap: anywhere; }
+  .copy { border: 0; background: none; color: var(--link);
+    cursor: pointer; padding: var(--space-000) var(--space-00);
+    border-radius: var(--radius-detail); }
+  .copy:hover { background: var(--surface-2); }
+
+  /* Typography */
+  .type-row { display: grid; grid-template-columns: 9rem 1fr 13rem;
+    gap: var(--space-1); align-items: baseline;
+    padding-block: var(--space-0);
+    border-bottom: var(--border-width-divider) solid var(--border); }
+  .type-row .sample { overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; }
+
+  /* Spacing */
+  .bar-row { display: grid; grid-template-columns: 9rem 1fr 6rem;
+    gap: var(--space-1); align-items: center; }
+  .bar-row i { display: block; block-size: 1rem;
+    background: var(--primary); border-radius: 1px; }
+
+  /* Boxes for radius, borders, elevation */
+  .box { min-block-size: 7rem; padding: var(--space-1);
+    display: grid; align-content: end; gap: var(--space-000);
+    background: var(--resting-surface);
+    border: var(--border-width) solid var(--resting-border); }
+  .demo-focus { outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset); }
+  .depth { border-radius: var(--radius-container); }
+  .depth.resting { background: var(--resting-surface);
+    border-color: var(--resting-border); box-shadow: var(--resting-shadow); }
+  .depth.raised { background: var(--raised-surface);
+    box-shadow: var(--raised-shadow); translate: var(--raised-shift); }
+  .depth.pressed { background: var(--pressed-surface);
+    box-shadow: var(--pressed-shadow); translate: var(--pressed-shift); }
+  .depth.floating { background: var(--floating-surface);
+    border-color: var(--floating-border);
+    box-shadow: var(--floating-shadow); }
+  .depth.overlay { background: var(--overlay-surface);
+    border-color: var(--overlay-border);
+    box-shadow: var(--overlay-shadow); }
+  .depth.scrim { background: var(--scrim); color: var(--color-white);
+    border-color: transparent; }
+
+  /* Motion */
+  .track { position: relative; block-size: 2rem;
+    border-radius: var(--radius-round);
+    background: var(--surface-2); }
+  .track i { position: absolute; inset-block: 0.25rem; inset-inline-start:
+    0.25rem; aspect-ratio: 1; border-radius: 50%;
+    background: var(--primary); transition-property: translate; }
+  .track.go i { translate: calc(var(--w) - 2rem) 0; }
+  .stagger li { list-style: none; padding: var(--space-00) var(--space-0);
+    border: var(--border-width) solid var(--resting-border);
+    border-radius: var(--radius-control);
+    background: var(--resting-surface); }
+  .stagger { display: grid; gap: var(--space-000); padding: 0; margin: 0; }
+  .stagger.in li { animation: enter var(--duration-mid) var(--ease-enter)
+    both; animation-delay: calc(var(--i) * var(--stagger)); }
+  @keyframes enter {
+    from { opacity: 0; translate: 0 var(--motion-distance);
+      scale: var(--motion-scale); }
+  }
+
+  /* Icons */
+  .icons { --grid-min: 6.5rem; }
+  .icons figure { display: grid; justify-items: center;
+    gap: var(--space-000); padding: var(--space-0);
+    border-radius: var(--radius-control); }
+  .icons figure.domain { background: var(--primary-surface);
+    color: var(--primary-text); }
+  .icons svg { fill: currentColor; }
+
+  /* Imagery */
+  .ratios { --grid-min: 10rem; align-items: start; }
+  .ratios .image-frame { inline-size: 100%; }
+  .missing { display: grid; place-items: center; color: var(--text-muted);
+    border: var(--border-width-divider) dashed var(--border-strong); }
+
+/* Layout: each primitive in a box whose width can be dragged */
+.demo { resize: horizontal; overflow: auto; padding: var(--space-0);
+  border: var(--border-width-divider) dashed var(--border-strong);
+  border-radius: var(--radius-container); }
+.blk { padding: var(--space-000) var(--space-00);
+  background: var(--primary-surface); color: var(--primary-text);
+  border: var(--border-width-divider) solid var(--primary-border);
+  border-radius: var(--radius-detail); }
+.fill { background: var(--surface-2); color: var(--text-muted); }
+.stage { position: relative; }
+.short-cover { --cover-min-height: 18rem; }
+.reel-demo { --reel-item-width: 9rem; }
+  /* Together: components from tokens only */
+  .btn { display: inline-flex; align-items: center; gap: var(--space-00);
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--background); color: var(--text); cursor: pointer;
+    font-family: var(--label-l-family); font-size: var(--label-l-size);
+    font-weight: var(--label-l-weight);
+    transition: scale var(--duration-fast) var(--ease-pop),
+      background var(--duration-fast) var(--ease-move); }
+  .btn:active { scale: var(--motion-press-scale); }
+  .btn.primary { background: var(--primary); color: var(--on-primary);
+    border-color: var(--primary); }
+  .btn.primary:hover { background: color-mix(in oklab, var(--primary),
+    var(--text) 15%); }
+  .btn.ghost { border-color: transparent; background: none; }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn.danger { background: var(--error); color: var(--on-error);
+    border-color: var(--error); }
+  .btn .icon { fill: currentColor; }
+  /* One-offs on layout's primitives */
+  .tops { align-items: start; }
+  .alerts { --grid-min: 18rem; }
+  .field { display: grid; gap: var(--space-000); max-inline-size: 22rem; }
+  .field input { min-block-size: var(--control-height);
+    padding-inline: var(--space-0);
+    border-radius: var(--radius-control);
+    border: var(--border-width) solid var(--border-strong);
+    background: var(--background); }
+  .field.bad input { border-color: var(--error-border);
+    border-width: var(--border-width-emphasis); }
+  .field.bad .hint { color: var(--error-text); }
+  .alert { display: flex; gap: var(--space-00); align-items: baseline;
+    padding: var(--space-0) var(--space-1);
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--b);
+    background: var(--s); color: var(--t); }
+  .alert .icon { fill: currentColor; }
+  .card { border-radius: var(--radius-container); overflow: clip;
+    border: var(--border-width) solid var(--resting-border);
+    background: var(--resting-surface); box-shadow: var(--resting-shadow);
+    transition: box-shadow var(--duration-fast) var(--ease-move),
+      translate var(--duration-fast) var(--ease-move); }
+  .card:hover { background: var(--raised-surface);
+    box-shadow: var(--raised-shadow); translate: var(--raised-shift); }
+  .tag { display: inline-block; padding: 0 var(--space-00);
+    border-radius: var(--radius-detail); background: var(--c);
+    color: var(--on); }
+  .menu { display: grid; padding: var(--space-000); min-inline-size: 13rem;
+    border-radius: var(--radius-container);
+    border: var(--border-width) solid var(--floating-border);
+    background: var(--floating-surface);
+    box-shadow: var(--floating-shadow); }
+  .menu button { all: unset; display: flex; align-items: center;
+    gap: var(--space-00); padding: var(--space-00) var(--space-0);
+    border-radius: var(--radius-detail); cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu .icon { fill: currentColor; }
+  dialog { border-radius: var(--radius-container); padding: var(--space-2);
+    border: var(--border-width) solid var(--overlay-border);
+    background: var(--overlay-surface); color: var(--text);
+    box-shadow: var(--overlay-shadow); max-inline-size: 28rem; }
+  dialog[open] { animation: enter var(--duration-mid) var(--ease-pop); }
+  dialog::backdrop { background: var(--scrim); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <b class="title-s" id="bar-name">Design system</b>
+  <div class="seg" id="modes" role="group" aria-label="Mode">
+    <button data-mode="system">System</button>
+    <button data-mode="light">Light</button>
+    <button data-mode="dark">Dark</button>
+  </div>
+  <nav class="label-m" aria-label="Sections">
+    <a href="#color">Color</a><a href="#type">Type</a>
+    <a href="#space">Space</a><a href="#size">Size</a>
+    <a href="#radius">Radius</a><a href="#borders">Borders</a>
+    <a href="#elevation">Elevation</a><a href="#motion">Motion</a>
+    <a href="#icons">Icons</a><a href="#imagery">Imagery</a>
+    <a href="#layout">Layout</a><a href="#together">Together</a>%PREVIEWNAV%
+  </nav>
+</header>
+
+<main id="main" class="center-page-2">
+  <div class="cover pattern">
+    <p class="label-m muted">Design system</p>
+    <h1 class="display-l" id="name"></h1>
+    <p class="body-l muted">Every value on this page comes from the
+      tools' built CSS for this project. The settings below are the
+      whole input; everything else is derived.</p>
+    <dl class="recipe body-s" id="recipe"></dl>
+  </div>
+
+  <section id="color" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">01</p>
+      <h2 class="headline-m">Color</h2>
+      <p class="muted">Brand colors become tonal scales; components
+        use the semantic roles, which follow light and dark mode.</p>
+    </div>
+    <div class="inspector" id="inspector">
+      <div class="big" id="ins-swatch"></div>
+      <div class="stack-00">
+        <div><p class="title-m" id="ins-name"></p>
+          <p class="body-s muted" id="ins-chain"></p></div>
+        <dl class="formats body-s" id="ins-formats"></dl>
+      </div>
+    </div>
+    <div class="stack-1"><h3 class="title-m">Scales</h3>
+      <p class="body-s muted">Click any color, here or in the roles
+        below, to see it in every notation.</p>
+      <div id="ramps" class="stack-1"></div></div>
+    <div class="stack-1"><h3 class="title-m">Roles</h3>
+      <div id="roles"></div></div>
+  </section>
+
+  <section id="type" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">02</p>
+      <h2 class="headline-m">Typography</h2>
+      <p class="muted" id="type-note"></p></div>
+    <div id="styles"></div>
+  </section>
+
+  <section id="space" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">03</p>
+      <h2 class="headline-m">Spacing</h2>
+      <p class="muted">A scale grown from the body size and type ratio,
+        fluid from 360px to 1240px screens. Resize to watch it.</p></div>
+    <div class="stack-1" id="spaces"></div>
+  </section>
+
+  <section id="size" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">04</p>
+      <h2 class="headline-m">Sizing</h2>
+      <p class="muted">How big controls are, and how wide the page gets.
+      </p></div>
+    <div class="cluster-0" id="sizes"></div>
+  </section>
+
+  <section id="radius" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">05</p>
+      <h2 class="headline-m">Radius</h2>
+      <p class="muted">Four corners, each for a kind of thing.</p></div>
+    <div class="grid-1" id="radii"></div>
+  </section>
+
+  <section id="borders" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">06</p>
+      <h2 class="headline-m">Borders</h2>
+      <p class="muted">Line weights for outlines, dividers and emphasis,
+        and the focus ring.</p></div>
+    <div class="grid-1" id="lines"></div>
+  </section>
+
+  <section id="elevation" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">07</p>
+      <h2 class="headline-m">Elevation</h2>
+      <p class="muted">Levels by job, from cards at rest to dialogs.
+      </p></div>
+    <div class="grid-1" id="depths"></div>
+  </section>
+
+  <section id="motion" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">08</p>
+      <h2 class="headline-m">Motion</h2>
+      <p class="muted">Durations by distance, easing by direction.
+        Reduced motion keeps fades and drops travel.</p></div>
+    <div class="cluster-0"><button class="btn primary" id="play">Play</button>
+    </div>
+    <div class="stack-1" id="moves"></div>
+    <ol class="stagger" id="stagger"></ol>
+  </section>
+
+  <section id="icons" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">09</p>
+      <h2 class="headline-m">Icons</h2>
+      <p class="muted">One family, its weight following the line weight.
+        Highlighted: this project's own nouns.</p></div>
+    <p class="body-l with-icon" id="inline-icon"></p>
+    <div class="grid-1 icons" id="icon-grid"></div>
+  </section>
+
+  <section id="imagery" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">10</p>
+      <h2 class="headline-m">Imagery</h2>
+      <p class="muted" id="imagery-note"></p></div>
+    <div class="grid-1" id="placements"></div>
+    <div class="stack-1"><h3 class="title-m">Ratios</h3>
+      <div class="grid-1 ratios" id="ratios"></div></div>
+  </section>
+
+<section id="layout" class="stack-2">
+  <div class="head stack-00"><p class="label-m num">11</p>
+    <h2 class="headline-m">Layout</h2>
+    <p class="muted">Every Layout primitives. The number in a class is
+      the spacing step between or around things. Drag a box's corner
+      to narrow it.</p></div>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>stack-0
+    </code> children in a column</figcaption>
+    <div class="demo"><div class="stack-0"><div class="blk">One</div>
+      <div class="blk">Two</div><div class="blk">Three</div></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>cluster-00
+    </code> and <code>cluster-between-0</code> rows that wrap
+    </figcaption>
+    <div class="demo stack-1"><div class="cluster-00">
+      <span class="blk">Design</span><span class="blk">Finance</span>
+      <span class="blk">Quarterly</span><span class="blk">Review</span>
+      <span class="blk">Roadmap</span><span class="blk">People</span>
+      <span class="blk">Hiring</span><span class="blk">Ops</span></div>
+      <div class="cluster-between-0"><b class="blk">Logo</b>
+        <span class="cluster-0"><span class="blk">Work</span>
+        <span class="blk">About</span><span class="blk">Contact</span>
+        </span></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>
+    center-measure-1</code> a column capped at the line length
+    </figcaption>
+    <div class="demo"><div class="center-measure-1 fill"><p>A reading
+      column stays at a comfortable line length however wide the
+      screen gets, with gutters so it never touches the edges on a
+      phone.</p></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>
+    sidebar-start-1</code> stacks when the main part would be under
+    half the width</figcaption>
+    <div class="demo"><div class="sidebar-start-1">
+      <div class="blk stack-000"><span>Inbox</span><span>Drafts</span>
+        <span>Archive</span></div>
+      <div class="blk">Main content. The sidebar is as wide as its
+        content; this part takes the rest.</div></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>switcher-0
+    </code> side by side, or all stacked at once</figcaption>
+    <div class="demo"><div class="switcher-0"><div class="blk">Basic
+      </div><div class="blk">Team</div><div class="blk">Business</div>
+    </div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>grid-0
+    </code> with <code>stack-split</code> lining up the footers
+    </figcaption>
+    <div class="demo"><div class="grid-0">
+      <article class="blk stack-00"><b>Short</b><p class="stack-split">
+        One line.</p><small>Read more</small></article>
+      <article class="blk stack-00"><b>Longer</b><p class="stack-split">
+        A few more words here, so this card is taller than the others
+        in its row.</p><small>Read more</small></article>
+      <article class="blk stack-00"><b>Medium</b><p class="stack-split">
+        Some words, two lines.</p><small>Read more</small></article>
+    </div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>frame-square
+    </code>, <code>frame-wide</code>, <code>frame-cinema</code>
+    </figcaption>
+    <div class="demo"><div class="cluster-0 tops">
+      <div class="frame-square fill" style="inline-size: 6rem">1:1</div>
+      <div class="frame-wide fill" style="inline-size: 12rem">16:9</div>
+      <div class="frame-cinema fill" style="inline-size: 15rem">21:9
+      </div></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>cover-1
+    </code> the marked child centred; this one is 18rem tall, not a
+    screen</figcaption>
+    <div class="demo"><div class="cover-1 short-cover fill">
+      <span class="blk">Header</span>
+      <b class="cover-main title-m">Main, centred</b>
+      <span class="blk">Footer</span></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>box-0
+    </code> and <code>box-3</code> padding only</figcaption>
+    <div class="demo cluster-1 tops"><div class="box-0 fill">box-0
+      </div><div class="box-3 fill">box-3</div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>reel-0
+    </code> scrolls sideways</figcaption>
+    <div class="demo"><div class="reel-0 reel-demo">
+      <div class="blk">1</div><div class="blk">2</div>
+      <div class="blk">3</div><div class="blk">4</div>
+      <div class="blk">5</div><div class="blk">6</div>
+      <div class="blk">7</div><div class="blk">8</div></div></div>
+  </figure>
+
+  <figure class="stack-00"><figcaption class="label-m"><code>
+    imposter-0</code> centred over its container</figcaption>
+    <div class="demo"><div class="frame-wide fill stage"
+      style="max-inline-size: 24rem"><span class="imposter-0 blk">
+      Loading…</span></div></div>
+  </figure>
+</section>
+
+  <section id="together" class="stack-2">
+    <div class="head stack-00"><p class="label-m num">12</p>
+      <h2 class="headline-m">Together</h2>
+      <p class="muted">Components built from the tokens above and
+        nothing else. Try hover, press, Tab and the dialog.</p></div>
+    <div class="cluster-0" id="buttons"></div>
+    <div class="cluster-0 tops">
+      <label class="field"><span class="label-l">Name</span>
+        <input value="Quarterly report"></label>
+      <label class="field bad"><span class="label-l">Email</span>
+        <input value="not-an-address">
+        <span class="hint body-s">Enter an email address.</span></label>
+    </div>
+    <div class="grid-1 alerts" id="alerts"></div>
+    <div class="grid-1" id="cards"></div>
+    <div class="cluster-0 tops"><div class="menu"
+      id="menu" role="menu"></div></div>
+  </section>
+%PREVIEWS%</main>
+
+<dialog id="dialog"><div class="stack-1">
+  <div class="stack-00"><h2 class="title-l">Delete this report?</h2>
+    <p class="muted">It goes to the trash for 30 days, then it is
+      gone.</p></div>
+  <div class="cluster-end-0"><button class="btn" data-close>Cancel
+    </button><button class="btn danger" data-close>Delete</button></div>
+</div></dialog>
+%IMPORTMAP%<script type="module" src="%SCRIPT%"></script>
+</body>
+</html>

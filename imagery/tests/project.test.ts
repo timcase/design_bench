@@ -9,7 +9,7 @@ const real = (name: string) =>
   parseProject(
     name,
     readFileSync(
-      new URL(`../projects/${name}.yaml`, import.meta.url),
+      new URL(`../../examples/${name}/config/imagery.yaml`, import.meta.url),
       'utf8',
     ),
   );

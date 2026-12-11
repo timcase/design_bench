@@ -1,0 +1,138 @@
+# Typography template. This is config/typography.yaml in a project
+# folder; `npx design-bench init` writes it. Edit it there.
+#
+# Every setting below is shown in use. The tool never guesses a
+# decision: settings marked REQUIRED must be there, and the build lists
+# any that are missing. 12_typography_decisions.md explains each one;
+# roles.md lists the families, sizes and tiers.
+
+# REQUIRED. The typefaces, as named on Google Fonts, in order. Under
+# each face:
+#   fallback     REQUIRED. Its Modern Font Stacks category: system-ui,
+#                transitional, old-style, humanist, geometric-humanist,
+#                classical-humanist, neo-grotesque, monospace-slab-serif,
+#                monospace-code, industrial, rounded-sans, slab-serif,
+#                antique, didone or handwritten. Two faces can't share one.
+#   static       yes or no. Asked only when a variable face uses one or
+#                two weights: yes serves just those weights as static
+#                files, a smaller download.
+#   fake italic  allowed or blocked. Asked only when a face in use has
+#                no italic: blocked stops the browser slanting it.
+faces:
+  Barlow Condensed:
+    fallback: industrial
+    static: yes
+    fake italic: blocked
+  IBM Plex Sans:
+    fallback: neo-grotesque
+
+# REQUIRED. A monospace face for code, set up like a face above, or
+# `none`.
+monospace:
+  IBM Plex Mono:
+    fallback: monospace-code
+    static: yes
+
+# REQUIRED. Body size and ratio between steps: at 1240px screens
+# (scale) and 360px screens (scale mobile). Sizes are fluid between.
+scale mobile: 16px 1.25
+scale: 18px 1.5
+
+# REQUIRED. The lowest and highest step of the scale that styles use.
+steps: -1 +5
+
+
+# REQUIRED with two or more faces: which face each family in the tier
+# uses (Display, Headline, Title, Body, Label). Each must be one of
+# `faces`; the monospace face is only for code.
+families:
+  Display: Barlow Condensed
+  Headline: Barlow Condensed
+  Body: IBM Plex Sans
+  Label: IBM Plex Sans
+
+# REQUIRED. How many styles: minimum (5), default (9) or maximum (15).
+tier: default
+
+# REQUIRED. Every style in the tier, and no others, with its settings
+# indented under it:
+#   step           REQUIRED. Its step on the scale, within `steps`.
+#   weight         REQUIRED. A weight the face has.
+#   lineheight     Optional. Default: the family's, Display 1.1,
+#                  Headline 1.2, Title 1.3, Body 1.5, Label 1.4.
+#   letterspacing  Optional, in em. Default: 0.
+#   muted          Optional. yes: uses --text-muted, not --text.
+#                  Default: no.
+# Every style below shows all five, set to their defaults: edit the
+# ones you want and leave the rest, or delete them.
+styles:                           # tiers
+  Display L:                      # max, default
+    step: +5
+    weight: 700
+    lineheight: 1
+    letterspacing: -0.025
+    muted: no
+  Display M:                      # max, default
+    step: +4
+    weight: 700
+    lineheight: 1.05
+    letterspacing: -0.02
+    muted: no
+  Headline L:                     # max, default, min
+    step: +3
+    weight: 600
+    lineheight: 1.15
+    letterspacing: -0.015
+    muted: no
+  Headline M:                     # max, default, min
+    step: +2
+    weight: 600
+    lineheight: 1.2
+    letterspacing: -0.01
+    muted: no
+  Headline S:                     # max, default
+    step: +1
+    weight: 600
+    lineheight: 1.25
+    letterspacing: 0
+    muted: no
+  Body M:                         # max, default, min
+    step: 0
+    weight: 400
+    lineheight: 1.5
+    letterspacing: 0
+    muted: no
+  Body S:                         # max, default, min
+    step: -1
+    weight: 400
+    lineheight: 1.5
+    letterspacing: 0.01
+    muted: no
+  Label M:                        # max, default, min
+    step: 0
+    weight: 500
+    lineheight: 1.25
+    letterspacing: 0.02
+    muted: no
+  Label S:                        # max, default
+    step: -1
+    weight: 500
+    lineheight: 1.25
+    letterspacing: 0.02
+    muted: no
+
+# Optional. Italic variants, each based on a style whose face has a
+# real italic. The name becomes a class (.caption), so one word.
+italics:
+  Caption: Body S
+  Quote: Body M
+
+# REQUIRED. Confirms the smallest size the styles use is readable; the
+# build prints it. The only answer is ok.
+minimum size: ok
+
+# Optional overrides for the whole project. Each replaces one rule's
+# result; overrides for one style go under it in styles.
+numerals: tabular everywhere   # or tabular in data (the default),
+                               # or proportional
+#bold: 600                      # bold emphasis; default 700

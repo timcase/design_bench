@@ -1,15 +1,10 @@
-# Typography project template. Copy it to start a project, then edit:
-#
-#   cp template.yaml projects/<name>.yaml
+# Typography template. This is config/typography.yaml in a project
+# folder; `npx design-bench init` writes it. Edit it there.
 #
 # Every setting below is shown in use. The tool never guesses a
 # decision: settings marked REQUIRED must be there, and the build lists
 # any that are missing. 12_typography_decisions.md explains each one;
 # roles.md lists the families, sizes and tiers.
-
-# Optional. A palette in ../color/palette/ for the specimen
-# pages; build it first. Default: neutral colors.
-palette: corpo
 
 # REQUIRED. The typefaces, as named on Google Fonts, in order. Under
 # each face:

@@ -1,9 +1,5 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ProjectError, parseProject, projectFiles } from '../src/project.ts';
+import { ProjectError, parseProject } from '../src/project.ts';
 import { ECO } from './helpers.ts';
 
 describe('parseProject', () => {
@@ -15,7 +11,6 @@ describe('parseProject', () => {
     expect(p.scale).toEqual({ base: 18, ratio: 1.5 });
     expect(p.mobile).toEqual({ base: 16, ratio: 1.25 });
     expect(p.steps).toEqual({ low: -1, high: 5 });
-    expect(p.palette).toBe('playground');
   });
 
   it('reads tier, styles and checks', () => {
@@ -114,7 +109,6 @@ describe('parseProject', () => {
 
   it('leaves unanswered decisions empty', () => {
     const q = parseProject('x', '# nothing\n\n');
-    expect(q.palette).toBeNull();
     expect(q.monospace).toBeNull();
     expect(q.minimumOk).toBeUndefined();
     expect(q.faces).toEqual([]);
@@ -154,13 +148,15 @@ describe('parseProject', () => {
   });
 });
 
-describe('projectFiles', () => {
-  it('finds *.yaml files', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'typo-'));
-    writeFileSync(join(dir, 'eco_critter.yaml'), ECO);
-    writeFileSync(join(dir, 'notes.md'), '');
-    const found = projectFiles(pathToFileURL(dir + '/'));
-    expect(found.map((f) => f.name)).toEqual(['eco_critter']);
+describe('palette', () => {
+  it('is a removed field', () => {
+    expect(() => parseProject('x', 'palette: corpo')).toThrow(
+      /is no longer used/,
+    );
+    expect(() => parseProject('x', 'palette: corpo')).toThrow(
+      'palette: is no longer used; each project folder has one ' +
+        'color.yaml, read automatically',
+    );
   });
 });
 

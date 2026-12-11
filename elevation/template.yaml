@@ -1,6 +1,5 @@
-# Elevation project template. Copy it to start a project, then edit:
-#
-#   cp template.yaml projects/<name>.yaml
+# Elevation template. This is config/elevation.yaml in a project
+# folder; `npx design-bench init` writes it. Edit it there.
 #
 # Every setting below is shown in use. Nothing is required: a project
 # file can be empty and get the defaults. elevation_decisions.md
@@ -11,7 +10,7 @@
 #   filled    A tinted fill, no line. Soft, calm, modern flat.
 #   soft      Page colour with a soft shadow. Polished, airy.
 #   hard      A line and a solid offset shadow. Bold, graphic, playful;
-#             pair it with lines: bold in the borders project.
+#             pair it with lines: bold in config/borders.yaml.
 # Default: outlined.
 # depth: outlined
 

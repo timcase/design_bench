@@ -13,7 +13,6 @@ const playgroundType: TypeScale = {
 };
 const project = (extra: Partial<Project> = {}): Project => ({
   name: 'x',
-  typography: 'x',
   density: { name: 'default', value: 1 },
   ...extra,
 });

@@ -1,6 +1,5 @@
-# Layout project template. Copy it to start a project, then edit:
-#
-#   cp template.yaml projects/<name>.yaml
+# Layout template. This is config/layout.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
 #
 # Every setting is optional and shown commented out; leave them out to
 # use the defaults given in each comment. layout_decisions.md explains

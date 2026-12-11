@@ -5,7 +5,7 @@ import { parseProject } from '../src/project.ts';
 
 const css = (roundness: string, h = { mobile: 32, desktop: 32 }) =>
   tokensCss(
-    parseProject('demo', `sizing: demo\nroundness: ${roundness}`),
+    parseProject('demo', `roundness: ${roundness}`),
     h,
   );
 

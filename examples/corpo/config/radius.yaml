@@ -1,0 +1,6 @@
+# Corpo: project management for a financial firm's brokers
+# Data packed edge to edge, calm neutral colour, plain grotesque type.
+
+# How round corners are: none, small, medium, large or full.
+# See radius_decisions.md. Leave out for medium.
+roundness: small

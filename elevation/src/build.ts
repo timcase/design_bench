@@ -1,28 +1,22 @@
-// Builds one project: reads its borders project's outline width and
-// writes dist/<name>/tokens.css. The width is worked out with the
-// borders tool's own code, so hard shadows and lines can't disagree.
+// Builds one project: reads its borders config's outline width and
+// writes site/stylesheets/elevation/tokens.css. The width is worked out
+// with the borders tool's own code, so hard shadows and lines can't disagree.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import {
+  type ProjectDirs, readConfig, toolOut,
+} from '../../core/src/project.ts';
 import { widths } from '../../borders/src/borders.ts';
 import { parseProject as parseBorders } from '../../borders/src/project.ts';
 import { tokensCss } from './css.ts';
 import type { Project } from './project.ts';
 
-export interface BuildOptions {
-  distDir: URL;
-  bordersDir: URL;
-}
-
-/** The project's outline width in px, from its borders project. */
-export function projectOutline(project: Project, opts: BuildOptions) {
-  const file = `projects/${project.name}.yaml`;
-  let text: string;
-  try {
-    text = readFileSync(new URL(file, opts.bordersDir), 'utf8');
-  } catch {
-    throw new Error(`no borders project ${project.name} (no ${file} file)`);
-  }
-  const borders = parseBorders(project.name, text);
+/** The project's outline width in px, from its borders config. */
+export function projectOutline(dirs: ProjectDirs) {
+  const borders = parseBorders(
+    dirs.name,
+    readConfig(dirs.configDir, 'borders'),
+  );
   return { lines: borders.lines, outline: widths(borders.lines).outline };
 }
 
@@ -37,10 +31,9 @@ export function warnings(project: Project, lines: string): string[] {
   return [];
 }
 
-export function buildProject(project: Project, opts: BuildOptions) {
-  const { lines, outline } = projectOutline(project, opts);
-  const dir = new URL(`${project.name}/`, opts.distDir);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL('tokens.css', dir), tokensCss(project, outline));
+export function buildProject(project: Project, dirs: ProjectDirs) {
+  const { lines, outline } = projectOutline(dirs);
+  const out = toolOut(dirs, 'elevation');
+  writeFileSync(new URL('tokens.css', out), tokensCss(project, outline));
   return { lines, outline, warnings: warnings(project, lines) };
 }

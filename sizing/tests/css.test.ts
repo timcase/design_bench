@@ -4,12 +4,11 @@ import { tokensCss } from '../src/css.ts';
 import { parseProject } from '../src/project.ts';
 
 const corpo = tokensCss(
-  parseProject('corpo', 'typography: corpo\ntarget: small\npage: full'),
+  parseProject('corpo', 'target: small\npage: full'),
   { mobile: 16, desktop: 16 },
 );
 const playground = tokensCss(
-  parseProject('playground', 'typography: playground\ntarget: large\n' +
-    'page: narrow'),
+  parseProject('playground', 'target: large\npage: narrow'),
   { mobile: 16, desktop: 18 },
 );
 

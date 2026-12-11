@@ -1,6 +1,6 @@
 // Facts about a cached font family: its files, axes, OpenType features
 // and the metrics fallback adjustment needs. Fonts live in
-// cache/<slug>/, filled by scripts/fetch.ts.
+// <cache>/<slug>/ (the shared fonts cache), filled by fetch.ts.
 
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,9 @@ export interface FontFacts {
 }
 
 export class MissingFontError extends Error {}
+
+/** The family has no folder in the cache yet, so it can be fetched. */
+export class FontNotCachedError extends MissingFontError {}
 
 export function faceSlug(family: string): string {
   return family.toLowerCase().replace(/\s+/g, '-');
@@ -63,9 +66,9 @@ export async function readFacts(
 ): Promise<FontFacts> {
   const dir = new URL(`${faceSlug(family)}/`, cacheDir);
   if (!existsSync(dir)) {
-    throw new MissingFontError(
+    throw new FontNotCachedError(
       `"${family}" is not in the font cache. ` +
-        `Run: npm run fetch -- "${family}"`,
+        `Run: npx design-bench fetch "${family}"`,
     );
   }
   const files = readdirSync(dir)

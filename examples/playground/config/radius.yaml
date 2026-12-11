@@ -1,0 +1,6 @@
+# Playground: Eco-Critter Chronicles, an exploration app for kids 7 to 11
+# Soft and friendly, bright colour, touch. Full gives pill buttons.
+
+# How round corners are: none, small, medium, large or full.
+# See radius_decisions.md. Leave out for medium.
+roundness: large

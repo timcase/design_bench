@@ -5,8 +5,8 @@
 //   npm run bench
 //
 // Open families come from the @iconify-json packages, downloaded once
-// into cache/. Font Awesome Pro and the Streamline download are read
-// from your own files; set FA_PRO_DIR (the "svgs" folder) or
+// into ~/.cache/design-bench/icons/. Font Awesome Pro and the Streamline
+// download are read from your own files; set FA_PRO_DIR (the "svgs" folder) or
 // STREAMLINE_DIR (the folder of zips) if they move. bench/icons.json
 // then holds licensed icons: keep it local.
 
@@ -19,7 +19,7 @@ import {
 
 const ROOT = new URL('../', import.meta.url).pathname;
 const OUT = join(ROOT, 'bench');
-const sources = new Sources(defaultDirs(ROOT));
+const sources = new Sources(defaultDirs());
 
 const GROUPS: [string, (c: (typeof CONCEPTS)[number]) => boolean][] = [
   ['interface', (c) => c.kind === 'interface'],

@@ -1,7 +1,8 @@
 // Builds one project: reads the palette, borders and elevation, checks
-// what can be checked, and writes dist/<name>/.
+// what can be checked, and writes site/stylesheets/imagery/.
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { type ProjectDirs, toolOut } from '../../core/src/project.ts';
 import { contrast, mix, scrimPercent } from './contrast.ts';
 import { imageryCss, tokensCss } from './css.ts';
 import { edgeMode } from './imagery.ts';
@@ -9,13 +10,6 @@ import { readDepth, readLines } from './inputs.ts';
 import { darkestBrand, type Palette, readPalette } from './palette.ts';
 import { grainSvg, patternSvg } from './patterns.ts';
 import { type Project, ProjectError, TREATMENT_PATH } from './project.ts';
-
-export interface BuildOptions {
-  distDir: URL;
-  paletteDir: URL;
-  bordersDir: URL;
-  elevationDir: URL;
-}
 
 /** Share of the text colour the pattern's lines are drawn in. */
 export const PATTERN_INK = 0.12;
@@ -63,10 +57,22 @@ function checkPatternInk(palette: Palette, name: string) {
   }
 }
 
-export function buildProject(project: Project, opts: BuildOptions) {
-  const palette = readPalette(project.name, opts.paletteDir);
-  const { lines, outline } = readLines(project.name, opts.bordersDir);
-  const depth = readDepth(project.name, opts.elevationDir);
+/** Reference files are paths from the project root; links are not
+ * checked. */
+function checkReferences(project: Project, dirs: ProjectDirs) {
+  for (const ref of project.references) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(ref)) continue;
+    if (!existsSync(new URL(ref, dirs.root))) {
+      throw new ProjectError(`${ref} not found`, 'references');
+    }
+  }
+}
+
+export function buildProject(project: Project, dirs: ProjectDirs) {
+  checkReferences(project, dirs);
+  const palette = readPalette(dirs.configDir);
+  const { lines, outline } = readLines(dirs.configDir);
+  const depth = readDepth(dirs.configDir);
   const { tint, duotone } = treatmentColours(project, palette);
   const abstract = project.mediums.includes('abstract');
   const tile = abstract && project.pattern !== 'gradient';
@@ -77,9 +83,10 @@ export function buildProject(project: Project, opts: BuildOptions) {
     palette.resolve('--color-black', 'light'),
   );
   const edge = edgeMode(lines, depth);
-  const dir = new URL(`${project.name}/`, opts.distDir);
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  const dir = toolOut(dirs, 'imagery');
+  for (const f of ['pattern.svg', 'grain.svg']) {
+    rmSync(new URL(f, dir), { force: true });
+  }
   writeFileSync(
     new URL('tokens.css', dir),
     tokensCss({

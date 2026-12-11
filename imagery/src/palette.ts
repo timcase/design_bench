@@ -29,15 +29,17 @@ function sides(args: string): [string, string] {
   throw new Error(`light-dark() needs two values: ${args}`);
 }
 
-export function readPalette(name: string, paletteDir: URL): Palette {
-  const dist = new URL(`dist/${name}/`, paletteDir);
+/** The palette color built into the project folder beside configDir. */
+export function readPalette(configDir: URL): Palette {
+  const dist = new URL('../site/stylesheets/color/', configDir);
   let tokens: string;
   let semantic: string;
   try {
     tokens = readFileSync(new URL('tokens.css', dist), 'utf8');
     semantic = readFileSync(new URL('semantic.css', dist), 'utf8');
   } catch {
-    throw new Error(`no palette ${name} (build it in ../color first)`);
+    throw new Error(
+      'no palette: build color first (no site/stylesheets/color/ files)');
   }
 
   const values = new Map<string, string>();
@@ -59,7 +61,7 @@ export function readPalette(name: string, paletteDir: URL): Palette {
 
   function resolve(token: string, mode: Mode): string {
     let v = values.get(token);
-    if (v === undefined) throw new Error(`palette ${name} has no ${token}`);
+    if (v === undefined) throw new Error(`palette has no ${token}`);
     for (;;) {
       const ld = /^light-dark\((.*)\)$/.exec(v);
       if (ld) {
@@ -69,7 +71,7 @@ export function readPalette(name: string, paletteDir: URL): Palette {
       const ref = /^var\((--[\w-]+)\)$/.exec(v);
       if (ref) return resolve(ref[1], mode);
       if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
-      throw new Error(`can't resolve ${token} (${v}) in palette ${name}`);
+      throw new Error(`can't resolve ${token} (${v}) in the palette`);
     }
   }
 

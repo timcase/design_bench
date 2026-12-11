@@ -255,7 +255,7 @@ export function emitBaseCss(s: System): string {
   const rules = [
     header([
       `Typography base rules for ${s.project.name}. Needs tokens.css,`,
-      'semantic.css, and a palette semantic.css for --text and',
+      'semantic.css, and the color semantic.css for --text and',
       '--text-muted. Alignment (left), hyphens (manual) and letter',
       'spacing (0) are the browser defaults. Right-align numeric table',
       'columns by hand; clamp lines only where a component chooses.',

@@ -1,6 +1,5 @@
-# Motion project template. Copy it to start a project, then edit:
-#
-#   cp template.yaml projects/<name>.yaml
+# Motion template. This is config/motion.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
 #
 # Every setting below is shown in use. Nothing is required: a project
 # file can be empty and get the default. motion_decisions.md explains

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { emptyProject, exampleProject } from './fixture.ts';
 import { darkestBrand, readPalette } from '../src/palette.ts';
 
-const DIR = new URL('../../color/', import.meta.url);
+const dir = (name: string) => exampleProject(name).configDir;
 
 test('corpo brand colours in file order', () => {
-  const p = readPalette('corpo', DIR);
+  const p = readPalette(dir('corpo'));
   assert.deepEqual(
     p.brand.map((b) => b.name),
     ['navy', 'denim', 'fog', 'mist'],
@@ -14,19 +15,19 @@ test('corpo brand colours in file order', () => {
 });
 
 test('darkest brand colour is the one at the highest step', () => {
-  assert.equal(darkestBrand(readPalette('corpo', DIR)), 'navy');
-  assert.equal(darkestBrand(readPalette('playground', DIR)), 'violet');
-  assert.equal(readPalette('automotive_blog', DIR).primary, 'copper');
+  assert.equal(darkestBrand(readPalette(dir('corpo'))), 'navy');
+  assert.equal(darkestBrand(readPalette(dir('playground'))), 'violet');
+  assert.equal(readPalette(dir('automotive_blog')).primary, 'copper');
 });
 
 test('resolves plain values', () => {
-  const p = readPalette('corpo', DIR);
+  const p = readPalette(dir('corpo'));
   assert.equal(p.resolve('--color-black', 'light'), '#000000');
   assert.equal(p.resolve('--color-denim-55', 'dark'), '#446f94');
 });
 
 test('resolves semantic tokens per mode', () => {
-  const p = readPalette('corpo', DIR);
+  const p = readPalette(dir('corpo'));
   assert.equal(
     p.resolve('--text', 'light'),
     p.resolve('--color-neutral-90', 'light'),
@@ -38,6 +39,9 @@ test('resolves semantic tokens per mode', () => {
   assert.match(p.resolve('--background', 'dark'), /^#[0-9a-f]{6}$/);
 });
 
-test('a missing palette names itself', () => {
-  assert.throws(() => readPalette('nope', DIR), /no palette nope/);
+test('a missing palette says to build color', () => {
+  assert.throws(
+    () => readPalette(emptyProject().configDir),
+    /no palette: build color first/,
+  );
 });

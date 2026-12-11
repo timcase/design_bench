@@ -1,0 +1,16 @@
+# Radius template. This is config/radius.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
+#
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the defaults, given in each comment. The
+# control height the radii follow comes from config/sizing.yaml.
+# radius_decisions.md explains each choice.
+
+# Optional. How round corners are:
+#   none    Precise, technical, severe.
+#   small   Firm and neat, a little softened: enterprise and admin tools.
+#   medium  Neutral, modern: most SaaS apps.
+#   large   Soft, friendly: consumer, wellbeing, learning apps.
+#   full    Bubbly, casual, touch-first: pill buttons, kids' apps.
+# Default: medium.
+# roundness: medium

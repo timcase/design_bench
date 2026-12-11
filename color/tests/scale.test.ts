@@ -1,10 +1,10 @@
+import { readdirSync } from 'node:fs';
 import { converter, formatHex, wcagContrast, wcagLuminance } from 'culori';
 import { describe, expect, it } from 'vitest';
 import {
   STEPS,
   allFamilies,
   paletteCategories,
-  paletteFiles,
   parsePalette,
   readPalette,
   type Palette,
@@ -35,6 +35,12 @@ import {
   solidStep,
 } from '../src/semantic.ts';
 
+const EXAMPLES = new URL('../../examples/', import.meta.url);
+const exampleNames = readdirSync(EXAMPLES, { withFileTypes: true })
+  .filter((e) => e.isDirectory())
+  .map((e) => e.name)
+  .sort();
+
 const toOklab = converter('oklab');
 
 // Every palette file, plus one with a soft white and black.
@@ -51,7 +57,10 @@ const palettes: {
   palette: Palette;
   colors: Palette['colors'];
 }[] = [
-  ...paletteFiles().map((p) => ({ name: p.name, palette: readPalette(p.url) })),
+  ...exampleNames.map((name) => ({
+    name,
+    palette: readPalette(new URL(`${name}/config/color.yaml`, EXAMPLES)),
+  })),
   { name: 'soft', palette: parsePalette(SOFT) },
 ].map((p) => ({ ...p, colors: p.palette.colors }));
 const corpo = palettes.find((p) => p.name === 'corpo')!;

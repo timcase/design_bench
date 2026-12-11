@@ -1,6 +1,8 @@
 // Specimen pages: a design-system reference for the type system, a
-// sample blog post and a sample dashboard. Pages use the project's
-// palette colors when it names one, and neutral colors otherwise.
+// sample blog post and a sample dashboard. They sit in
+// .preview/typography/ and link the project's site/stylesheets/ CSS.
+// Pages use the project's built color when there is one, and neutral
+// colors otherwise.
 
 import { fontFileName } from './css.ts';
 import type { StyleName } from './roles.ts';
@@ -44,14 +46,21 @@ export function preloadFile(face: FaceSystem, s: System): string {
   return fontFileName(face, weight, false);
 }
 
-function head(s: System, title: string, css: string): string {
-  const palette = s.project.palette;
-  const colors = palette
+/** Where a page finds the typography CSS and fonts. */
+const DIST = '../../site/stylesheets/typography/';
+
+function head(
+  s: System,
+  title: string,
+  css: string,
+  color: boolean,
+): string {
+  const colors = color
     ? ['tokens', 'semantic']
         .map(
           (f) =>
             `<link rel="stylesheet" ` +
-            `href="../../../color/dist/${palette}/${f}.css">`,
+            `href="../../site/stylesheets/color/${f}.css">`,
         )
         .join('\n')
     : '';
@@ -59,12 +68,13 @@ function head(s: System, title: string, css: string): string {
     .filter((f) => f.preload)
     .map(
       (f) =>
-        `<link rel="preload" href="fonts/${preloadFile(f, s)}" as="font" ` +
+        `<link rel="preload" href="${DIST}fonts/${preloadFile(f, s)}" ` +
+        'as="font" ' +
         'type="font/woff2" crossorigin>',
     )
     .join('\n');
   const own = ['fonts', 'tokens', 'semantic', 'base']
-    .map((f) => `<link rel="stylesheet" href="${f}.css">`)
+    .map((f) => `<link rel="stylesheet" href="${DIST}${f}.css">`)
     .join('\n');
   return `<!doctype html>
 <html lang="en">
@@ -76,7 +86,7 @@ ${preloads}
 ${colors}
 ${own}
 <style>
-  ${palette ? '' : NEUTRAL}
+  ${color ? '' : NEUTRAL}
   body { margin: 0; background: var(--background); }
   .page { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
   nav { font: 13px/1.4 system-ui, sans-serif; margin-bottom: 32px; }
@@ -86,8 +96,7 @@ ${own}
 </head>
 <body>
 <div class="page">
-<nav><a href="../index.html">All projects</a>
-<a href="reference.html">Reference</a>
+<nav><a href="reference.html">Reference</a>
 <a href="blog.html">Blog</a>
 <a href="dashboard.html">Dashboard</a></nav>
 `;
@@ -99,7 +108,7 @@ const FOOT = '</div>\n</body>\n</html>\n';
 
 const px = (n: number) => `${n.toFixed(2)}px`;
 
-export function renderReference(s: System): string {
+export function renderReference(s: System, color = false): string {
   const ui = `font: 13px/1.4 system-ui, sans-serif;`;
   const css = `
   .ref, .ref table { ${ui} color: var(--text); }
@@ -151,10 +160,10 @@ italic ${f.italic}</td>
     .map((w) => `<li>${w}</li>`)
     .join('\n');
   return (
-    head(s, 'reference', css) +
+    head(s, 'reference', css, color) +
     `<div class="ref">
 <h1>${s.project.name} type system</h1>
-<p class="muted">Palette: ${s.project.palette ?? 'none (neutral colors)'}.
+<p class="muted">Colors: ${color ? 'the project color' : 'neutral'}.
 Smallest text: ${px(s.smallest.mobile)} at ${MIN_VW}px,
 ${px(s.smallest.desktop)} at ${MAX_VW}px.</p>
 <h2>Faces</h2>
@@ -174,7 +183,7 @@ ${warnings ? `<h2>Notes</h2>\n<ul>${warnings}</ul>` : ''}
 
 // Blog
 
-export function renderBlog(s: System): string {
+export function renderBlog(s: System, color = false): string {
   const a = ARTICLE;
   const title = cls(s, ['Display M', 'Display L', 'Headline L']);
   const section = cls(s, ['Headline M', 'Headline L']);
@@ -208,7 +217,7 @@ export function renderBlog(s: System): string {
     })
     .join('\n');
   return (
-    head(s, 'blog', css) +
+    head(s, 'blog', css, color) +
     `<article>
 <p class="${kicker} kicker">${a.kicker}</p>
 <h1 class="${title}">${a.title}</h1>
@@ -226,7 +235,7 @@ ${sections}
 
 // Dashboard
 
-export function renderDashboard(s: System): string {
+export function renderDashboard(s: System, color = false): string {
   const d = DASHBOARD;
   const title = cls(s, ['Headline L', 'Display M']);
   const metricValue = cls(s, ['Headline M', 'Headline L']);
@@ -292,7 +301,7 @@ export function renderDashboard(s: System): string {
     })
     .join('\n');
   return (
-    head(s, 'dashboard', css) +
+    head(s, 'dashboard', css, color) +
     `<div class="dash">
 <h1 class="${title}">${d.title}</h1>
 <p class="${meta}" style="color: var(--text-muted)">${d.updated}</p>
@@ -308,12 +317,17 @@ export function renderDashboard(s: System): string {
 
 // Index
 
+/** typography/dist/index.html: links each example's specimen pages,
+ * relative to typography/dist/. */
 export function renderIndex(names: string[]): string {
+  const page = (n: string, f: string) =>
+    `<a href="../../examples/${n}/.preview/typography/${f}.html">${f}</a>`;
   const items = names
     .map(
-      (n) => `<li><b>${n}</b>: <a href="${n}/reference.html">reference</a>
-· <a href="${n}/blog.html">blog</a>
-· <a href="${n}/dashboard.html">dashboard</a></li>`,
+      (n) =>
+        `<li><b>${n}</b>: ${['reference', 'blog', 'dashboard']
+          .map((f) => page(n, f))
+          .join('\n· ')}</li>`,
     )
     .join('\n');
   return `<!doctype html>

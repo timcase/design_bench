@@ -1,0 +1,23 @@
+# Sizing template. This is config/sizing.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
+#
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the defaults, given in each comment. The
+# body sizes the controls follow come from config/typography.yaml.
+# sizing_decisions.md explains each choice.
+
+# Optional. How big buttons and fields are, for mouse users:
+#   small   32px. Experts using the app all day: dashboards, admin
+#           tools, trading and finance apps.
+#   medium  40px. Most websites and apps.
+#   large   56px. Kids, older users, accessibility-first projects.
+# Or a height in px from 24px to 80px. Touch screens get at least
+# 44px either way. Default: medium.
+# target: medium
+
+# Optional. How wide the page gets:
+#   narrow  64rem. Focused, one-thing-at-a-time apps: checkout, forms.
+#   medium  80rem. Most websites and apps.
+#   full    No limit. Tools where more width shows more data.
+# Default: medium.
+# page: medium

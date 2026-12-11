@@ -1,8 +1,7 @@
-// Reads a projects/<name>.yaml file, and the body sizes of the
-// typography project it names with typography's own parser. See
+// Reads a config/sizing.yaml file, and the body sizes of
+// config/typography.yaml with typography's own parser. See
 // sizing_decisions.md for what each choice means.
 
-import { readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import {
   parseProject as parseTypography,
@@ -15,7 +14,6 @@ export const TARGET_RANGE = { lo: 24, hi: 80 };
 
 export interface Project {
   name: string;
-  typography: string;
   /** Control height for mouse users, at the body size of a 360px screen. */
   target: { name: keyof typeof TARGETS | 'custom'; px: number };
   page: { name: keyof typeof PAGES; css: string };
@@ -36,6 +34,10 @@ export class ProjectError extends Error {
   }
 }
 
+/** Keys other tools' files used to be named in; now read from the
+ * project folder instead. */
+const REMOVED = ['typography'];
+
 /** The file's top-level keys, checked against `known`. An empty key
  * counts as left out. */
 function readFields(text: string, known: string[]): Record<string, unknown> {
@@ -50,6 +52,13 @@ function readFields(text: string, known: string[]): Record<string, unknown> {
   }
   const fields: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(doc)) {
+    if (REMOVED.includes(key)) {
+      throw new ProjectError(
+        'is no longer used; each project folder has one ' +
+          `${key === 'palette' ? 'color' : key}.yaml, read automatically`,
+        key,
+      );
+    }
     if (!known.includes(key)) {
       throw new ProjectError(`unknown key; expected ${known.join(', ')}`, key);
     }
@@ -64,23 +73,10 @@ function word(path: string, v: unknown): string {
   throw new ProjectError(`expected a value, not ${JSON.stringify(v)}`, path);
 }
 
-/** Every <name>.yaml file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .sort()
-    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
-}
-
 const px = (s: string) => (/^\d+(\.\d+)?(px)?$/.test(s) ? parseFloat(s) : NaN);
 
 export function parseProject(name: string, text: string): Project {
-  const f = readFields(text, ['typography', 'target', 'page']);
-  if (f.typography === undefined) {
-    throw new ProjectError('missing "typography: <project>"', '');
-  }
-  const typography = word('typography', f.typography);
-  if (!typography) throw new ProjectError('missing project name', 'typography');
+  const f = readFields(text, ['target', 'page']);
 
   let target: Project['target'] = { name: 'medium', px: TARGETS.medium };
   if (f.target !== undefined) {
@@ -114,14 +110,14 @@ export function parseProject(name: string, text: string): Project {
     const p = v as keyof typeof PAGES;
     page = { name: p, css: PAGES[p] };
   }
-  return { name, typography, target, page };
+  return { name, target, page };
 }
 
-/** Body sizes from a typography projects/<name>.yaml file. */
+/** Body sizes from a config/typography.yaml file. */
 export function parseTypeScale(text: string): BodySize {
   const t = parseTypography('typography', text);
   if (!t.scale || !t.mobile) {
-    throw new Error('typography project needs "scale:" and "scale mobile:"');
+    throw new Error('typography.yaml needs "scale:" and "scale mobile:"');
   }
   return { desktop: t.scale.base, mobile: t.mobile.base };
 }

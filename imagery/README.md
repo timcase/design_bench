@@ -12,26 +12,31 @@ their real colour, type, spacing, sizing, radius, border, elevation,
 motion and icon tokens: each project's brief, its placements and their
 fallbacks, the six ratios with a movable focal point, every treatment,
 frames, text over images, loading and missing images, and abstract
-patterns, in light or dark mode. Serve the `design` folder, since the
-page loads the other tools' `dist`:
+patterns, in light or dark mode.
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/imagery/?project=automotive_blog
+From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
 
-The sample photos come from Unsplash (credits in
-`samples/CREDITS.md`); the critters are simple SVGs drawn for the
-bench in Playground's palette tokens. They are samples, not part of
-any project's output. `npm run samples` makes
-the sizes and blurred previews the bench uses (needs ImageMagick).
+    npm run dev
+    # http://localhost:5173/imagery/?project=automotive_blog
+
+`npm run system -- <name>` shows one example's whole system instead.
+
+Each example's sample photos live in `examples/<name>/imagery/`,
+from Unsplash (credits in `CREDITS.md` there). The critters and logos
+in `samples/` are simple SVGs drawn for the bench in Playground's
+palette tokens. They are samples, not part of any project's output.
+`npm run samples` makes the sizes and blurred previews beside each
+example's originals (needs ImageMagick); `src/samples.ts` does the
+work, as `makeSamples(projectRoot)`.
 
 ## Project files
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does. It is `config/imagery.yaml`; `npx design-bench init`
+writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project. Every setting is optional:
+One `config/imagery.yaml` file per project. Every setting is optional:
 
     photography:                   # one section per medium used
       placements: [hero, opener]   # where it goes
@@ -47,8 +52,8 @@ One `projects/<name>.yaml` file per project. Every setting is optional:
                                    # leave out for grid
     grain: yes                     # leave out for no
     blur preview: yes              # leave out for no
-    references:                    # 3 to 5
-      - samples/ref-1.jpg
+    references:                    # 3 to 5, from the project folder
+      - imagery/ref-1.jpg
     avoid:                         # as many as needed
       - handshakes
 
@@ -59,8 +64,8 @@ and `pattern` under abstract, the only mediums they apply to. A medium
 is used only when it fills a placement: a section with none is checked
 but changes nothing. Errors name the setting (`photography.treatment`).
 
-`npm run build` writes, for each project (or `npm run build -- corpo`
-for one), into `dist/<name>/`:
+`npm run build` writes, for each example project (or
+`npm run build -- corpo` for one), into `site/stylesheets/imagery/`:
 
 - `tokens.css`: custom properties on `:root`.
 - `imagery.css`: the classes below, built only from those tokens.
@@ -68,9 +73,11 @@ for one), into `dist/<name>/`:
   a grid, dots or contour pattern.
 - `grain.svg`: the grain texture, with `grain: yes`.
 
-It reads the other tools' project files for settings (`lines:` from
-`../borders`, `depth:` from `../elevation`) and the palette's `dist`
-for colour names and contrast checks. `npm test` runs the tests. Run
+It reads the project's other configs for settings (`lines:` from
+`config/borders.yaml`, `depth:` from `config/elevation.yaml`) and
+`site/stylesheets/color/` for colour names and contrast checks, so build
+color first. A `references:` path that is not a file in the project is an
+error. `npm test` runs the tests. Run
 `npm install` once for the `yaml` parser; Node runs the TypeScript
 directly.
 

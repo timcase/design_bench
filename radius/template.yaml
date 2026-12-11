@@ -1,14 +1,10 @@
-# Radius project template. Copy it to start a project, then edit:
+# Radius template. This is config/radius.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
 #
-#   cp template.yaml projects/<name>.yaml
-#
-# Every setting below is shown in use. Only `sizing` is required; the
-# rest have defaults, given in each comment. radius_decisions.md
-# explains each choice.
-
-# REQUIRED. The sizing project whose control height the radii follow:
-# ../sizing/projects/<name>.yaml.
-sizing: corpo
+# Every setting below is shown in use. Nothing is required: a project
+# file can be empty and get the defaults, given in each comment. The
+# control height the radii follow comes from config/sizing.yaml.
+# radius_decisions.md explains each choice.
 
 # Optional. How round corners are:
 #   none    Precise, technical, severe.

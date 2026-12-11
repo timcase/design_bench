@@ -11,7 +11,7 @@ import { parseProject } from '../src/project.ts';
 const text = readFileSync(new URL('../template.yaml', import.meta.url), 'utf8');
 
 test('the template mentions every setting', () => {
-  for (const key of ['sizing', 'roundness']) {
+  for (const key of ['roundness']) {
     assert.match(text, new RegExp(`^(# )?${key}:`, 'm'), key);
   }
 });
@@ -19,6 +19,6 @@ test('the template mentions every setting', () => {
 test('the template unedited holds only the required settings', () => {
   assert.deepEqual(
     parseProject('template', text),
-    parseProject('template', 'sizing: corpo'),
+    parseProject('template', ''),
   );
 });

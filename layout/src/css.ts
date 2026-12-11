@@ -176,7 +176,7 @@ function sidebar(): string[] {
     '/* Sidebar: a narrow child beside a wide one; they stack when the',
     ' * wide one would be under half the width. start: the sidebar is',
     ' * the first child; end: the last. Its width: sidebar width in',
-    ' * projects/<name>.yaml, or a class setting --sidebar-width; else',
+    ' * config/layout.yaml, or a class setting --sidebar-width; else',
     ' * its content\'s width. */',
     ...rule([...start, ...end], ['display: flex', 'flex-wrap: wrap']),
     ...perStep('sidebar', ['start', 'end'], (s) => [`gap: ${space(s)}`]),
@@ -198,7 +198,7 @@ function switcher(): string[] {
   return [
     '/* Switcher: children side by side in equal widths, all stacking',
     ' * at once below the threshold; five or more always stack. The',
-    ' * threshold: switcher threshold in projects/<name>.yaml, or a',
+    ' * threshold: switcher threshold in config/layout.yaml, or a',
     ' * class setting --switcher-threshold; else the line length. */',
     ...rule(all, ['display: flex', 'flex-wrap: wrap']),
     ...perStep('switcher', [''], (s) => [`gap: ${space(s)}`]),
@@ -216,7 +216,7 @@ function switcher(): string[] {
 function grid(): string[] {
   return [
     '/* Grid: as many equal columns as fit; leftover space stays empty.',
-    ' * Narrowest column: grid min in projects/<name>.yaml, or a class',
+    ' * Narrowest column: grid min in config/layout.yaml, or a class',
     ' * setting --grid-min; else 16rem. */',
     ...rule(names('grid'), [
       'display: grid',
@@ -333,7 +333,7 @@ export function tokensCss(project: Project): string {
   const set = props.filter(([, v]) => v !== undefined);
   return [
     `/* Layout tokens for ${project.name}: the sizes its project file`,
-    ` * sets (projects/${project.name}.yaml). Anything left out keeps`,
+    ` * sets (config/layout.yaml). Anything left out keeps`,
     ' * the default written in layout.css.',
     GENERATED,
     ' */',

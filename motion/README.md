@@ -13,11 +13,13 @@ simulated reduced-motion setting that applies the tokens' own
 reduced block. It has buttons, a menu, a toast, a dialog, tabs that
 change the view, a list that staggers in, new cards that push the
 others along, drag to reorder and a sticky header that rises on
-scroll. Serve the `design` folder, since it loads the other tools'
-`dist`:
+scroll. From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/motion/?project=playground
+    npm run dev
+    # http://localhost:5173/motion/?project=playground
+
+`npm run system -- <name>` shows one example's whole system instead.
 
 ## Explorer
 
@@ -25,28 +27,26 @@ scroll. Serve the `design` folder, since it loads the other tools'
 origin, enter vs exit, stagger, interruption and reduced motion, each
 on its own, then Corpo and Playground side by side. It has slow
 motion and a reduced-motion switch. It is self-contained, so it opens
-from disk or from a server:
+from disk or from `npm run dev`:
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/motion/explore.html
+    # http://localhost:5173/motion/explore.html
 
 Section 9 copies the values of the two settings; keep it in step with
 `src/motion.ts`.
 
 ## Project files
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does and which are required. It is `config/motion.yaml`;
+`npx design-bench init` writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project, with one optional line:
+One `config/motion.yaml` file per project, with one optional line:
 
     motion: expressive     # subtle or expressive
                            # leave out for subtle
 
-`npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). `npm test` runs the tests. Run
+`npm run build` writes `site/stylesheets/motion/tokens.css` in each example
+project (or `npm run build -- corpo` for one). `npm test` runs the tests. Run
 `npm install` once for the `yaml` parser; Node runs the TypeScript
 directly.
 

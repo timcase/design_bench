@@ -8,25 +8,26 @@ Context from the radius work: `HANDOFF.md`.
 
 `index.html` shows Corpo and Playground with their real colour, type,
 spacing, sizing and radius tokens, and lets you change only the lines.
-Serve the `design` folder, since the page loads the other tools'
-`dist`:
+From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/borders/?project=playground&lines=project
+    npm run dev
+    # http://localhost:5173/borders/?project=playground&lines=project
+
+`npm run system -- <name>` shows one example's whole system instead.
 
 ## Project files
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does and which are required. It is `config/borders.yaml`;
+`npx design-bench init` writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project, with one optional line:
+One `config/borders.yaml` file per project, with one optional line:
 
     lines: bold           # thin, bold or heavy; leave out for thin
 
-`npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). `npm test` runs the tests. Run
+`npm run build` writes `site/stylesheets/borders/tokens.css` in each example
+project (or `npm run build -- corpo` for one). `npm test` runs the tests. Run
 `npm install` once for the `yaml` parser; Node runs the TypeScript
 directly.
 
@@ -42,7 +43,7 @@ density. Colours come from `../color`.
 
 ## Used by other tools
 
-`../icons`, `../elevation` and `../imagery` read `projects/<name>.yaml`
+`../icons`, `../elevation` and `../imagery` read `config/borders.yaml`
 with this tool's own `parseProject` (`src/project.ts`) and `widths`
 (`src/borders.ts`), so they can't disagree with it. Keep those two
 exports stable, or update those tools when they change.

@@ -1,8 +1,16 @@
-import { existsSync, mkdtempSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { projectDirs } from '../../core/src/project.ts';
 import { buildProject } from '../src/build.ts';
 import { parseProject } from '../src/project.ts';
 
@@ -33,40 +41,111 @@ styles:
 minimum size: ok
 `;
 
-function dirs() {
+const FIXTURES = new URL('./fixtures/', import.meta.url);
+
+function setup() {
   const tmp = mkdtempSync(join(tmpdir(), 'typo-build-'));
+  mkdirSync(join(tmp, 'config'));
   return {
-    cacheDir: new URL('./fixtures/', import.meta.url),
-    distDir: pathToFileURL(join(tmp, 'dist') + '/'),
-    paletteDir: pathToFileURL(join(tmp, 'palettes') + '/'),
+    tmp,
+    dirs: projectDirs(pathToFileURL(join(tmp, 'project') + '/')),
+    cacheDir: FIXTURES,
   };
 }
 
+/** A font cache that starts empty, and a fetch that fills it. */
+function emptyCache() {
+  const dir = mkdtempSync(join(tmpdir(), 'typo-cache-'));
+  const calls: string[] = [];
+  const fetchFamily = async (family: string, cache: URL) => {
+    calls.push(family);
+    const slug = family.toLowerCase().replace(/\s+/g, '-');
+    cpSync(new URL(`${slug}/`, FIXTURES), new URL(`${slug}/`, cache), {
+      recursive: true,
+    });
+  };
+  return { cacheDir: pathToFileURL(dir + '/'), calls, fetchFamily };
+}
+
 describe('buildProject', () => {
-  it('writes the CSS, pages and font files', { timeout: 60_000 }, async () => {
-    const opts = dirs();
-    await buildProject(parseProject('inter_only', INTER_ONLY), opts);
-    const out = new URL('inter_only/', opts.distDir);
+  it('writes CSS and fonts to dist and pages to .preview', {
+    timeout: 60_000,
+  }, async () => {
+    const { dirs, cacheDir } = setup();
+    await buildProject(parseProject('inter_only', INTER_ONLY), dirs, {
+      cacheDir,
+    });
     for (const f of [
       'fonts.css',
       'tokens.css',
       'semantic.css',
       'base.css',
-      'reference.html',
-      'blog.html',
-      'dashboard.html',
       'fonts/inter-variable.woff2',
       'fonts/inter-variable-italic.woff2',
     ]) {
-      expect(existsSync(new URL(f, out)), f).toBe(true);
+      const url = new URL(`site/stylesheets/typography/${f}`, dirs.root);
+      expect(existsSync(url), f).toBe(true);
     }
+    for (const f of ['reference', 'blog', 'dashboard']) {
+      const url = new URL(`.preview/typography/${f}.html`, dirs.root);
+      expect(existsSync(url), f).toBe(true);
+    }
+    const page = readFileSync(
+      new URL('.preview/typography/blog.html', dirs.root),
+      'utf8',
+    );
+    expect(page).toContain(
+      'href="../../site/stylesheets/typography/tokens.css"');
+    expect(page).not.toContain('site/stylesheets/color');
   });
 
-  it('asks for the palette to be built first', async () => {
-    const opts = dirs();
-    const p = parseProject('x', INTER_ONLY + 'palette: missing\n');
-    await expect(buildProject(p, opts)).rejects.toThrow(
-      /npm run build.*\.\.\/color|\.\.\/color.*npm run build/s,
+  it('uses color semantic.css when the project has built it', {
+    timeout: 60_000,
+  }, async () => {
+    const { dirs, cacheDir } = setup();
+    mkdirSync(new URL('site/stylesheets/color/', dirs.root), {
+      recursive: true,
+    });
+    writeFileSync(
+      new URL('site/stylesheets/color/semantic.css', dirs.root),
+      ':root {}',
     );
+    await buildProject(parseProject('inter_only', INTER_ONLY), dirs, {
+      cacheDir,
+    });
+    const page = readFileSync(
+      new URL('.preview/typography/blog.html', dirs.root),
+      'utf8',
+    );
+    expect(page).toContain('href="../../site/stylesheets/color/semantic.css"');
+  });
+
+  it('fetches a family missing from the cache, once', {
+    timeout: 60_000,
+  }, async () => {
+    const { dirs } = setup();
+    const { cacheDir, calls, fetchFamily } = emptyCache();
+    await buildProject(parseProject('inter_only', INTER_ONLY), dirs, {
+      cacheDir,
+      fetchFamily,
+    });
+    expect(calls).toEqual(['Inter']);
+    expect(
+      existsSync(new URL('site/stylesheets/typography/tokens.css', dirs.root)),
+    ).toBe(true);
+  });
+
+  it('says how to fetch when the fetch fails', async () => {
+    const { dirs } = setup();
+    const { cacheDir } = emptyCache();
+    const fetchFamily = async () => {
+      throw new Error('offline');
+    };
+    await expect(
+      buildProject(parseProject('inter_only', INTER_ONLY), dirs, {
+        cacheDir,
+        fetchFamily,
+      }),
+    ).rejects.toThrow(/npx design-bench fetch "Inter"/);
   });
 });

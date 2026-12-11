@@ -40,3 +40,9 @@ Thumbs.db
 .vscode/
 *.swp
 *~
+
+# Per-project preview pages
+.preview/
+
+# Per-project generated stylesheets
+examples/*/site/stylesheets/

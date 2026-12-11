@@ -9,29 +9,32 @@ Context from the borders work: `HANDOFF.md`.
 `index.html` shows Corpo and Playground with their real colour, type,
 spacing, sizing, radius and border tokens, and lets you change only
 the elevation: all four depths side by side, or one on the full page,
-in light or dark mode, with a menu, toast and dialog open. Serve the
-`design` folder, since the page loads the other tools' `dist`:
+in light or dark mode, with a menu, toast and dialog open.
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/elevation/?project=playground
+From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
+
+    npm run dev
+    # http://localhost:5173/elevation/?project=playground
+
+`npm run system -- <name>` shows one example's whole system instead.
 
 ## Project files
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does. It is `config/elevation.yaml`; `npx design-bench init`
+writes it.
 
-    cp template.yaml projects/<name>.yaml
-
-One `projects/<name>.yaml` file per project, with two optional lines:
+One `config/elevation.yaml` file per project, with two optional lines:
 
     depth: hard            # outlined, filled, soft or hard
                            # leave out for outlined
     hard-shadows: down     # down or diagonal; only with depth: hard
                            # leave out for down
 
-`npm run build` writes `dist/<name>/tokens.css` for each (or
-`npm run build -- corpo` for one). It reads
-`../borders/projects/<name>.yaml` for the outline width, which hard
+`npm run build` writes `site/stylesheets/elevation/tokens.css` in each example
+project (or `npm run build -- corpo` for one). It reads
+`config/borders.yaml` for the outline width, which hard
 offsets follow, and warns when `depth: hard` meets thin lines.
 `npm test` runs the tests. Run `npm install` once for the `yaml`
 parser; Node runs the TypeScript directly.

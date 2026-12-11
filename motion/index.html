@@ -6,18 +6,27 @@
 <title>Motion test bench</title>
 <!-- The current project's tokens from every tool. The script swaps
      the hrefs when the project changes. -->
-<link rel="stylesheet" href="../typography/dist/corpo/fonts.css">
-<link rel="stylesheet" href="../typography/dist/playground/fonts.css">
-<link rel="stylesheet" data-src="color/dist/%/tokens.css">
-<link rel="stylesheet" data-src="color/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/tokens.css">
-<link rel="stylesheet" data-src="typography/dist/%/semantic.css">
-<link rel="stylesheet" data-src="typography/dist/%/base.css">
-<link rel="stylesheet" data-src="spacing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="sizing/dist/%/tokens.css">
-<link rel="stylesheet" data-src="radius/dist/%/tokens.css">
-<link rel="stylesheet" data-src="borders/dist/%/tokens.css">
-<link rel="stylesheet" data-src="elevation/dist/%/tokens.css">
+<link rel="stylesheet"
+  href="../examples/corpo/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../examples/playground/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/color/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/color/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/base.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/spacing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/sizing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/radius/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/borders/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/elevation/tokens.css">
 <!-- Motion can come from the other project, to try the other
      setting on this one. -->
 <link rel="stylesheet" id="motion-css">
@@ -531,7 +540,8 @@
           expressive</label>
       </div>
       <p class="note"><em>project's</em> is the <code>motion:</code> in
-        its <code>projects/</code> file, built to <code>dist</code>.</p>
+        its <code>config/</code> file, built to
+        <code>site/stylesheets</code>.</p>
     </fieldset>
 
     <fieldset>
@@ -663,7 +673,8 @@
   const setting = {};
   async function load() {
     await Promise.all(PROJECTS.map(async (p) => {
-      const r = await fetch(`../motion/dist/${p}/tokens.css`);
+      const r = await fetch(
+        `../examples/${p}/site/stylesheets/motion/tokens.css`);
       css[p] = await r.text();
       setting[p] = css[p].match(/Motion: (\w+)/)?.[1] ?? '?';
     }));
@@ -751,7 +762,7 @@
       if (l.getAttribute('href') !== href) l.setAttribute('href', href);
     }
     const src = motionSource(s);
-    const href = `../motion/dist/${src}/tokens.css`;
+    const href = `../examples/${src}/site/stylesheets/motion/tokens.css`;
     if (motionLink.getAttribute('href') !== href) {
       motionLink.setAttribute('href', href);
     }

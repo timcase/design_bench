@@ -5,14 +5,13 @@ and why the rest is decided for you: `radius_decisions.md`.
 
 ## A project
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does. It is `config/radius.yaml`; `npx design-bench init`
+writes it.
 
-    cp template.yaml projects/<name>.yaml
+One `config/radius.yaml` file per project. The control height comes
+from `config/sizing.yaml` and `config/typography.yaml`:
 
-One `projects/<name>.yaml` file per project:
-
-    sizing: corpo         # ../sizing/projects/corpo.yaml
     roundness: small      # none, small, medium, large or full
 
 `roundness` defaults to medium.
@@ -20,12 +19,12 @@ One `projects/<name>.yaml` file per project:
 ## Build and test
 
     npm install               # once
-    npm run build             # every project
-    npm run build -- corpo    # one project
+    npm run build             # every example project
+    npm run build -- corpo    # one example project
     npm test
 
-`npm run build` writes `dist/<name>/tokens.css`. Load it after the
-spacing and sizing tokens.
+`npm run build` writes `site/stylesheets/radius/tokens.css` in each
+project. Load it after the spacing and sizing tokens.
 
 ## Tokens
 
@@ -61,7 +60,12 @@ From `radius_decisions.md`:
 `index.html` shows Corpo and Playground with their real colour, type,
 spacing, sizing and borders tokens and lets you switch the roundness.
 It has its own copy of the shares so it can switch live; keep it in
-step with `src/radius.ts`. Serve the `design` folder to use it:
+step with `src/radius.ts`.
 
-    cd .. && python3 -m http.server 8765
-    # http://127.0.0.1:8765/radius/?project=corpo&roundness=small
+From the repo root, `npm run dev` builds every example and serves the
+page, rebuilding when an example's config changes:
+
+    npm run dev
+    # http://localhost:5173/radius/?project=corpo&roundness=small
+
+`npm run system -- <name>` shows one example's whole system instead.

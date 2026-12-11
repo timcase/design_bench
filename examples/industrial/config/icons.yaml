@@ -1,0 +1,22 @@
+# Icons template. This is config/icons.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
+#
+# Every setting below is shown in use. Only `family` is required.
+# icons_decisions.md explains how to choose; the bench (index.html)
+# shows the families side by side.
+
+# REQUIRED, like a typeface: there is no default. The family that draws
+# every icon: fa-classic, fa-sharp, streamline-download, phosphor,
+# material-outlined, material-rounded, material-sharp, solar, mingcute,
+# tabler, lucide, iconoir, carbon, fluent, heroicons, hugeicons,
+# streamline-plump, streamline-sharp or streamline-flex. The Font
+# Awesome and Streamline download families need your own licensed
+# files; the build says where to point it. The style (weight, outline
+# or solid) follows `lines` in config/borders.yaml.
+family: tabler
+
+# Optional. The project's own nouns, in the family's icon names, beyond
+# the interface icons every project gets (search, close, settings…).
+# A long list can wrap onto more lines. The build stops, naming the
+# line, if the family lacks one. Default: none.
+# domain: []

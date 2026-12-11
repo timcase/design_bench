@@ -1,26 +1,28 @@
 # Spacing
 
-Builds spacing tokens for a project from its typography scale.
+Builds spacing tokens for a project from its `config/typography.yaml`
+scale.
 
     npm install              # once
-    npm run build            # every project
-    npm run build -- corpo   # one project
+    npm run build            # every example project
+    npm run build -- corpo   # one example project
     npm test
 
-Output: `dist/<name>/tokens.css`. Load it after the typography tokens.
+Output: `site/stylesheets/spacing/tokens.css` in the project folder.
+Load it after the typography tokens.
 `index.html` is a test bench for trying settings; serve the `design`
-folder to use it (it loads fonts from `../typography/dist`).
+folder to use it (it loads fonts from `../typography/dist`, which is no longer
+built; the bench moves with the system page).
 
 ## Project file
 
-To start one, copy `template.yaml`: it shows every setting in use,
-with comments on what each does and which are required.
+`template.yaml` shows every setting in use, with comments on what
+each does. It is `config/spacing.yaml`; `npx design-bench init`
+writes it.
 
-    cp template.yaml projects/<name>.yaml
+One `config/spacing.yaml` file per project, `#` for comments. Every
+line is optional; the type scale comes from `config/typography.yaml`:
 
-One `projects/<name>.yaml` file per project, `#` for comments:
-
-    typography: corpo     # ../typography/projects/corpo.yaml
     density: default      # compact, default, comfortable, spacious,
                           # or a number from 0.75 to 1.5
     ratio: 1.44           # optional override at 1240px
@@ -28,7 +30,7 @@ One `projects/<name>.yaml` file per project, `#` for comments:
 
 ## How the scale is made
 
-- `--space-0` is the body font size from the typography project.
+- `--space-0` is the body font size from `config/typography.yaml`.
 - Each step up multiplies by the spacing ratio. By default that is the
   type ratio, squared when the 1240px type ratio is below 1.3. With or
   without an override, the ratio is kept from 1.3 to 1.6 and at least

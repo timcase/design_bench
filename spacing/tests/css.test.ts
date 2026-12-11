@@ -6,7 +6,6 @@ import { buildScale } from '../src/scale.ts';
 
 const project: Project = {
   name: 'corpo',
-  typography: 'corpo',
   density: { name: 'compact', value: 0.8 },
 };
 const css = tokensCss(

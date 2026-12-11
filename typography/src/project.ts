@@ -1,7 +1,6 @@
-// Reads a <project>.yaml file. Checks syntax only: whether every
+// Reads a config/typography.yaml file. Checks syntax only: whether every
 // decision the project needs is present is checked by resolveSystem.
 
-import { readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 import {
   FAMILIES,
@@ -13,7 +12,6 @@ import {
 
 export interface Project {
   name: string;
-  palette: string | null;
   faces: string[];
   /** The code face; null for none, the default. */
   monospace: string | null;
@@ -53,7 +51,6 @@ const NUMERALS = {
   proportional: 'proportional',
 } as const;
 const KEYS = [
-  'palette',
   'faces',
   'monospace',
   'scale',
@@ -77,9 +74,8 @@ function isFields(v: unknown): v is Fields {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-/** Reads a <project>.yaml file:
+/** Reads a config/typography.yaml file:
  *
- *     palette: corpo                 # optional
  *     faces:                         # in order; one or more
  *       Inter:
  *         fallback: neo-grotesque
@@ -106,7 +102,6 @@ function isFields(v: unknown): v is Fields {
 export function parseProject(name: string, text: string): Project {
   const p: Project = {
     name,
-    palette: null,
     faces: [],
     monospace: null,
     fallback: {},
@@ -215,10 +210,16 @@ export function parseProject(name: string, text: string): Project {
     if (['lineheight', 'letterspacing', 'muted'].includes(key)) {
       fail(key, 'now set per style, under styles (see template.yaml)');
     }
+    if (key === 'palette') {
+      fail(
+        key,
+        'is no longer used; each project folder has one color.yaml, ' +
+          'read automatically',
+      );
+    }
     if (!KEYS.includes(key)) fail(key, 'unknown key');
     if (v === null || v === undefined) continue;
-    if (key === 'palette') p.palette = text1(key, v);
-    else if (key === 'faces') {
+    if (key === 'faces') {
       for (const [family, f] of Object.entries(fields(key, v))) {
         p.faces.push(family);
         face(key, family, f);
@@ -265,15 +266,4 @@ export function parseProject(name: string, text: string): Project {
     } else if (key === 'bold') p.overrides.bold = num(key, v);
   }
   return p;
-}
-
-/** Every <name>.yaml file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .sort()
-    .map((f) => ({
-      name: f.slice(0, -'.yaml'.length),
-      path: new URL(f, dir),
-    }));
 }

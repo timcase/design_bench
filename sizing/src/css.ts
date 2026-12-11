@@ -25,7 +25,7 @@ export function tokensCss(project: Project, body: BodySize): string {
   return [
     `/* Sizing tokens for ${project.name}.`,
     ` * Target: ${target.name} (${fmt(target.px)}px). Page: ${page.name}.`,
-    ` * Body text from the ${project.typography} typography is ` +
+    ` * Body text from the project's typography is ` +
       `${range(body.mobile, body.desktop)}px,`,
     grows
       ? ` * so controls grow from ${MIN_VW}px to ${MAX_VW}px screens ` +

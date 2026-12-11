@@ -1,38 +1,22 @@
 // Builds one project: reads its typography scale, works out the
-// spacing scale and writes dist/<name>/tokens.css.
+// spacing scale and writes site/stylesheets/spacing/tokens.css.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import {
+  type ProjectDirs, readConfig, toolOut,
+} from '../../core/src/project.ts';
 import { tokensCss } from './css.ts';
 import { parseTypeScale, type Project } from './project.ts';
 import { buildScale, fmt, type RatioEnd, type Scale } from './scale.ts';
 
-export interface BuildOptions {
-  distDir: URL;
-  typographyDir: URL;
-}
-
 export function buildProject(
   project: Project,
-  opts: BuildOptions,
+  dirs: ProjectDirs,
 ): { scale: Scale; notes: string[] } {
-  const file = new URL(
-    `projects/${project.typography}.yaml`,
-    opts.typographyDir,
-  );
-  let text: string;
-  try {
-    text = readFileSync(file, 'utf8');
-  } catch {
-    throw new Error(
-      `no typography project ${project.typography} ` +
-        `(no projects/${project.typography}.yaml file)`,
-    );
-  }
-  const scale = buildScale(project, parseTypeScale(text));
-
-  const dir = new URL(`${project.name}/`, opts.distDir);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL('tokens.css', dir), tokensCss(project, scale));
+  const typography = readConfig(dirs.configDir, 'typography');
+  const scale = buildScale(project, parseTypeScale(typography));
+  const out = toolOut(dirs, 'spacing');
+  writeFileSync(new URL('tokens.css', out), tokensCss(project, scale));
 
   const notes: string[] = [];
   const note = (where: string, r: RatioEnd) => {

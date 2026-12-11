@@ -1,7 +1,6 @@
-// Reads a projects/<name>.yaml file. Every setting is optional; see
+// Reads a config/layout.yaml file. Every setting is optional; see
 // template.yaml and layout_decisions.md.
 
-import { readdirSync } from 'node:fs';
 import { parse } from 'yaml';
 
 export interface Project {
@@ -49,14 +48,6 @@ function readFields(text: string, known: string[]): Record<string, unknown> {
     if (value !== null) fields[key] = value;
   }
   return fields;
-}
-
-/** Every <name>.yaml file in a folder. */
-export function projectFiles(dir: URL): { name: string; path: URL }[] {
-  return readdirSync(dir)
-    .filter((f) => f.endsWith('.yaml'))
-    .sort()
-    .map((f) => ({ name: f.slice(0, -'.yaml'.length), path: new URL(f, dir) }));
 }
 
 export function parseProject(name: string, text: string): Project {

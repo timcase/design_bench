@@ -1,0 +1,62 @@
+# Imagery template. This is config/imagery.yaml in a project folder;
+# `npx design-bench init` writes it. Edit it there.
+#
+# Every setting below is shown at its default, or empty where it has
+# none, so a file left unedited is the same as an empty file: no Brand
+# imagery, and every placement uses icons and text. Fill in what you
+# need. imagery_decisions.md explains each choice; its decision number
+# is given with each setting.
+
+# One section per medium: photography, illustration or abstract
+# (decision 1). A medium is used only when it fills a placement: list
+# them under `placements` from empty, error, onboarding, success, hero,
+# opener, explainer and sign-in. A placement can belong to one medium
+# only; placements left out use icons and text.
+#
+# The rest of a section is that medium's brief (decision 4): one word
+# per trait, from the lists beside them. Empty traits are left out of
+# the brief.
+photography:
+  placements: []
+  # How Brand photos are coloured (decision 2): natural, tinted, mono
+  # or duotone. Tinted can name one palette colour (default: primary);
+  # duotone can name two, dark then light (default: the darkest brand
+  # colour and primary), as in "duotone navy coral".
+  treatment: natural
+  realism:                 # documentary or staged
+  light:                   # natural, studio or dramatic
+  colour:                  # muted, natural or vivid
+  framing: []              # detail, subject, scene; several allowed
+  people:                  # none, secondary or central
+  energy:                  # still or motion
+
+illustration:
+  placements: []
+  geometry:                # geometric or organic
+  fill:                    # flat, shaded or textured
+  detail:                  # minimal, medium or detailed
+  dimension:               # flat, isometric or 3d
+  character:               # objects or characters
+
+abstract:
+  placements: []
+  # Which pattern (decision 3): grid, dots, contour or gradient.
+  pattern: grid
+
+# A fine film-grain texture over treated photos and abstract patterns,
+# for retro or tactile brands: yes or no.
+grain: no
+
+# Whether the publishing system makes a tiny blurred preview of each
+# image to show while it loads (decision 5): yes or no.
+blur preview: no
+
+# Three to five images to aim for, as paths or links. Add them as a
+# list:
+#   references:
+#     - imagery/hero.jpg
+references: []
+
+# What never to show: stock clichés your brand must avoid, as a list
+# like references.
+avoid: []

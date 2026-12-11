@@ -1,8 +1,12 @@
 // Builds one project: finds its family's style for the borders
-// project's lines, checks every interface icon and every domain icon
-// exists, and writes dist/<name>/icons.svg, tokens.css and icons.css.
+// config's lines, checks every interface icon and every domain icon
+// exists, and writes site/stylesheets/icons/icons.svg, tokens.css and
+// icons.css.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import {
+  type ProjectDirs, readConfig, toolOut,
+} from '../../core/src/project.ts';
 import { type Lines, widths } from '../../borders/src/borders.ts';
 import { parseProject as parseBorders } from '../../borders/src/project.ts';
 import { iconsCss, tokensCss } from './css.ts';
@@ -14,22 +18,9 @@ import { ProjectError } from './project.ts';
 import { isStroked, type Icon, type Sources } from './sources.ts';
 import { restroke, spriteSvg, type SymbolIcon, trim } from './sprite.ts';
 
-export interface BuildOptions {
-  distDir: URL;
-  bordersDir: URL;
-  sources: Sources;
-}
-
-/** The project's lines, from its borders project. */
-export function projectLines(project: Project, opts: BuildOptions) {
-  const file = `projects/${project.name}.yaml`;
-  let text: string;
-  try {
-    text = readFileSync(new URL(file, opts.bordersDir), 'utf8');
-  } catch {
-    throw new Error(`no borders project ${project.name} (no ${file} file)`);
-  }
-  return parseBorders(project.name, text).lines;
+/** The project's lines, from its borders config. */
+export function projectLines(dirs: ProjectDirs) {
+  return parseBorders(dirs.name, readConfig(dirs.configDir, 'borders')).lines;
 }
 
 /** Advice that doesn't stop the build. */
@@ -41,7 +32,8 @@ export function warnings(family: Family, lines: Lines): string[] {
       'its icons will look light next to the borders.');
   }
   if (family.licence.startsWith('Commercial')) {
-    out.push(`${family.name} is licensed: don't publish this dist folder.`);
+    out.push(`${family.name} is licensed: site/stylesheets/icons/ ships ` +
+      `in dist/ when you build; don't publish it.`);
   } else if (family.licence === 'CC-BY-4.0') {
     out.push(`${family.name} is CC BY: credit it where the project ` +
       'lists its credits.');
@@ -49,13 +41,17 @@ export function warnings(family: Family, lines: Lines): string[] {
   return out;
 }
 
-export async function buildProject(project: Project, opts: BuildOptions) {
+export async function buildProject(
+  project: Project,
+  dirs: ProjectDirs,
+  sources: Sources,
+) {
   const family = FAMILIES.find((f) => f.id === project.family)!;
-  if (!opts.sources.available(family)) {
+  if (!sources.available(family)) {
     throw new Error(`${family.name}'s files aren't here (set FA_PRO_DIR ` +
       'or STREAMLINE_DIR)');
   }
-  const lines = projectLines(project, opts);
+  const lines = projectLines(dirs);
   const style = family.styles.find((s) => s.id === family.pen[lines])!;
   const fill = FILL[family.id][style.id];
 
@@ -77,7 +73,7 @@ export async function buildProject(project: Project, opts: BuildOptions) {
         `"${w.id}" is an interface icon already (line ${w.line})`,
         'domain');
     }
-    const icon = w.base ? await opts.sources.lookup(family, style, w.base)
+    const icon = w.base ? await sources.lookup(family, style, w.base)
       : null;
     if (icon) found.push({ id: w.id, icon });
     else missing.push(w.line ? `${w.id} (line ${w.line})` : w.id);
@@ -101,8 +97,7 @@ export async function buildProject(project: Project, opts: BuildOptions) {
 
   const info = { name: project.name, family: family.name,
     style: style.label, lines };
-  const dir = new URL(`${project.name}/`, opts.distDir);
-  mkdirSync(dir, { recursive: true });
+  const dir = toolOut(dirs, 'icons');
   writeFileSync(new URL('icons.svg', dir), spriteSvg([
     `Icons for ${project.name}: ${family.name}, ${style.label} style ` +
       `(lines: ${lines}).`,

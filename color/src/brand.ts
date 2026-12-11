@@ -1,6 +1,6 @@
 // The client's brand colors and every family the design system needs.
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { converter } from 'culori';
 import { parse } from 'yaml';
 import {
@@ -15,27 +15,11 @@ import type { Role } from './semantic.ts';
 
 const toOkhsl = converter('okhsl');
 
-const ROOT = new URL('../', import.meta.url);
-const PALETTE_DIR = new URL('palette/', ROOT);
-const PALETTE_EXT = '.yaml';
-
 export interface BrandColor {
   name: string;
   hex: string;
   /** How the name was chosen when the palette file gave none. */
   match?: NameMatch;
-}
-
-/** Every `palette/<name>.yaml` file, by name. */
-export function paletteFiles(): { name: string; url: URL }[] {
-  return readdirSync(PALETTE_DIR, { withFileTypes: true })
-    .filter((e) => e.isFile() && e.name.endsWith(PALETTE_EXT))
-    .map((e) => e.name)
-    .sort()
-    .map((f) => ({
-      name: f.slice(0, -PALETTE_EXT.length),
-      url: new URL(f, PALETTE_DIR),
-    }));
 }
 
 export interface Palette {
@@ -59,7 +43,7 @@ const STATUS_SCALES = ['red', 'amber', 'green', 'blue'];
 /** Names of the scales the tool generates; brand colors cannot use them. */
 const SCALE_NAMES = [...STATUS.map((s) => s.name), 'neutral'];
 
-/** Reads a YAML palette file:
+/** Reads a YAML palette file (`config/color.yaml`):
  *
  *     colors:
  *       - navy: "#142C48"   # named

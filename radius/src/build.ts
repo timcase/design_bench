@@ -1,8 +1,11 @@
-// Builds one project: reads its sizing project's control height and
-// writes dist/<name>/tokens.css. The control height is worked out with
-// the sizing tool's own code, so the two can't disagree.
+// Builds one project: reads its sizing config's control height and
+// writes site/stylesheets/radius/tokens.css. The control height is worked
+// out with the sizing tool's own code, so the two can't disagree.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
+import {
+  type ProjectDirs, readConfig, toolOut,
+} from '../../core/src/project.ts';
 import {
   parseProject as parseSizing,
   parseTypeScale,
@@ -11,45 +14,23 @@ import { controlHeight } from '../../sizing/src/sizes.ts';
 import { type ControlHeight, tokensCss } from './css.ts';
 import type { Project } from './project.ts';
 
-export interface BuildOptions {
-  distDir: URL;
-  sizingDir: URL;
-  typographyDir: URL;
-}
-
-/** Another tool's project file, projects/<project>.yaml. */
-function read(dir: URL, project: string, area: string): string {
-  const name = `projects/${project}.yaml`;
-  try {
-    return readFileSync(new URL(name, dir), 'utf8');
-  } catch {
-    throw new Error(`no ${area} project ${project} (no ${name} file)`);
-  }
-}
-
 /** The project's control height at density 1, in px. */
-export function projectControlHeight(
-  project: Project,
-  opts: BuildOptions,
-): ControlHeight {
+export function projectControlHeight(dirs: ProjectDirs): ControlHeight {
   const sizing = parseSizing(
-    project.sizing,
-    read(opts.sizingDir, project.sizing, 'sizing'),
+    dirs.name,
+    readConfig(dirs.configDir, 'sizing'),
   );
-  const body = parseTypeScale(
-    read(opts.typographyDir, sizing.typography, 'typography'),
-  );
+  const body = parseTypeScale(readConfig(dirs.configDir, 'typography'));
   const { mobile, desktop } = controlHeight(sizing.target.px, body);
   return { mobile, desktop };
 }
 
 export function buildProject(
   project: Project,
-  opts: BuildOptions,
+  dirs: ProjectDirs,
 ): { height: ControlHeight } {
-  const height = projectControlHeight(project, opts);
-  const dir = new URL(`${project.name}/`, opts.distDir);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(new URL('tokens.css', dir), tokensCss(project, height));
+  const height = projectControlHeight(dirs);
+  const out = toolOut(dirs, 'radius');
+  writeFileSync(new URL('tokens.css', out), tokensCss(project, height));
   return { height };
 }

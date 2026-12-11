@@ -9,19 +9,18 @@ import {
 const parse = (text: string) => parseProject('demo', text);
 
 test('medium target and page when left out', () => {
-  const p = parse('typography: corpo\n');
-  assert.equal(p.typography, 'corpo');
+  const p = parse('');
   assert.deepEqual(p.target, { name: 'medium', px: 40 });
   assert.deepEqual(p.page, { name: 'medium', css: '80rem' });
 });
 
 test('named targets', () => {
-  assert.equal(parse('typography: x\ntarget: small').target.px, 32);
-  assert.equal(parse('typography: x\ntarget: large').target.px, 56);
+  assert.equal(parse('target: small').target.px, 32);
+  assert.equal(parse('target: large').target.px, 56);
 });
 
 test('a target in px', () => {
-  assert.deepEqual(parse('typography: x\ntarget: 48px').target, {
+  assert.deepEqual(parse('target: 48px').target, {
     name: 'custom',
     px: 48,
   });
@@ -29,7 +28,7 @@ test('a target in px', () => {
 
 test('a target below 24px is an error naming its key', () => {
   assert.throws(
-    () => parse('typography: x\n\ntarget: 20px'),
+    () => parse('target: 20px'),
     (e: unknown) =>
       e instanceof ProjectError &&
       e.path === 'target' &&
@@ -38,22 +37,22 @@ test('a target below 24px is an error naming its key', () => {
 });
 
 test('a target above 80px is an error, probably a typo', () => {
-  assert.throws(() => parse('typography: x\ntarget: 400'), /80px/);
+  assert.throws(() => parse('target: 400'), /80px/);
 });
 
 test('an unknown target name is an error', () => {
   assert.throws(
-    () => parse('typography: x\ntarget: huge'),
+    () => parse('target: huge'),
     /small, medium or large/,
   );
 });
 
 test('named pages', () => {
-  assert.deepEqual(parse('typography: x\npage: narrow').page, {
+  assert.deepEqual(parse('page: narrow').page, {
     name: 'narrow',
     css: '64rem',
   });
-  assert.deepEqual(parse('typography: x\npage: full').page, {
+  assert.deepEqual(parse('page: full').page, {
     name: 'full',
     css: 'none',
   });
@@ -61,24 +60,30 @@ test('named pages', () => {
 
 test('an unknown page is an error', () => {
   assert.throws(
-    () => parse('typography: x\npage: 60rem'),
+    () => parse('page: 60rem'),
     /narrow, medium or full/,
   );
 });
 
 test('comments and blank lines are ignored', () => {
-  const p = parse('# hi\n\ntypography: x # the type\ntarget: small\n');
-  assert.equal(p.typography, 'x');
+  const p = parse('# hi\n\ntarget: small # the size\n');
   assert.equal(p.target.name, 'small');
 });
 
-test('typography is required', () => {
-  assert.throws(() => parse('target: small'), /typography/);
+test('typography: is a removed field', () => {
+  assert.throws(() => parse('typography: corpo'), /is no longer used/);
+  assert.throws(
+    () => parse('typography: corpo'),
+    new Error(
+      'typography: is no longer used; each project folder has one ' +
+        'typography.yaml, read automatically',
+    ),
+  );
 });
 
 test('an unknown key is an error naming its key', () => {
   assert.throws(
-    () => parse('typography: x\nmeasure: 65ch'),
+    () => parse('measure: 65ch'),
     (e: unknown) =>
       e instanceof ProjectError &&
       e.path === 'measure' &&
@@ -87,7 +92,7 @@ test('an unknown key is an error naming its key', () => {
 });
 
 test('a line without a colon is an error', () => {
-  assert.throws(() => parse('typography x'), /key: value/);
+  assert.throws(() => parse('target small'), /key: value/);
 });
 
 test('body sizes from a typography file', () => {

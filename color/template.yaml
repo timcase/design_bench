@@ -1,6 +1,5 @@
-# Palette template. Copy it to start a palette, then edit:
-#
-#   cp template.yaml palette/<name>.yaml
+# Palette template. This is `config/color.yaml`; `npx design-bench
+# init` writes it into a new project. Edit it there.
 #
 # Every setting below is shown in use. Only `colors` is required; the
 # rest have defaults, given in each comment. Quote every hex value:
