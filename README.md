@@ -107,6 +107,6 @@ folder and copy the example's `config/` files over the templates.
     npm run system -- <name>     # build one example's system
     npm test                     # every workspace's tests
 
-The tools live in `tools/<tool>/`, each with its own README listing
+The tools live in `atoms/<tool>/`, each with its own README listing
 its config fields; `cli/` is the command and `core/` the shared project
 code.

@@ -9,7 +9,7 @@ import { previewLines, startDev } from './dev.ts';
 // with JS modules, so they are served as the plain files they are.
 const RAW = [
   /^\/examples\/[^/]+\/(site\/stylesheets|config)\//,
-  /^\/tools\/icons\/bench\/.+\.json$/,
+  /^\/atoms\/icons\/bench\/.+\.json$/,
 ];
 
 /** The repo's comparison pages: builds every example, then rebuilds

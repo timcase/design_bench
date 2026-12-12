@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["core", "cli", "tools/*"],
+  "workspaces": ["core", "cli", "atoms/*"],
   "bin": { "design-bench": "cli/bin/design-bench.ts" },
   "dependencies": {
     "culori": "^4.0.2", "vite": "^8.4.2", "yaml": "^2.9.1"

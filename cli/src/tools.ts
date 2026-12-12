@@ -4,34 +4,34 @@
 import {
   type ProjectDirs, type ToolName, cacheDir, readConfig,
 } from '../../core/src/project.ts';
-import { buildProject as borders } from '../../tools/borders/src/build.ts';
+import { buildProject as borders } from '../../atoms/borders/src/build.ts';
 import { parseProject as parseBorders }
-  from '../../tools/borders/src/project.ts';
-import { buildColor } from '../../tools/color/src/build.ts';
-import { buildProject as elevation } from '../../tools/elevation/src/build.ts';
+  from '../../atoms/borders/src/project.ts';
+import { buildColor } from '../../atoms/color/src/build.ts';
+import { buildProject as elevation } from '../../atoms/elevation/src/build.ts';
 import { parseProject as parseElevation }
-  from '../../tools/elevation/src/project.ts';
-import { buildProject as icons } from '../../tools/icons/src/build.ts';
-import { parseProject as parseIcons } from '../../tools/icons/src/project.ts';
-import { defaultDirs, Sources } from '../../tools/icons/src/sources.ts';
-import { buildProject as imagery } from '../../tools/imagery/src/build.ts';
+  from '../../atoms/elevation/src/project.ts';
+import { buildProject as icons } from '../../atoms/icons/src/build.ts';
+import { parseProject as parseIcons } from '../../atoms/icons/src/project.ts';
+import { defaultDirs, Sources } from '../../atoms/icons/src/sources.ts';
+import { buildProject as imagery } from '../../atoms/imagery/src/build.ts';
 import { parseProject as parseImagery }
-  from '../../tools/imagery/src/project.ts';
-import { buildProject as layout } from '../../tools/layout/src/build.ts';
-import { parseProject as parseLayout } from '../../tools/layout/src/project.ts';
-import { buildProject as motion } from '../../tools/motion/src/build.ts';
-import { parseProject as parseMotion } from '../../tools/motion/src/project.ts';
-import { buildProject as radius } from '../../tools/radius/src/build.ts';
-import { parseProject as parseRadius } from '../../tools/radius/src/project.ts';
-import { buildProject as sizing } from '../../tools/sizing/src/build.ts';
-import { parseProject as parseSizing } from '../../tools/sizing/src/project.ts';
-import { buildProject as spacing } from '../../tools/spacing/src/build.ts';
+  from '../../atoms/imagery/src/project.ts';
+import { buildProject as layout } from '../../atoms/layout/src/build.ts';
+import { parseProject as parseLayout } from '../../atoms/layout/src/project.ts';
+import { buildProject as motion } from '../../atoms/motion/src/build.ts';
+import { parseProject as parseMotion } from '../../atoms/motion/src/project.ts';
+import { buildProject as radius } from '../../atoms/radius/src/build.ts';
+import { parseProject as parseRadius } from '../../atoms/radius/src/project.ts';
+import { buildProject as sizing } from '../../atoms/sizing/src/build.ts';
+import { parseProject as parseSizing } from '../../atoms/sizing/src/project.ts';
+import { buildProject as spacing } from '../../atoms/spacing/src/build.ts';
 import { parseProject as parseSpacing }
-  from '../../tools/spacing/src/project.ts';
+  from '../../atoms/spacing/src/project.ts';
 import { buildProject as typography }
-  from '../../tools/typography/src/build.ts';
+  from '../../atoms/typography/src/build.ts';
 import { parseProject as parseTypography }
-  from '../../tools/typography/src/project.ts';
+  from '../../atoms/typography/src/project.ts';
 
 export interface Tool {
   name: ToolName;

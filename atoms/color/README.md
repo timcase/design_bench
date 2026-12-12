@@ -95,7 +95,7 @@ the CSS in `site/stylesheets/color/`:
   `templates/dashboard.html`, that uses only `semantic.css`. Its
   `--gap-*` block holds stand-ins for jobs the tokens do not cover yet.
 
-`tools/color/dist/index.html` (repo only) links to every example's swatches.
+`atoms/color/dist/index.html` (repo only) links to every example's swatches.
 
 ## What you get
 

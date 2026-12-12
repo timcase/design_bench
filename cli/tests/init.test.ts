@@ -40,7 +40,7 @@ test('init writes config, scripts and .gitignore', () => {
   assert.deepEqual(files, REGISTRY.map((t) => `${t.name}.yaml`).sort());
   assert.equal(files.length, 11);
   for (const { name } of REGISTRY) {
-    const tpl = new URL(`tools/${name}/template.yaml`, REPO_ROOT);
+    const tpl = new URL(`atoms/${name}/template.yaml`, REPO_ROOT);
     assert.equal(
       fs.readFileSync(path.join(tmp, 'config', `${name}.yaml`), 'utf8'),
       fs.readFileSync(tpl, 'utf8'));
