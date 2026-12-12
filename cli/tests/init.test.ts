@@ -73,6 +73,25 @@ test('init writes a starter site/index.html that uses the system', () => {
   assert.doesNotMatch(html, /\.button \{|\.card \{/);
 });
 
+test('the starter page is titled with the project folder name', () => {
+  const { tmp } = tmpRoot();
+  const dir = path.join(tmp, 'acme-site');
+  fs.mkdirSync(dir);
+  init(pathToFileURL(dir + '/'));
+  const html = fs.readFileSync(path.join(dir, 'site/index.html'), 'utf8');
+  assert.match(html, /<title>acme-site<\/title>/);
+  assert.doesNotMatch(html, /\{\{/);
+});
+
+test('the folder name is escaped in the starter page title', () => {
+  const { tmp } = tmpRoot();
+  const dir = path.join(tmp, 'R&D <lab>');
+  fs.mkdirSync(dir);
+  init(pathToFileURL(dir + '/'));
+  const html = fs.readFileSync(path.join(dir, 'site/index.html'), 'utf8');
+  assert.match(html, /<title>R&amp;D &lt;lab&gt;<\/title>/);
+});
+
 test('init writes a starter site/script.js that the page loads', () => {
   const { tmp, url } = tmpRoot();
   const { wrote } = init(url);

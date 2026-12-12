@@ -23,12 +23,13 @@ TypeScript directly; there is no compile step.
     npx design-bench init
 
 This writes `config/<tool>.yaml` for all eleven tools from their
-templates, a starter page at `site/index.html` with its own
-`site/styles.css` and `site/script.js` (each unless you have one), adds
-`scaffold`, `build` and `dev` scripts to `package.json`, and adds
-`dist/`, `.preview/` and `site/stylesheets/` to `.gitignore`. A script
-you already have is kept, with a warning. It refuses to run, changing
-nothing, if `config/` already exists or `package.json` doesn't parse.
+templates, a starter page at `site/index.html` titled with the project
+folder's name, with its own `site/styles.css` and `site/script.js`
+(each unless you have one), adds `scaffold`, `build` and `dev` scripts
+to `package.json`, and adds `dist/`, `.preview/` and `site/stylesheets/`
+to `.gitignore`. A script you already have is kept, with a warning. It
+refuses to run, changing nothing, if `config/` already exists or
+`package.json` doesn't parse.
 
 Edit the files in `config/`, then:
 

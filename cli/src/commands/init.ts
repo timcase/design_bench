@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { REPO_ROOT } from '../../../core/src/project.ts';
+import { REPO_ROOT, projectDirs } from '../../../core/src/project.ts';
 import { REGISTRY } from '../tools.ts';
 
 const SCRIPTS = {
@@ -11,11 +11,16 @@ const SCRIPTS = {
 };
 const IGNORES = ['dist/', '.preview/', 'site/stylesheets/'];
 
+/** Escapes text for an HTML element's content. */
+const escapeHtml = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 /** Writes config/ from each tool's template, a starter site/index.html
- * and site/styles.css (each unless it exists), package.json scripts
- * and .gitignore lines. Throws, changing nothing, if config/ already
- * exists or package.json doesn't parse. A scaffold, build or dev script that
- * differs from ours is kept, with a warning. */
+ * titled with the folder name, site/styles.css and site/script.js (each
+ * unless it exists), package.json scripts and .gitignore lines. Throws,
+ * changing nothing, if config/ already exists or package.json doesn't
+ * parse. A scaffold, build or dev script that differs from ours is kept,
+ * with a warning. */
 export function init(root: URL): { wrote: string[]; warnings: string[] } {
   const base = fileURLToPath(root);
   const configDir = path.join(base, 'config');
@@ -44,6 +49,7 @@ export function init(root: URL): { wrote: string[]; warnings: string[] } {
     wrote.push(`config/${name}.yaml`);
   }
 
+  const name = escapeHtml(projectDirs(root).name);
   const starter = {
     'index.html': 'site.html', 'styles.css': 'site.css',
     'script.js': 'site.js',
@@ -52,8 +58,9 @@ export function init(root: URL): { wrote: string[]; warnings: string[] } {
     const dest = path.join(base, 'site', file);
     if (fs.existsSync(dest)) continue;
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(
-      new URL(`../../templates/${template}`, import.meta.url), dest);
+    const text = fs.readFileSync(
+      new URL(`../../templates/${template}`, import.meta.url), 'utf8');
+    fs.writeFileSync(dest, text.replaceAll('{{name}}', name));
     wrote.push(`site/${file}`);
   }
 
