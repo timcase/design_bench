@@ -73,18 +73,32 @@ test('init writes a starter site/index.html that uses the system', () => {
   assert.doesNotMatch(html, /\.button \{|\.card \{/);
 });
 
+test('init writes a starter site/script.js that the page loads', () => {
+  const { tmp, url } = tmpRoot();
+  const { wrote } = init(url);
+  assert.ok(wrote.includes('site/script.js'), wrote.join(', '));
+  const html = fs.readFileSync(path.join(tmp, 'site/index.html'), 'utf8');
+  assert.match(html, /<script src="script\.js" defer><\/script>/);
+  const js = fs.readFileSync(path.join(tmp, 'site/script.js'), 'utf8');
+  assert.match(js, /^\/\/ /);
+});
+
 test('init leaves an existing site/index.html alone', () => {
   const { tmp, url } = tmpRoot();
   fs.mkdirSync(path.join(tmp, 'site'));
   fs.writeFileSync(path.join(tmp, 'site/index.html'), 'mine');
   fs.writeFileSync(path.join(tmp, 'site/styles.css'), 'my css');
+  fs.writeFileSync(path.join(tmp, 'site/script.js'), 'my js');
   const { wrote } = init(url);
   assert.ok(!wrote.includes('site/index.html'));
   assert.ok(!wrote.includes('site/styles.css'));
+  assert.ok(!wrote.includes('site/script.js'));
   assert.equal(
     fs.readFileSync(path.join(tmp, 'site/index.html'), 'utf8'), 'mine');
   assert.equal(
     fs.readFileSync(path.join(tmp, 'site/styles.css'), 'utf8'), 'my css');
+  assert.equal(
+    fs.readFileSync(path.join(tmp, 'site/script.js'), 'utf8'), 'my js');
 });
 
 test('init writes into a folder whose name has # and %', () => {

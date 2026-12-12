@@ -44,7 +44,10 @@ export function init(root: URL): { wrote: string[]; warnings: string[] } {
     wrote.push(`config/${name}.yaml`);
   }
 
-  const starter = { 'index.html': 'site.html', 'styles.css': 'site.css' };
+  const starter = {
+    'index.html': 'site.html', 'styles.css': 'site.css',
+    'script.js': 'site.js',
+  };
   for (const [file, template] of Object.entries(starter)) {
     const dest = path.join(base, 'site', file);
     if (fs.existsSync(dest)) continue;
