@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { makeSamples } from '../../../imagery/src/samples.ts';
+import { makeSamples } from '../../../tools/imagery/src/samples.ts';
 
 /** design-bench samples [dir] [names]: sizes <dir>/imagery/orig/*.jpg.
  * A first argument that is a folder is the project; the rest (or all,

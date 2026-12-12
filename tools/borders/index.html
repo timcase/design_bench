@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borders test bench</title>
+<!-- The current project's tokens from the other tools. The script
+     swaps the hrefs when the project changes. -->
+<link rel="stylesheet"
+  href="../../examples/corpo/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet"
+  href="../../examples/playground/site/stylesheets/typography/fonts.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/color/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/color/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/semantic.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/typography/base.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/spacing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/sizing/tokens.css">
+<link rel="stylesheet" data-src="examples/%/site/stylesheets/radius/tokens.css">
+<link rel="stylesheet"
+  data-src="examples/%/site/stylesheets/borders/tokens.css">
+<style>
+  /* ---------- bench chrome (not part of the system) ---------- */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  .bench {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    background: #e9eaee;
+  }
+  .panel {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow: auto;
+    padding: 20px;
+    font: 14px/1.4 Inter, system-ui, sans-serif;
+    color: #1d1f23;
+    background: #fff;
+    border-right: 1px solid #d5d7dd;
+  }
+  .panel h1 { font-size: 16px; margin: 0 0 4px; }
+  .panel fieldset { border: 0; margin: 16px 0 0; padding: 0; }
+  .panel legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .panel .opts { display: flex; flex-wrap: wrap; gap: 4px; }
+  .panel .opts label {
+    padding: 4px 8px;
+    border: 1px solid #c8cbd2;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .panel .opts input { position: absolute; opacity: 0; }
+  .panel .opts label:has(:checked) {
+    background: #1d1f23;
+    border-color: #1d1f23;
+    color: #fff;
+  }
+  .panel .opts label:has(:focus-visible) { outline: 2px solid #3a5bd9; }
+  .panel .opts label:has(:disabled) { opacity: 0.4; cursor: default; }
+  .panel .check { display: flex; gap: 8px; margin-top: 16px; }
+  .panel .note { color: #5a5f6b; font-size: 12px; margin: 6px 0 0; }
+  .panel .try {
+    margin: 16px 0 0;
+    padding: 8px 10px;
+    font-size: 12px;
+    background: #f2f4f8;
+    border-left: 3px solid #3a5bd9;
+  }
+  .panel table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .panel th, .panel td {
+    text-align: left;
+    padding: 3px 0;
+    border-top: 1px solid #e3e4e8;
+  }
+  .panel td:last-child { text-align: right; }
+  .panel kbd {
+    font: 11px ui-monospace, monospace;
+    padding: 0 3px;
+    border: 1px solid #c8cbd2;
+    border-radius: 3px;
+  }
+  .stage { padding: 24px; min-width: 0; }
+
+  /* ---------- borders: the rule under test ----------
+     Line widths come from ./site/stylesheets (the project's "lines:" choice).
+     These overrides try the other choices on the same project.
+     See borders_decisions.md. */
+  .scene[data-lines="thin"] {
+    --border-width: 1px;
+    --border-width-emphasis: 2px;
+  }
+  .scene[data-lines="bold"] {
+    --border-width: 2px;
+    --border-width-emphasis: 3px;
+  }
+  .scene[data-lines="heavy"] {
+    --border-width: 3px;
+    --border-width-emphasis: 4px;
+  }
+
+  /* Inner corner = outer radius minus the outer element's border
+     and the gap. --outer, --edge and --gap are set by whatever does
+     the nesting; --edge is 0 when the outer element has no border. */
+  .nested {
+    border-radius:
+      max(0px, calc(var(--outer) - var(--edge, 0px) - var(--gap)));
+  }
+
+  /* Cards separated by a fill instead of a line (an elevation
+     question, shown here for comparison). */
+  .scene[data-cards="filled"] .card {
+    border-color: transparent;
+    background: var(--surface-1);
+  }
+  .scene[data-cards="filled"] .card .card { background: var(--surface-2); }
+
+  /* ---------- shared components ---------- */
+  .scene {
+    color-scheme: light;
+    color: var(--text);
+    background: var(--background);
+    padding: var(--space-1);
+    max-width: var(--page-width);
+    margin-inline: auto;
+  }
+  .scene :focus-visible,
+  .scene[data-focus="on"] .show-focus {
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+  .card {
+    --pad: var(--space-0);
+    padding: var(--pad);
+    background: var(--background);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-container);
+  }
+  .btn, .field {
+    --pad-x: calc(var(--space-00) +
+      min(var(--radius-control), var(--control-height) / 2) * 0.6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-000);
+    height: var(--control-height);
+    padding-inline: var(--pad-x);
+    font: inherit;
+    color: var(--text);
+    background: var(--background);
+    border: var(--border-width) solid var(--border-strong);
+    border-radius: var(--radius-control);
+  }
+  .btn { cursor: pointer; font-weight: var(--font-weight-5); }
+  .btn.primary {
+    color: var(--on-primary);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .field { justify-content: start; min-width: 0; }
+  input.field::placeholder { color: var(--text-muted); }
+  .tag {
+    display: inline-block;
+    padding: 0.1em 0.6em;
+    font-size: var(--label-s-size);
+    font-weight: var(--label-s-weight);
+    line-height: 1.4;
+    border-radius: var(--radius-detail);
+    background: var(--surface-2);
+  }
+  .tag.up { background: var(--success-surface); color: var(--success-text); }
+  .tag.down { background: var(--error-surface); color: var(--error-text); }
+  .tag.c1 { background: var(--category-1); color: var(--on-category-1); }
+  .tag.c2 { background: var(--category-2); color: var(--on-category-2); }
+  .tag.c3 { background: var(--category-3); color: var(--on-category-3); }
+  .tag.c4 { background: var(--category-4); color: var(--on-category-4); }
+  .box {
+    appearance: none;
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin: 0;
+    border: var(--border-width-emphasis) solid var(--border-strong);
+    background: var(--background);
+    display: inline-grid;
+    place-content: center;
+  }
+  .box[type="checkbox"] {
+    border-radius: min(var(--radius-detail), 25%);
+  }
+  .box[type="radio"] { border-radius: 50%; }
+  .box:checked { background: var(--primary); border-color: var(--primary); }
+  .box[type="checkbox"]:checked::after {
+    content: "";
+    width: 0.3em;
+    height: 0.55em;
+    margin-top: -0.1em;
+    border: solid var(--on-primary);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+  .box[type="radio"]:checked {
+    background: var(--background);
+    border-width: 0.3em;
+  }
+  .avatar {
+    display: inline-grid;
+    place-content: center;
+    width: var(--control-height);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--primary-surface);
+    color: var(--primary-text);
+    font-weight: var(--font-weight-5);
+    font-size: var(--label-s-size);
+  }
+  .muted { color: var(--text-muted); }
+  .row { display: flex; align-items: center; gap: var(--space-00); }
+  .stack > * + * { margin-top: var(--space-00); }
+  .scene h2, .scene h3, .scene p { margin: 0; }
+  .probe { position: absolute; visibility: hidden; }
+  .scene [hidden] { display: none; }
+
+  /* ---------- corpo ---------- */
+  .corpo { display: grid; gap: var(--space-0); }
+  .corpo .top { flex-wrap: wrap; }
+  .corpo .top h2 { margin-right: auto; }
+  .corpo .top input { width: 16rem; }
+  .corpo .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: var(--space-00);
+  }
+  .corpo .kpi { display: grid; gap: var(--space-000); }
+  .corpo .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--space-0);
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .corpo .main { grid-template-columns: 1fr; }
+  }
+  .corpo .table-card { padding: 0; overflow: clip; }
+  .corpo .table-head {
+    justify-content: space-between;
+    padding: var(--space-000) var(--space-0);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .seg {
+    --gap: 3px;
+    --outer: var(--radius-control);
+    display: inline-flex;
+    padding: var(--gap);
+    gap: 2px;
+    background: var(--surface-2);
+    border-radius: var(--outer);
+  }
+  .seg button {
+    height: calc(var(--control-height) - 2 * var(--gap));
+    padding-inline: var(--space-00);
+    font: inherit;
+    font-size: var(--label-m-size);
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] {
+    color: var(--text);
+    background: var(--background);
+    box-shadow: inset 0 0 0 var(--border-width) var(--border-strong);
+  }
+  .corpo table { width: 100%; border-collapse: collapse; }
+  .corpo th, .corpo td {
+    padding: var(--space-000) var(--space-0);
+    text-align: left;
+    font-size: var(--body-s-size);
+    border-bottom: var(--border-width-divider) solid var(--border);
+  }
+  .corpo th {
+    font-weight: var(--font-weight-5);
+    color: var(--text-muted);
+    background: var(--surface-1);
+  }
+  .corpo tr:last-child td { border-bottom: 0; }
+  .corpo td.num, .corpo th.num { text-align: right; }
+  .corpo .side { display: grid; gap: var(--space-0); }
+  .corpo .task { font-size: var(--body-s-size); }
+  .corpo .task label { display: flex; gap: var(--space-000); }
+  .corpo .chart {
+    --outer: var(--radius-container);
+    --edge: var(--border-width);
+    --gap: var(--space-00);
+    margin: calc(var(--pad) * -1 + var(--gap));
+    margin-top: var(--space-00);
+    padding: var(--space-00);
+    background: var(--primary-surface);
+  }
+  .corpo .chart svg { display: block; width: 100%; height: 4rem; }
+  .corpo .alert {
+    padding: var(--space-00);
+    font-size: var(--body-s-size);
+    background: var(--warning-surface);
+    border: var(--border-width) solid var(--warning-border);
+    border-radius: var(--radius-container);
+  }
+  .tip-wrap { position: relative; display: inline-block; }
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    padding: 3px 8px;
+    font-size: var(--label-s-size);
+    color: var(--background);
+    background: var(--text);
+    border-radius: var(--radius-detail);
+  }
+  .icon-btn { width: var(--control-height); padding: 0; }
+
+  /* ---------- playground ---------- */
+  .play { display: grid; gap: var(--space-1); }
+  .play .top { justify-content: space-between; flex-wrap: wrap; }
+  .play .brand { color: var(--primary-text); }
+  .xp {
+    width: 10rem;
+    height: 0.9rem;
+    background: var(--surface-2);
+    border-radius: var(--radius-detail);
+    overflow: clip;
+  }
+  .xp span {
+    display: block;
+    width: 64%;
+    height: 100%;
+    background: var(--category-3);
+    border-radius: inherit;
+  }
+  .play .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-0);
+    align-items: start;
+  }
+  .play .card { --pad: var(--space-1); }
+  .play .pic {
+    --outer: var(--radius-container);
+    --edge: var(--border-width);
+    --gap: var(--space-00);
+    margin: calc(var(--pad) * -1 + var(--gap));
+    margin-bottom: var(--space-0);
+    display: grid;
+    place-content: center;
+    height: 11rem;
+    font-size: 5rem;
+    background:
+      radial-gradient(circle at 30% 30%, #fff8 0 15%, transparent 40%),
+      linear-gradient(160deg, var(--category-2), var(--category-3));
+  }
+  .play .tags { display: flex; flex-wrap: wrap; gap: var(--space-000); }
+  .play .answers { display: grid; gap: var(--space-000); }
+  .play .answer {
+    justify-content: start;
+    width: 100%;
+    font-weight: var(--font-weight-4);
+    border-color: var(--border);
+  }
+  /* Selected: emphasis width drawn inside, so nothing moves. */
+  .play .answer:has(:checked) {
+    background: var(--primary-surface);
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0
+      calc(var(--border-width-emphasis) - var(--border-width))
+      var(--primary);
+  }
+  .play .hint { display: flex; gap: var(--space-000); }
+  .play .actions { justify-content: end; flex-wrap: wrap; }
+  .play .badges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-00);
+  }
+  .play .badge {
+    --pad: var(--space-00);
+    text-align: center;
+    background: var(--surface-1);
+    border-width: 0;
+  }
+  .play .badge b { display: block; font-size: 2rem; line-height: 1.2; }
+  .bubble {
+    position: relative;
+    padding: var(--space-0);
+    background: var(--info-surface);
+    border-radius: var(--radius-container);
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: var(--space-1);
+    top: 100%;
+    border: 10px solid transparent;
+    border-top-color: var(--info-surface);
+  }
+</style>
+</head>
+<body>
+<div class="bench">
+  <form class="panel" id="controls">
+    <h1>Borders test bench</h1>
+    <p class="note">Real colour, type, spacing, sizing and radius
+      tokens for each project. Only the lines change.</p>
+
+    <fieldset>
+      <legend>Project</legend>
+      <div class="opts">
+        <label><input type="radio" name="project" value="corpo">
+          Corpo</label>
+        <label><input type="radio" name="project" value="playground">
+          Playground</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Lines</legend>
+      <div class="opts">
+        <label><input type="radio" name="lines" value="project">
+          project's</label>
+        <label><input type="radio" name="lines" value="thin">
+          thin</label>
+        <label><input type="radio" name="lines" value="bold">
+          bold</label>
+        <label><input type="radio" name="lines" value="heavy">
+          heavy</label>
+      </div>
+      <p class="note"><em>project's</em> is the <code>lines:</code> in
+        its <code>config/</code> file. Keys <kbd>0</kbd>–<kbd>3</kbd>.
+        <kbd>p</kbd> switches project.</p>
+    </fieldset>
+
+    <table aria-live="polite">
+      <tr><th>Role</th><th></th><td>Width</td></tr>
+      <tr><th>outline</th><td class="muted">card, button</td>
+        <td id="out-outline"></td></tr>
+      <tr><th>emphasis</th><td class="muted">selected, checkbox</td>
+        <td id="out-emphasis"></td></tr>
+      <tr><th>divider</th><td class="muted">table rows</td>
+        <td id="out-divider"></td></tr>
+      <tr><th>focus</th><td class="muted">focus ring</td>
+        <td id="out-focus"></td></tr>
+    </table>
+
+    <label class="check"><input type="checkbox" name="rings">
+      Show focus rings</label>
+    <p class="note">On the main button. Tab through the page for the
+      rest.</p>
+
+    <fieldset>
+      <legend>Cards</legend>
+      <div class="opts">
+        <label><input type="radio" name="cards" value="outlined">
+          outlined</label>
+        <label><input type="radio" name="cards" value="filled">
+          filled</label>
+      </div>
+      <p class="note">Line or tinted fill. The elevation tool decides
+        this; it's here to compare.</p>
+    </fieldset>
+
+    <div class="try">
+      <strong>Check the pen.</strong> Put Playground on <em>thin</em>
+      and Corpo on <em>bold</em>. Do the lines still match the type
+      and the tags? Then look at Corpo's table at <em>heavy</em>: the
+      rows stay 1px.
+    </div>
+  </form>
+
+  <main class="stage">
+    <div class="scene" id="scene">
+      <div class="probe" id="probe-outline"
+        style="border-top: var(--border-width) solid"></div>
+      <div class="probe" id="probe-emphasis"
+        style="border-top: var(--border-width-emphasis) solid"></div>
+      <div class="probe" id="probe-divider"
+        style="border-top: var(--border-width-divider) solid"></div>
+      <div class="probe" id="probe-focus"
+        style="border-top: var(--focus-width) solid"></div>
+
+      <!-- ===== Corpo: brokers' client book ===== -->
+      <div class="corpo" data-for="corpo">
+        <header class="row top">
+          <h2 class="title-l">Client book</h2>
+          <input class="field" type="search"
+            placeholder="Search clients or tickers" aria-label="Search">
+          <select class="field" aria-label="Desk">
+            <option>All desks</option><option>Equities</option>
+          </select>
+          <span class="tip-wrap">
+            <span class="tooltip">Download CSV</span>
+            <button class="btn icon-btn" type="button"
+              aria-label="Export">⤓</button>
+          </span>
+          <button class="btn primary show-focus" type="button">
+            New order</button>
+        </header>
+
+        <div class="kpis">
+          <div class="card kpi">
+            <span class="label-m muted">Assets under management</span>
+            <span class="headline-s">$412.8M</span>
+            <span><span class="tag up">+2.4%</span></span>
+          </div>
+          <div class="card kpi">
+            <span class="label-m muted">Open orders</span>
+            <span class="headline-s">37</span>
+            <span><span class="tag">6 pending</span></span>
+          </div>
+          <div class="card kpi">
+            <span class="label-m muted">P&amp;L today</span>
+            <span class="headline-s">−$18,240</span>
+            <span><span class="tag down">−0.6%</span></span>
+          </div>
+          <div class="card kpi">
+            <span class="label-m muted">Tasks due</span>
+            <span class="headline-s">5</span>
+            <span><span class="tag c1">2 overdue</span></span>
+          </div>
+        </div>
+
+        <div class="main">
+          <section class="card table-card">
+            <div class="row table-head">
+              <h3 class="title-m">Open orders</h3>
+              <div class="seg">
+                <button class="nested" type="button"
+                  aria-pressed="true">Day</button>
+                <button class="nested" type="button"
+                  aria-pressed="false">Week</button>
+                <button class="nested" type="button"
+                  aria-pressed="false">Month</button>
+              </div>
+            </div>
+            <table>
+              <thead><tr>
+                <th>Client</th><th>Ticker</th><th>Side</th>
+                <th class="num">Qty</th><th class="num">Limit</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody>
+                <tr><td>Hartwell Trust</td><td>MSFT</td><td>Buy</td>
+                  <td class="num">1,200</td><td class="num">412.50</td>
+                  <td><span class="tag c3">Working</span></td></tr>
+                <tr><td>Okafor Family Office</td><td>NVDA</td>
+                  <td>Sell</td><td class="num">800</td>
+                  <td class="num">131.20</td>
+                  <td><span class="tag up">Filled</span></td></tr>
+                <tr><td>Brightwater LP</td><td>JPM</td><td>Buy</td>
+                  <td class="num">2,500</td><td class="num">238.05</td>
+                  <td><span class="tag c2">Partial</span></td></tr>
+                <tr><td>Mendes Pension</td><td>XOM</td><td>Sell</td>
+                  <td class="num">3,000</td><td class="num">109.80</td>
+                  <td><span class="tag down">Rejected</span></td></tr>
+                <tr><td>Larkin &amp; Sons</td><td>AAPL</td><td>Buy</td>
+                  <td class="num">650</td><td class="num">227.15</td>
+                  <td><span class="tag c3">Working</span></td></tr>
+                <tr><td>Sato Holdings</td><td>V</td><td>Buy</td>
+                  <td class="num">1,000</td><td class="num">301.40</td>
+                  <td><span class="tag">Queued</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <aside class="side">
+            <section class="card stack">
+              <div class="row">
+                <h3 class="title-m" style="margin-right:auto">Tasks</h3>
+                <span class="avatar circle">JR</span>
+              </div>
+              <div class="task"><label>
+                <input class="box" type="checkbox" checked>
+                Call Hartwell re: rebalance</label></div>
+              <div class="task"><label>
+                <input class="box" type="checkbox">
+                Sign off Q4 suitability review</label></div>
+              <div class="task"><label>
+                <input class="box" type="checkbox">
+                Send Okafor fee schedule</label></div>
+              <div class="chart nested">
+                <svg viewBox="0 0 100 30" preserveAspectRatio="none"
+                  aria-label="AUM, last 30 days">
+                  <polyline fill="none" stroke="currentColor"
+                    stroke-width="1.5" vector-effect="non-scaling-stroke"
+                    points="0,22 10,20 20,24 30,17 40,18 50,12 60,14
+                      70,9 80,11 90,6 100,7" />
+                </svg>
+              </div>
+            </section>
+            <div class="alert">Market closes in 25 minutes. 6 orders
+              still pending.</div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ===== Playground: Eco-Critter Chronicles ===== -->
+      <div class="play" data-for="playground">
+        <header class="row top">
+          <h2 class="headline-m brand">Eco-Critter Chronicles</h2>
+          <div class="row">
+            <span class="label-s muted">Level 4</span>
+            <div class="xp" role="progressbar" aria-valuenow="64"
+              aria-label="Experience"><span></span></div>
+            <span class="avatar circle">🦊</span>
+          </div>
+        </header>
+
+        <div class="grid">
+          <article class="card">
+            <div class="pic nested" role="img"
+              aria-label="Sunny the gecko">🦎</div>
+            <div class="stack">
+              <h3 class="headline-s">Sunny the gecko</h3>
+              <div class="tags">
+                <span class="tag c2">Desert</span>
+                <span class="tag c3">Night owl</span>
+                <span class="tag c4">Bug eater</span>
+              </div>
+              <p class="body-m">Sunny can climb straight up glass. Tiny
+                hairs on its toes grip almost anything.</p>
+              <button class="btn" type="button">🔊 Hear its call</button>
+            </div>
+          </article>
+
+          <section class="card stack">
+            <span class="label-s muted">Question 3 of 5</span>
+            <h3 class="headline-s">What does Sunny eat for dinner?</h3>
+            <div class="answers">
+              <label class="btn answer"><input class="box" type="radio"
+                name="q">Crickets</label>
+              <label class="btn answer"><input class="box" type="radio"
+                name="q" checked>Leaves</label>
+              <label class="btn answer"><input class="box" type="radio"
+                name="q">Fish</label>
+              <label class="btn answer"><input class="box" type="radio"
+                name="q">Seeds</label>
+            </div>
+            <label class="hint body-s"><input class="box" type="checkbox">
+              Show me a hint</label>
+            <div class="row actions">
+              <button class="btn" type="button">Skip</button>
+              <button class="btn primary show-focus" type="button">
+                Check answer</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="bubble body-m">🦉 Owl says: geckos lick their own
+          eyes to keep them clean!</div>
+
+        <div class="badges">
+          <div class="card badge"><b>🌵</b>
+            <span class="label-s">Desert explorer</span></div>
+          <div class="card badge"><b>🌙</b>
+            <span class="label-s">Night watcher</span></div>
+          <div class="card badge"><b>🔍</b>
+            <span class="label-s">Bug detective</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const form = document.getElementById('controls');
+  const scene = document.getElementById('scene');
+  const links = [...document.querySelectorAll('link[data-src]')];
+  const LINES = ['project', 'thin', 'bold', 'heavy'];
+  const DEFAULTS = { project: 'corpo', lines: 'project',
+    cards: 'outlined', focus: 'off' };
+
+  function state() {
+    const params = new URLSearchParams(location.search);
+    const s = { ...DEFAULTS };
+    for (const k of Object.keys(s)) s[k] = params.get(k) ?? s[k];
+    return s;
+  }
+
+  function apply(s) {
+    for (const l of links) {
+      const href = '../../' + l.dataset.src.replace('%', s.project);
+      if (l.getAttribute('href') !== href) l.setAttribute('href', href);
+    }
+    scene.dataset.lines = s.lines;
+    scene.dataset.cards = s.cards;
+    scene.dataset.focus = s.focus;
+    for (const el of scene.querySelectorAll('[data-for]')) {
+      el.hidden = el.dataset.for !== s.project;
+    }
+    for (const k of ['project', 'lines', 'cards']) {
+      const input = form.querySelector(`[name=${k}][value="${s[k]}"]`);
+      if (input) input.checked = true;
+    }
+    form.rings.checked = s.focus === 'on';
+    history.replaceState(null, '', '?' + new URLSearchParams(s));
+    readout();
+  }
+
+  function readout() {
+    for (const role of ['outline', 'emphasis', 'divider', 'focus']) {
+      const el = document.getElementById('probe-' + role);
+      document.getElementById('out-' + role).textContent =
+        getComputedStyle(el).borderTopWidth;
+    }
+  }
+
+  function fromForm() {
+    const d = new FormData(form);
+    return {
+      project: d.get('project'),
+      lines: d.get('lines'),
+      cards: d.get('cards'),
+      focus: form.rings.checked ? 'on' : 'off',
+    };
+  }
+
+  form.addEventListener('change', () => apply(fromForm()));
+  for (const l of links) l.addEventListener('load', readout);
+  addEventListener('resize', readout);
+  addEventListener('keydown', (e) => {
+    if (e.target.matches('input[type=search], select')) return;
+    const s = fromForm();
+    if (e.key >= '0' && e.key <= '3') {
+      s.lines = LINES[e.key];
+    } else if (e.key === 'p') {
+      s.project = s.project === 'corpo' ? 'playground' : 'corpo';
+    } else return;
+    apply(s);
+  });
+
+  apply(state());
+</script>
+</body>
+</html>

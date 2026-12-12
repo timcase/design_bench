@@ -38,7 +38,8 @@ export function init(root: URL): { wrote: string[]; warnings: string[] } {
   const warnings: string[] = [];
   fs.mkdirSync(configDir, { recursive: true });
   for (const { name } of REGISTRY) {
-    const src = fileURLToPath(new URL(`${name}/template.yaml`, REPO_ROOT));
+    const src = fileURLToPath(
+      new URL(`tools/${name}/template.yaml`, REPO_ROOT));
     fs.copyFileSync(src, path.join(configDir, `${name}.yaml`));
     wrote.push(`config/${name}.yaml`);
   }

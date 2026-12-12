@@ -1,5 +1,5 @@
 import { cacheDir } from '../../../core/src/project.ts';
-import { fetchFamily } from '../../../typography/src/fetch.ts';
+import { fetchFamily } from '../../../tools/typography/src/fetch.ts';
 
 /** design-bench fetch <Family...>: caches Google Fonts families. */
 export async function fetch(args: string[]): Promise<number> {

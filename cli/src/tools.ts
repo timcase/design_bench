@@ -4,30 +4,34 @@
 import {
   type ProjectDirs, type ToolName, cacheDir, readConfig,
 } from '../../core/src/project.ts';
-import { buildProject as borders } from '../../borders/src/build.ts';
-import { parseProject as parseBorders } from '../../borders/src/project.ts';
-import { buildColor } from '../../color/src/build.ts';
-import { buildProject as elevation } from '../../elevation/src/build.ts';
+import { buildProject as borders } from '../../tools/borders/src/build.ts';
+import { parseProject as parseBorders }
+  from '../../tools/borders/src/project.ts';
+import { buildColor } from '../../tools/color/src/build.ts';
+import { buildProject as elevation } from '../../tools/elevation/src/build.ts';
 import { parseProject as parseElevation }
-  from '../../elevation/src/project.ts';
-import { buildProject as icons } from '../../icons/src/build.ts';
-import { parseProject as parseIcons } from '../../icons/src/project.ts';
-import { defaultDirs, Sources } from '../../icons/src/sources.ts';
-import { buildProject as imagery } from '../../imagery/src/build.ts';
-import { parseProject as parseImagery } from '../../imagery/src/project.ts';
-import { buildProject as layout } from '../../layout/src/build.ts';
-import { parseProject as parseLayout } from '../../layout/src/project.ts';
-import { buildProject as motion } from '../../motion/src/build.ts';
-import { parseProject as parseMotion } from '../../motion/src/project.ts';
-import { buildProject as radius } from '../../radius/src/build.ts';
-import { parseProject as parseRadius } from '../../radius/src/project.ts';
-import { buildProject as sizing } from '../../sizing/src/build.ts';
-import { parseProject as parseSizing } from '../../sizing/src/project.ts';
-import { buildProject as spacing } from '../../spacing/src/build.ts';
-import { parseProject as parseSpacing } from '../../spacing/src/project.ts';
-import { buildProject as typography } from '../../typography/src/build.ts';
+  from '../../tools/elevation/src/project.ts';
+import { buildProject as icons } from '../../tools/icons/src/build.ts';
+import { parseProject as parseIcons } from '../../tools/icons/src/project.ts';
+import { defaultDirs, Sources } from '../../tools/icons/src/sources.ts';
+import { buildProject as imagery } from '../../tools/imagery/src/build.ts';
+import { parseProject as parseImagery }
+  from '../../tools/imagery/src/project.ts';
+import { buildProject as layout } from '../../tools/layout/src/build.ts';
+import { parseProject as parseLayout } from '../../tools/layout/src/project.ts';
+import { buildProject as motion } from '../../tools/motion/src/build.ts';
+import { parseProject as parseMotion } from '../../tools/motion/src/project.ts';
+import { buildProject as radius } from '../../tools/radius/src/build.ts';
+import { parseProject as parseRadius } from '../../tools/radius/src/project.ts';
+import { buildProject as sizing } from '../../tools/sizing/src/build.ts';
+import { parseProject as parseSizing } from '../../tools/sizing/src/project.ts';
+import { buildProject as spacing } from '../../tools/spacing/src/build.ts';
+import { parseProject as parseSpacing }
+  from '../../tools/spacing/src/project.ts';
+import { buildProject as typography }
+  from '../../tools/typography/src/build.ts';
 import { parseProject as parseTypography }
-  from '../../typography/src/project.ts';
+  from '../../tools/typography/src/project.ts';
 
 export interface Tool {
   name: ToolName;
