@@ -1,6 +1,12 @@
 /* Styles for this page, built only from the system's tokens, so a
    config save restyles them. */
 
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
 .button {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
