@@ -13,7 +13,7 @@ test('no command prints usage and exits 1', () => {
   const r = run();
   assert.equal(r.status, 1);
   assert.match(r.stdout,
-    /init \| scaffold \| build \| dev \| samples \| fetch/);
+    /init \| scaffold \| build \| dev \| samples \| fetch \| gallery/);
 });
 
 test('unknown command exits 1', () => {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-const COMMANDS = ['init', 'scaffold', 'build', 'dev', 'samples', 'fetch'];
+const COMMANDS = ['init', 'scaffold', 'build', 'dev', 'samples', 'fetch',
+  'gallery'];
 const usage = `Usage: design-bench <${COMMANDS.join(' | ')}>`;
 
 const cmd = process.argv[2];
@@ -30,6 +31,10 @@ if (cmd === 'samples') {
 if (cmd === 'fetch') {
   const { fetch } = await import('../src/commands/fetch.ts');
   process.exit(await fetch(process.argv.slice(3)));
+}
+if (cmd === 'gallery') {
+  const { gallery } = await import('../src/commands/gallery.ts');
+  process.exit(await gallery(process.argv.slice(3)));
 }
 console.error(`Unknown command: ${cmd}`);
 console.error(usage);

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design Bench</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f5f2; --fg: #1b1b1a; --muted: #6b6a66;
+      --card: #ffffff; --line: #e2e0db; --ph: #ebe9e4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161615; --fg: #eeede9; --muted: #9a9893;
+        --card: #1f1f1e; --line: #2f2e2c; --ph: #2a2928;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 72rem; margin: 0 auto; padding: 3rem 1.5rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 2rem; letter-spacing: -0.02em; }
+    header p { margin: 0 0 2.5rem; color: var(--muted); }
+    .grid {
+      display: grid; gap: 1.5rem; list-style: none; margin: 0; padding: 0;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    }
+    .card {
+      position: relative; background: var(--card);
+      border: 1px solid var(--line); border-radius: 0.75rem;
+      overflow: hidden; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover, .card:focus-within {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    }
+    .thumb {
+      display: block; width: 100%; height: auto; aspect-ratio: 16 / 10;
+      object-fit: cover; object-position: top; background: var(--ph);
+      border-bottom: 1px solid var(--line);
+    }
+    .body {
+      display: flex; align-items: baseline;
+      justify-content: space-between; padding: 0.9rem 1rem;
+    }
+    h2 { margin: 0; font-size: 1.15rem; }
+    .site { color: inherit; text-decoration: none; }
+    .site::after { content: ""; position: absolute; inset: 0; }
+    .site:focus-visible { outline: none; }
+    .card:has(.site:focus-visible) {
+      outline: 2px solid currentColor; outline-offset: 2px;
+    }
+    .system {
+      position: relative; z-index: 1; font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .system:hover { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Design Bench</h1>
+      <p>One-page sites, each built from its own design system.</p>
+    </header>
+    <ul class="grid">
+<!-- cards -->
+    </ul>
+  </main>
+</body>
+</html>
