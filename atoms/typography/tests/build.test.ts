@@ -146,6 +146,53 @@ describe('buildProject', () => {
         cacheDir,
         fetchFamily,
       }),
-    ).rejects.toThrow(/npx design-bench fetch "Inter"/);
+    ).rejects.toThrow(/npx design-bench fetch "Inter".*fonts\/inter\//);
   });
+
+  it('uses the project\'s fonts/<slug>/ and never fetches it', {
+    timeout: 60_000,
+  }, async () => {
+    const { dirs } = setup();
+    cpSync(new URL('inter/', FIXTURES), new URL('inter/', dirs.fontsDir), {
+      recursive: true,
+    });
+    const { cacheDir, calls, fetchFamily } = emptyCache();
+    const { system } = await buildProject(
+      parseProject('inter_only', INTER_ONLY), dirs, { cacheDir, fetchFamily },
+    );
+    expect(calls).toEqual([]);
+    expect(system.faces[0].facts.upright.href)
+      .toContain(dirs.fontsDir.href);
+    expect(existsSync(new URL(
+      'site/stylesheets/typography/fonts/inter-variable.woff2', dirs.root,
+    ))).toBe(true);
+  });
+
+  it('prefers the project\'s copy to the cache\'s', {
+    timeout: 60_000,
+  }, async () => {
+    const { dirs, cacheDir } = setup();
+    cpSync(new URL('inter/', FIXTURES), new URL('inter/', dirs.fontsDir), {
+      recursive: true,
+    });
+    const { system } = await buildProject(
+      parseProject('inter_only', INTER_ONLY), dirs, { cacheDir },
+    );
+    expect(system.faces[0].facts.upright.href)
+      .toContain(dirs.fontsDir.href);
+  });
+
+  it('fails, without fetching, when the project folder has no fonts',
+    async () => {
+      const { dirs } = setup();
+      mkdirSync(new URL('inter/', dirs.fontsDir), { recursive: true });
+      const { cacheDir, calls, fetchFamily } = emptyCache();
+      await expect(
+        buildProject(parseProject('inter_only', INTER_ONLY), dirs, {
+          cacheDir,
+          fetchFamily,
+        }),
+      ).rejects.toThrow(/no upright font file for "Inter"/);
+      expect(calls).toEqual([]);
+    });
 });

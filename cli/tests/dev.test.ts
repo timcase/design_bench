@@ -290,3 +290,12 @@ test('a throw after a build does not stop later rebuilds', async () => {
   await until('a later rebuild', () =>
     printed.some((l) => /rebuilt .*borders/.test(l)));
 });
+
+test('a font saved in fonts/<slug>/ rebuilds typography', async () => {
+  printed.length = 0;
+  const fixture = new URL('atoms/typography/tests/fixtures/inter/',
+    REPO_ROOT);
+  fs.cpSync(fileURLToPath(fixture), at('fonts/inter'), { recursive: true });
+  await until('typography to rebuild', () =>
+    printed.some((l) => /rebuilt typography/.test(l)), 60_000);
+});

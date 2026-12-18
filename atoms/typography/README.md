@@ -23,6 +23,13 @@ shared cache, `~/.cache/design-bench/fonts/`. Only fetching uses the
 network: when a font isn't cached, `build` fetches it, and if that
 fails it says to run `npx design-bench fetch "<Family>"`.
 
+A project can bring its own files for a face instead, such as a
+licensed one Google Fonts doesn't have: they go in
+`fonts/<slug>/` in the project, where the slug is the face's name in
+lowercase with spaces as hyphens. That folder wins over the cache and
+is never fetched. File names don't matter; each file's weight and
+italic come from the font itself.
+
 Pages use the project's color when `site/stylesheets/color/semantic.css`
 exists, so build color first.
 
@@ -73,7 +80,7 @@ stops and lists everything that is, by where it goes in the file
 
 | Key | Decision |
 |---|---|
-| `faces:` | The typefaces, as named on Google Fonts, in order |
+| `faces:` | The typefaces, in order: Google Fonts or `fonts/<slug>/` |
 | `monospace:` | A face for code, set up like a face; default `none` |
 | `scale:` | Desktop base size and ratio (at 1240px) |
 | `scale mobile:` | Mobile base size and ratio (at 360px) |

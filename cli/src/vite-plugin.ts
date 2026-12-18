@@ -55,6 +55,13 @@ function toolOf(configDir: string, file: string): ToolName | undefined {
     ? name as ToolName : undefined;
 }
 
+/** Whether a path is a font file under the project's fonts/ folder,
+ * which typography reads. */
+function isProjectFont(fontsDir: string, file: string): boolean {
+  return file.startsWith(fontsDir + path.sep)
+    && /\.(ttf|otf|woff2?)$/i.test(file);
+}
+
 export function designBench(dirs: ProjectDirs): Plugin {
   const sheetsDir = fileURLToPath(dirs.stylesheetsDir);
   const siteIndex = fileURLToPath(new URL('site/index.html', dirs.root));
@@ -127,9 +134,9 @@ export interface WatchOptions {
   reloadAll?: boolean;
 }
 
-/** Rebuilds a project when its config/<tool>.yaml files change and
- * tells the browser: debounced, one build at a time, errors shown in
- * Vite's overlay. Nothing in here lets the queue reject. */
+/** Rebuilds a project when its config/<tool>.yaml or fonts/ files
+ * change and tells the browser: debounced, one build at a time, errors
+ * shown in Vite's overlay. Nothing in here lets the queue reject. */
 export function watchProject(
   dirs: ProjectDirs,
   server: ViteDevServer,
@@ -139,6 +146,7 @@ export function watchProject(
   const prefix = opts.prefix ?? '';
   const label = opts.prefix ? `${dirs.name}: ` : '';
   const configDir = fileURLToPath(dirs.configDir).replace(/\/$/, '');
+  const fontsDir = fileURLToPath(dirs.fontsDir).replace(/\/$/, '');
   // Imports in system.css carry this, so a reloaded system.css can't
   // pick up imported sheets from the browser cache.
   let stamp = Date.now();
@@ -157,7 +165,8 @@ export function watchProject(
   let timer: NodeJS.Timeout | undefined;
   let queue = Promise.resolve();
   const onFile = (file: string) => {
-    const tool = toolOf(configDir, file);
+    const tool = toolOf(configDir, file)
+      ?? (isProjectFont(fontsDir, file) ? 'typography' : undefined);
     if (!tool) return;
     pending.add(tool);
     clearTimeout(timer);

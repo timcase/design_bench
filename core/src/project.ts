@@ -21,6 +21,8 @@ export interface ProjectDirs {
   /** Deploy copy of site/ only; tools never write here. */
   distDir: URL;
   previewDir: URL;
+  /** The project's own font files, fonts/<family-slug>/; not deployed. */
+  fontsDir: URL;
 }
 
 function dirUrl(u: URL): URL {
@@ -38,6 +40,7 @@ export function projectDirs(root: URL): ProjectDirs {
     stylesheetsDir: new URL('stylesheets/', siteDir),
     distDir: new URL('dist/', r),
     previewDir: new URL('.preview/', r),
+    fontsDir: new URL('fonts/', r),
   };
 }
 

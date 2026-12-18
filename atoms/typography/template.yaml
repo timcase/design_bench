@@ -6,8 +6,11 @@
 # any that are missing. 12_typography_decisions.md explains each one;
 # roles.md lists the families, sizes and tiers.
 
-# REQUIRED. The typefaces, as named on Google Fonts, in order. Under
-# each face:
+# REQUIRED. The typefaces, in order. A face comes from the project's
+# fonts/<slug>/ folder when it has one (Berthold Akzidenz Grotesk:
+# fonts/berthold-akzidenz-grotesk/, holding .ttf, .otf or .woff2
+# files), otherwise from Google Fonts, by its name there. Under each
+# face:
 #   fallback     REQUIRED. Its Modern Font Stacks category: system-ui,
 #                transitional, old-style, humanist, geometric-humanist,
 #                classical-humanist, neo-grotesque, monospace-slab-serif,

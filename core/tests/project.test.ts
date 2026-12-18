@@ -21,6 +21,7 @@ test('projectDirs derives the standard folders', () => {
   assert.ok(d.stylesheetsDir.href.endsWith('buggy/site/stylesheets/'));
   assert.ok(d.distDir.href.endsWith('buggy/dist/'));
   assert.ok(d.previewDir.href.endsWith('buggy/.preview/'));
+  assert.ok(d.fontsDir.href.endsWith('buggy/fonts/'));
 });
 
 test('readConfig returns text or throws for a missing file', () => {

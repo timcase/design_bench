@@ -16,7 +16,9 @@ import {
   italicWeights,
 } from './css.ts';
 import { fetchFamily as downloadFamily } from './fetch.ts';
-import { FontNotCachedError, readFacts, type FontFacts } from './fonts.ts';
+import {
+  FontNotCachedError, faceSlug, readFacts, type FontFacts,
+} from './fonts.ts';
 import { renderBlog, renderDashboard, renderReference } from './pages.ts';
 import type { Project } from './project.ts';
 import { resolveSystem, type FaceSystem, type System } from './system.ts';
@@ -72,11 +74,17 @@ async function writeFonts(face: FaceSystem, dir: URL): Promise<void> {
   }
 }
 
-/** The facts of a cached family; fetches it first if it isn't there. */
+/** The facts of a family: from the project's fonts/<slug>/ when it has
+ * one, which is never fetched; otherwise from the cache, fetching it
+ * first if it isn't there. */
 async function factsFor(
   family: string,
+  fontsDir: URL,
   extras: BuildExtras,
 ): Promise<FontFacts> {
+  if (existsSync(new URL(`${faceSlug(family)}/`, fontsDir))) {
+    return readFacts(family, fontsDir);
+  }
   const { cacheDir, fetchFamily = downloadFamily } = extras;
   try {
     return await readFacts(family, cacheDir);
@@ -87,7 +95,8 @@ async function factsFor(
     } catch (f) {
       throw new Error(
         `could not fetch "${family}" (${(f as Error).message}). ` +
-          `Run: npx design-bench fetch "${family}"`,
+          `Run: npx design-bench fetch "${family}", or put its files ` +
+          `in fonts/${faceSlug(family)}/`,
       );
     }
     return readFacts(family, cacheDir);
@@ -102,7 +111,7 @@ export async function buildProject(
   const families = p.monospace ? [...p.faces, p.monospace] : p.faces;
   const facts = new Map<string, FontFacts>();
   for (const family of families) {
-    facts.set(family, await factsFor(family, extras));
+    facts.set(family, await factsFor(family, dirs.fontsDir, extras));
   }
   const system = resolveSystem(p, facts);
 
